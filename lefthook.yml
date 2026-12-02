@@ -1,0 +1,17 @@
+# Git hooks (install once: `lefthook install`). pre-commit stays under ~10 s:
+# rustfmt check, fast tidy (no cargo metadata) on what you changed, typos on
+# staged files, conflict markers in the staged diff (`git add` of an unresolved
+# file). The full gate is `cargo xtask ready`.
+pre-commit:
+  parallel: true
+  commands:
+    fmt:
+      glob: "*.rs"
+      run: cargo fmt --check
+    tidy:
+      run: cargo xtask tidy --changed
+    typos:
+      run: typos --format brief {staged_files}
+    conflict-markers:
+      # `git diff --check` with whitespace rules off reports only conflict markers.
+      run: git -c core.whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab diff --cached --check

@@ -1,0 +1,18 @@
+[alias]
+xtask = "run -p xtask --"
+
+# The blob store tests of `liberty-assets` create throw-away buckets on the
+# dev RustFS (`LIBERTY_S3_*`). Each value is derived from
+# `deploy/dev/devenv.toml` (its one home); `cargo xtask env` prints them
+# and a unit test fails when this copy disagrees, until `cargo` can read
+# them from there. An exported value wins (`force = false`).
+# No DATABASE_URL: it carries the generated dev password; store tests
+# (`#[sqlx::test]`) get it from nextest's `testdb` setup script.
+# Builds never connect: `sqlx` macros read the committed `.sqlx/` data
+# (`cargo sqlx prepare --workspace` refreshes it and sets SQLX_OFFLINE=false
+# itself).
+[env]
+LIBERTY_S3_ENDPOINT = { value = "http://127.0.0.1:59002", force = false }
+LIBERTY_S3_ACCESS_KEY = { value = "liberty", force = false }
+LIBERTY_S3_SECRET_KEY = { value = "liberty-dev-secret", force = false }
+SQLX_OFFLINE = { value = "true", force = false }

@@ -1,0 +1,44 @@
+# Surviving mutants per function (cargo xtask mutants; decision:
+# docs/decisions/2026-12-05-mutation-testing-with-cargo-mutants.md). Generated:
+# never edit by hand. Counts may only go down: kill a survivor with a test,
+# then `cargo xtask mutants --module <target> --bless` lowers its entry.
+# `seeded` lists the targets whose survivors are recorded; seeding one is an
+# owner-reviewed act. `cargo xtask tidy` (rule mutants-baseline) rejects any
+# entry that grew versus the merge-base.
+
+seeded = ["store-scoping", "mutate", "auth"]
+
+[[survivor]]
+file = "crates/liberty-mutate/src/transaction/ids.rs"
+function = "needs_keys"
+count = 1
+
+[[survivor]]
+file = "crates/liberty-mutate/src/transaction/system_fields.rs"
+function = "same_string"
+count = 1
+
+[[survivor]]
+file = "crates/liberty-mutate/src/transaction/system_fields.rs"
+function = "set_fields"
+count = 1
+
+[[survivor]]
+file = "crates/liberty-mutate/src/transaction/view.rs"
+function = "View<'m>::with_capacity"
+count = 1
+
+[[survivor]]
+file = "crates/liberty-mutate/src/transaction/wire/value_de.rs"
+function = "<impl fmt::Display for ShapeError>::fmt"
+count = 1
+
+[[survivor]]
+file = "crates/liberty-store/src/perspective/parse.rs"
+function = "<impl Visitor<'_> for KeySeed>::expecting"
+count = 1
+
+[[survivor]]
+file = "crates/liberty-store/src/perspective/parse.rs"
+function = "<impl Visitor<'de> for ValueVisitor<'_>>::expecting"
+count = 1

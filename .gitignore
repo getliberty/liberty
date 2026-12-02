@@ -1,0 +1,15 @@
+vendor/
+target/
+
+# Local secrets (oracle credentials); never committed.
+.secrets/
+
+# Local configuration and private keys
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.key
+*.p12
+*.pfx

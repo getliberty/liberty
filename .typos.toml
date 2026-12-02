@@ -1,0 +1,63 @@
+[files]
+# Upstream case names and raw tool output are quoted, not written by us.
+extend-exclude = [
+    "vendor/",
+    "target/",
+    "Cargo.lock",
+    "conformance/fixtures/",
+    "conformance/expectations/",
+    "docs/spikes/*-raw/",
+    # Recorded test fixtures are never hand-edited; their text is data.
+    "crates/*/tests/fixtures/",
+]
+
+[default]
+# Exact quoted shapes only, so the same letters elsewhere are still checked.
+extend-ignore-re = [
+    # Sanity's GraphQL StringFilter/IDFilter field list quotes the `nin` (not in) operator.
+    '\{eq, neq, matches, in, nin, is_defined\}',
+    # The same operator as a field of a gen3 deploy specification (`"fieldName": "nin"`).
+    '"fieldName": "nin"',
+    # The same GraphQL filter operator in the MG2 compiler and query tests.
+    '"nin" \| "not_in"',
+    '\{ nin: \[',
+    # Document revision ids (`"_rev": "kz3Pn7Ylm8iQ8LwXYoM0aH"`) are random tokens.
+    '"_rev":\s*"[A-Za-z0-9]+"',
+    # GROQ `match` prefix patterns in test data and notes ("hel*", 'ba*', "fo*").
+    '''["'](hel|ba|fo)\*''',
+    # Partial words a GROQ `match` must not find ("fo", "fo bar").
+    '"fo( bar)?"',
+    # diffMatchPatch test data: "abc" -> "abd" -> "abe", quoted from upstream cases.
+    '"abd"|-abd\\n',
+    # The same data in the OQ-6 oracle probe's step notes, which are recorded in its fixture.
+    'abc: abd|abd!? if after|`abc` to `abd`|"abd!"',
+    # Abbreviated commit hashes (`e03ba48`).
+    '\b[0-9a-f]{7,12}\b',
+    # Myers' O(ND) diff (N + D: lengths and edit distance).
+    'O\(ND\)',
+]
+
+[default.extend-identifiers]
+# `targetsToIndicies`, an upstream `@sanity/mutator` identifier.
+targetsToIndicies = "targetsToIndicies"
+# The `flate2` crate (gzip in the lock, `docs/performance.md`).
+flate2 = "flate2"
+# The `image` crate API `Delay::from_numer_denom_ms`.
+from_numer_denom_ms = "from_numer_denom_ms"
+# groq-js traversal shapes `AA`/`AB`/`BA`/`BB`, and diff text `A<ins>BA</ins>C`.
+BA = "BA"
+# Real EXIF tag names of the reference table (`exif/names.tsv`, exif-reader 1.2.0): Oce printer tags.
+OceScanjobDesc = "OceScanjobDesc"
+OceApplicationSelector = "OceApplicationSelector"
+OceIDNumber = "OceIDNumber"
+OceImageLogic = "OceImageLogic"
+
+[default.extend-words]
+# Bitap: the fuzzy-match algorithm of diff-match-patch.
+bitap = "bitap"
+# ANF: A-normal form (query planning).
+anf = "anf"
+# "catch-alls".
+alls = "alls"
+# A dictionary spelling ("unparsable" is the other).
+unparseable = "unparseable"

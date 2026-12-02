@@ -1,0 +1,314 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/*",
+    "xtask",
+    "benches/bench-support",
+    "benches/storage-spike",
+    "benches/read-path",
+    "benches/write-path",
+    "benches/assets-http",
+    "fuzz",
+]
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+# The allowed dependency edges between workspace members, enforced by
+# `cargo xtask tidy`: member (without the `liberty-` prefix) = the members it
+# may depend on. Every member needs a row unless it is binary-only and listed
+# in `dep-rule-exempt`; all may take `testkit` as a dev-dependency only.
+[workspace.metadata.liberty]
+dep-rule-exempt = ["read-path", "write-path", "assets-http", "liberty-fuzz"]
+
+[workspace.metadata.liberty.allowed-deps]
+core = []
+value = []
+groq = ["core", "value"]
+mendoza = ["value"]
+wire = ["core"]
+mutate = ["core", "value"]
+store = ["core", "groq", "mendoza", "mutate", "value"]
+listen = ["core", "groq", "mendoza", "store", "value", "wire"]
+image = ["core"]
+assets = ["core", "value", "image", "store", "wire", "auth", "mutate"]
+auth = ["core", "groq", "store"]
+graphql = ["core", "groq"]
+manage = ["core", "groq", "mutate", "store", "auth", "wire", "graphql"]
+mcp = ["core", "manage"]
+import = ["core", "value", "mutate", "store", "assets", "wire"]
+api = ["core", "groq", "mendoza", "value", "wire", "mutate", "store", "listen", "image", "assets", "auth", "manage", "graphql"]
+server = ["core", "groq", "mendoza", "value", "wire", "mutate", "store", "listen", "assets", "auth", "api", "manage", "mcp", "graphql", "import", "otel"]
+testkit = ["core", "wire", "store", "auth", "assets", "api", "server", "manage"]
+xtask = ["core", "groq", "image", "wire", "store", "auth", "api", "assets", "manage", "otel"]
+storage-spike = []
+bench-support = []
+otel = ["api"]
+
+# Every external dependency is declared here, once; member crates opt in with
+# `workspace = true`. Internal crates are referenced by `path` from each member.
+[workspace.dependencies]
+# Async runtime and HTTP
+axum = "0.8.9"
+bytes = "1.12.2"
+futures-util = "0.3.34"
+h2 = "0.4.21" # HTTP/2 client in tests: reads the server's SETTINGS (api connection tests)
+http = "1.6.0"
+mail-builder = { version = "2.0.2", default-features = false }
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "tokio1-rustls-tls"] }
+http-body-util = "0.1.5"
+hyper = { version = "1.13.0", features = ["http1", "http2", "server", "client"] }
+hyper-util = { version = "0.1.21", features = ["tokio", "server-auto", "server-graceful", "client-legacy", "http1", "http2"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time", "fs", "process", "io-util"] }
+tower = "0.5.3"
+tower-http = { version = "0.6.11", features = ["trace", "request-id", "util", "compression-gzip", "limit", "timeout"] } # the major axum 0.8 depends on
+
+# TLS (ring everywhere: one crypto provider, no aws-lc build)
+hyper-rustls = { version = "0.27.10", default-features = false, features = ["http1", "http2", "ring", "tls12", "logging"] }
+rcgen = { version = "0.14.10", default-features = false, features = ["crypto", "ring"] }
+rustls = { version = "0.23.47", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = "1.16.0"
+# Mozilla trust anchors for the S3 client (liberty-assets), extended by a configured CA bundle.
+webpki-roots = "1.0.12"
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
+
+# Storage
+# Blob storage port adapter (liberty-assets): S3 (RustFS/MinIO/AWS/R2), local
+# filesystem and in-memory behind one API. `aws-base` + `ring`, not `aws`: the
+# `aws` feature pulls reqwest with aws-lc; the S3 client gets an
+# `HttpConnector` over our hyper-util + hyper-rustls (ring) stack instead.
+object_store = { version = "0.14.2", features = ["aws-base", "ring"] }
+# Export archive reading (liberty-import):
+# synchronous streaming tar entries over any `Read` (no xattr: entries never
+# reach the file system), gzip through the pure-Rust zlib-rs backend.
+tar = { version = "0.4.46", default-features = false }
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "json", "uuid", "time", "macros", "migrate"] }
+
+# Serialization and data
+base64 = "0.23.1"
+etcetera = "0.11.0" # xtask: the user's config dir (dev secrets); already in the lock via sqlx
+hex = "0.4.3"
+geo = { version = "0.34.0", default-features = false }
+libm = "0.2.16"
+log = "0.4.35" # liberty-store: the level type of sqlx's statement-log settings
+logos = "0.16.1"
+indexmap = "2.14.2"
+foldhash = "0.2.0" # liberty-groq join indexes: seeded, fast hashing (already in the graph through serde_json)
+itoa = "1.0.19" # liberty-value: integer text (what serde_json uses)
+ryu-js = "1.0.4"
+nutype = { version = "0.8.0", features = ["serde"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_with = { version = "3.25.0", default-features = false, features = ["macros"] }
+serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip", "raw_value"] }
+serde_path_to_error = "0.1.20" # management input errors name the field, never the value (already in the graph through axum)
+sha1 = "0.11.0" # asset wire ids (Sanity's `sha1hash`); storage keys use sha2
+sha2 = "0.11.3"
+smol_str = "0.3.7" # liberty-value strings and keys (inline up to 23 bytes)
+strum = { version = "0.27.2", default-features = false, features = ["derive"] } # derived enum wire/display labels
+time = { version = "0.3.55", features = ["serde", "formatting", "parsing"] }
+toml = "1.2.3"
+uuid = { version = "1.29.3", features = ["v7", "serde"] }
+
+# Images (liberty-image pipeline, liberty-assets serving)
+blurhash = "0.2.3"
+mime = "0.3.18" # typed Content-Type of an upload (already in the graph through headers)
+headers = "0.4.2" # typed Range, If-None-Match, ETag, Cache-Control for asset responses
+kamadak-exif = "0.6.2" # EXIF and GPS location of uploads
+quick-xml = "0.42.0" # SVG intrinsic size (root element only, no entities)
+quick_cache = "0.7.0" # in-process transform cache (S3-FIFO, weighted, single-flight)
+form_urlencoded = "1.2.3"
+percent-encoding = "2.3.2"
+fast_image_resize = "6.2.0"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp", "tiff"] }
+jpeg-decoder = { version = "0.3.2", default-features = false } # DCT-domain downscaled decode
+jpeg-encoder = "0.7.1"
+moxcms = { version = "0.8.1", features = ["in_place"] } # ICC → sRGB (same version `image` uses)
+ravif = { version = "0.13.0", default-features = false, features = ["asm"] }
+rgb = "0.8.53"
+thumbhash = "0.1.0"
+webp = "0.3.1"
+
+# Security
+argon2 = "0.5" # OWASP argon2id password hashing
+governor = "0.10" # GCRA failed-auth throttling
+subtle = "2.6.1" # constant-time token digest comparison
+
+# Management plane
+schemars = "1.2.3" # JSON Schema of management commands and ids (the version rmcp uses)
+# The official Rust MCP SDK, without macros, chrono or reqwest
+rmcp = { version = "3.12.1", default-features = false, features = ["server", "elicitation", "request-state", "transport-io", "transport-streamable-http-server"] }
+# AES-256-GCM envelope encryption of stored secrets; `zeroize` wipes the AES key
+# schedule and GHASH key on drop
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc", "zeroize"] }
+zeroize = { version = "1.9.2", features = ["derive"] } # data keys and key-encryption keys wiped on drop
+# The served TLS certificate's names and expiry, logged at startup
+x509-parser = { version = "0.18.1", default-features = false }
+# GraphQL front end: parse, schema, validation, introspection
+apollo-compiler = "1.33.1"
+# Webhooks
+ipnet = "2.12.3" # allowed webhook networks; trusted reverse proxies (liberty-api); already in the graph through hyper-util
+# 9.x verifies JWTs with the workspace ring provider without another TLS/crypto stack.
+jsonwebtoken = { version = "9.3.1", default-features = false }
+oauth2 = { version = "5.0.0", default-features = false }
+ring = { version = "0.17.14", default-features = false } # HMAC-SHA256 webhook signatures: the TLS provider's crypto, no second one
+
+# Errors, config, observability, runtime
+anyhow = "1.0.105"
+mimalloc = "0.1.52"
+rlimit = "0.12.0" # RLIMIT_NOFILE: raise the soft limit, size the connection cap (liberty-server)
+thiserror = "2.0.21"
+tracing = "0.1.44"
+tracing-appender = "0.2.5"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+# OpenTelemetry export (liberty-server only): one family, upgraded together in one commit.
+# OTLP/HTTP protobuf over our ureq
+# adapter: no built-in client (reqwest), no gRPC (tonic). `internal-logs` keeps export failures
+# visible as `tracing` events.
+async-trait = "0.1.92" # opentelemetry_http::HttpClient, the ureq adapter's trait
+opentelemetry = { version = "0.33.1", default-features = false, features = ["trace", "metrics", "logs", "internal-logs"] }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace", "metrics", "logs", "internal-logs"] }
+opentelemetry-http = { version = "0.33.1", default-features = false, features = ["internal-logs"] }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "trace", "metrics", "logs", "internal-logs"] }
+opentelemetry-appender-tracing = { version = "0.33.1", default-features = false } # the logs bridge
+opentelemetry-proto = { version = "0.33.1", default-features = false, features = ["gen-tonic-messages", "trace", "metrics", "logs"] } # dev: decode OTLP in the receiver tests
+prost = { version = "0.14.6", default-features = false } # dev: decode OTLP in the receiver tests
+tracing-opentelemetry = { version = "0.34.0", default-features = false } # tuned OpenTelemetry span bridge
+
+# Tooling (xtask, benches)
+camino = { version = "1.2.6", features = ["serde1"] }
+cargo_metadata = "0.23.1"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+hdrhistogram = "7.6.0"
+heck = "0.5.0" # console operation IDs, already in the lock through clap_derive
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] } # xtask tidy: line/byte spans of the one parse
+process-wrap = { version = "11.0.0", default-features = false, features = ["tokio1", "process-group", "kill-on-drop"] }
+smallvec = "1.16.6" # liberty-mendoza: inline interpreter stacks
+syn = { version = "3.0.10", default-features = false, features = ["full", "parsing", "printing", "visit", "clone-impls"] } # xtask tidy: one Rust parse per file
+stats_alloc = "0.1.10" # allocation counting: liberty-value budget test, liberty-image metadata bench, fuzz
+dhat = "0.3.3" # exact heap high-water mark: liberty-image decode and render peak gates, liberty-api request text parse expansion (dev only)
+# Fuzzing (the `fuzz/` crate): libFuzzer bindings and structured inputs.
+arbitrary = { version = "1.5.0", features = ["derive"] }
+libfuzzer-sys = "0.4.13"
+rand = "0.10.4"
+quick-junit = "0.8.0"
+rayon = "1.12.0" # xtask: the data-parallel map over a suite's dataset; liberty-image (dev): an AVIF encode never starts the global pool
+quote = "1.0.47" # xtask tidy: `ToTokens` over syn nodes
+semver = "1.0.28"
+signal-hook = "0.3.18"
+strip-ansi-escapes = "0.2.1"
+sysctl = "0.7.1" # macOS kernel memory telemetry
+sysinfo = { version = "0.38.4", default-features = false, features = ["system"] } # xtask; liberty-server: physical RAM for the query memory budget
+# The thread CPU clock (`clock_gettime(CLOCK_THREAD_CPUTIME_ID)`) without `unsafe`: the case budget of `xtask verify`.
+# liberty-manage (`fs`, `process`): the key file's non-blocking open and its owner check against the effective uid.
+# liberty-server (`termios`): non-echoing TTY password prompt in `liberty user create` without `unsafe`.
+rustix = { version = "1.1.6", default-features = false, features = ["std", "time", "process", "fs", "termios"] }
+ureq = { version = "3.5.2", default-features = false, features = ["rustls", "json"] }
+url = "2.5.9"
+
+# Testing
+allocation-counter = "0.8.1" # counting allocator for allocation budgets in tests (thread-local counts)
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support", "async_tokio"] }
+insta = { version = "1.49.0", features = ["yaml", "json"] }
+proptest = "1.12.0"
+tempfile = "3.27.0"
+tokio-tungstenite = "0.30.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+# Errors are never silent.
+unused_must_use = "warn"
+# `missing_docs` is enabled per library crate (`#![warn(missing_docs)]` in
+# lib.rs) until every library documents its public items; binaries need none.
+
+[workspace.lints.cargo]
+# Early feedback in every build. They judge only the build configuration at
+# hand (features, platform, and no dev-dependencies), so they warn; the gate
+# is `lint:shear` (cargo-shear), which scans every target and cfg branch.
+unused_workspace_dependencies = "warn"
+unused_dependencies = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -2 }
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+too_many_lines = "allow"
+similar_names = "allow"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+todo = "warn"
+get_unwrap = "warn"
+await_holding_lock = "warn"
+allow_attributes = "deny"
+# Errors are never silent: no discarded results or ignored errors.
+# `warn` like every lint here: the lint stage fails on any warning that
+# .config/tidy-baseline.toml (rule `clippy::<lint>`, per file) does not list.
+let_underscore_must_use = "warn"
+let_underscore_untyped = "warn"
+unused_result_ok = "warn"
+map_err_ignore = "warn"
+ignored_unit_patterns = "warn"
+match_wild_err_arm = "warn"
+option_map_unit_fn = "warn"
+result_map_unit_fn = "warn"
+allow_attributes_without_reason = "deny"
+# `unwrap_used`, `expect_used`, `panic`, `todo` and `unimplemented` are denied in each crate root
+# (`#![deny(...)]` in lib.rs/main.rs), which scopes them to product code:
+# Cargo `[lints]` cannot exempt integration tests and benches, whose helper
+# functions sit outside `#[test]` and so outside `allow-*-in-tests`.
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package.insta]
+opt-level = 3
+
+[profile.dev.package.similar]
+opt-level = 3
+
+[profile.dev.package.syn]
+opt-level = 3
+
+[profile.dev.package.quote]
+opt-level = 3
+
+[profile.dev.package.proc-macro2]
+opt-level = 3
+
+# Hot in the store's tests (JSON in and out of Postgres): ~12% less client CPU
+# for suite_pg during local development and CI.
+[profile.dev.package.serde_json]
+opt-level = 3
+
+[profile.dev.package.sqlx-core]
+opt-level = 3
+
+[profile.dev.package.sqlx-postgres]
+opt-level = 3
+
+[profile.dev.package.memchr]
+opt-level = 3
+
+# Unwinding (the default) keeps a panicking request from taking the whole
+# server down: Tokio and axum isolate it. Fast to build for CI and local release checks.
+[profile.release]
+
+# Distributed binaries: whole-program optimisation (cargo-dist convention).
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
+[profile.profiling]
+inherits = "release"
+debug = "full"
+strip = false

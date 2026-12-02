@@ -1,0 +1,80 @@
+# The fact registry: each fact has one home,
+# and `cargo xtask tidy` (rule `fact-echo`) rejects its values in any other
+# tracked file. Register a fact by naming its home and how to read the values:
+# `rust-const = "NAME"` (the string literals of `const NAME`) or
+# `toml-key = "a.*.b"` (`*` matches every key at that level).
+#
+# Dated research notes, plans and decision entries quote facts as they were;
+# they are history, not configuration. insta snapshots are output derived from the home. Entries
+# are files or directories (ending in `/`); adding one needs a decision in docs/decisions/.
+exempt = [
+  "docs/research/", "docs/spikes/", "docs/decisions/",
+  "xtask/tests/snapshots/", "crates/liberty-api/tests/it/control/snapshots/",
+  # Recorded hosted-API answers.
+  "conformance/fixtures/oracle/",
+]
+
+# Single TOML keys that are checked mirrors of a fact, because the tool that
+# reads them cannot read the home. Adding one needs a decision in docs/decisions/.
+# `[env] LIBERTY_S3_ENDPOINT` and `LIBERTY_S3_SECRET_KEY`: the same, for the
+# blob store tests of liberty-assets (`check_cargo_env` checks every
+# variable of `cargo xtask env` set there).
+[[exempt-key]]
+file = ".cargo/config.toml"
+key = "env.LIBERTY_S3_ENDPOINT"
+
+[[exempt-key]]
+file = ".cargo/config.toml"
+key = "env.LIBERTY_S3_SECRET_KEY"
+
+[[fact]]
+name = "Sanity API host suffixes and their asset CDN hosts"
+home = "crates/liberty-wire/src/hosts.rs"
+rust-const = "SANITY_HOSTS"
+
+[[fact]]
+name = "dev login provider name"
+home = "crates/liberty-api/src/routes/auth/login.rs"
+rust-const = "DEV_PROVIDER"
+
+[[fact]]
+name = "upstream suite pins"
+home = "conformance/upstream.toml"
+toml-key = "suites.*.rev"
+
+# Planned numeric facts: `fact-echo` currently matches string literals only.
+# Once numeric literals are supported, register:
+# - `MAX_DEPTH` in crates/liberty-value/src/json/parse.rs
+# - `MAX_SAFE_INTEGER` in crates/liberty-value/src/number.rs
+# - `WORK_PER_VALUE` in crates/liberty-mendoza/src/diff/differ.rs
+# - `DEFAULT` operational budgets in crates/liberty-core/src/limits.rs
+# - identifier `MAX_LEN` constants in crates/liberty-core/src/id/*.rs
+
+# The dev environment (deploy/dev/devenv.toml, read by xtask::devenv). Not yet
+# registered: `server.port` and `identity.project`, whose values still appear
+# in liberty-server's default bind address and liberty-api's integration
+# tests; `identity.dataset` is too short to search for.
+[[fact]]
+name = "dev session token"
+home = "deploy/dev/devenv.toml"
+toml-key = "identity.token"
+
+[[fact]]
+name = "dev Postgres host port"
+home = "deploy/dev/devenv.toml"
+toml-key = "postgres.port"
+
+[[fact]]
+name = "dev S3 host port"
+home = "deploy/dev/devenv.toml"
+toml-key = "s3.port"
+
+[[fact]]
+name = "dev S3 console host port"
+home = "deploy/dev/devenv.toml"
+toml-key = "s3.console_port"
+
+[[fact]]
+name = "dev S3 secret key"
+home = "deploy/dev/devenv.toml"
+toml-key = "s3.secret_key"

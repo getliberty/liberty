@@ -1,0 +1,73 @@
+# Setup scripts (`[scripts.setup]`) are experimental in nextest 0.9.x; the
+# testdb script below needs them.
+experimental = ["setup-scripts"]
+
+[profile.default]
+fail-fast = false
+# A hung test (a Postgres or S3 wait, a deadlock) would hold the unit stage
+# and its verify slot forever: flag it as slow after 60 s and terminate it
+# after 3 periods. A terminated test is a failure (never a skip) and nextest
+# names it. The profile `ci` inherits this. Raise the limit only for one
+# test group, with a comment explaining why.
+slow-timeout = { period = "60s", terminate-after = 3 }
+
+# Tests that create a database per test (`#[sqlx::test]`): each test process
+# opens its own sqlx master pool and runs `CREATE DATABASE` under an
+# advisory lock, so unbounded parallelism exhausts the dev server's
+# connections. A bounded group instead of retries (which would re-run
+# assertions too). The profile `ci` inherits these overrides.
+[test-groups]
+postgres = { max-threads = 4 }
+
+[[profile.default.overrides]]
+filter = 'binary_id(liberty-store::it) | binary_id(liberty-listen::it) | (binary_id(liberty-api::it) & test(/^control::/)) | (binary_id(liberty-api) & test(/^telemetry::request::tests::/)) | (binary_id(liberty-server::it) & test(/^(token_cli|import_cli|import_acl|mcp|console|background)::/)) | (binary_id(liberty-import::it) & test(/^(import|asset_stage|resume|report|target)::/)) | (binary_id(liberty-auth::it) & test(/^table::/)) | (binary_id(liberty-server::bin/liberty) & test(/^(background|cli::(seed|serve)::tests|config::keys::tests|telemetry::tests::query)::/))'
+test-group = 'postgres'
+
+# Tests that read DATABASE_URL get this checkout's own test Postgres, so the
+# plain `cargo nextest run -p <crate>` works without exporting anything. The
+# script does nothing when DATABASE_URL is already set (`cargo xtask verify`
+# sets it; so may the shell). It writes the URL to $NEXTEST_ENV.
+# Every test binary of liberty-store reads it (its lib tests and
+# `import_budget` too), so the whole package is in the filter.
+# The shell test skips even building xtask when DATABASE_URL is set: in the
+# scratch copies of `cargo xtask mutants` every store mutant would otherwise
+# rebuild xtask (it depends on the store) before each test run (measured:
+# 270 s of a 309 s baseline).
+[scripts.setup.testdb]
+command = ["sh", "-c", "test -n \"$DATABASE_URL\" || exec cargo xtask testdb nextest-env"]
+
+[[profile.default.scripts]]
+# Scope the server unit binary by module (`background` covers every worker's
+# tests, `background::webhooks::tests` among them). Add new Postgres-backed
+# modules here, and to the `postgres` group above, when introducing their
+# first sqlx::test. This selects setup only,
+# so an offline test run need not compile xtask or start a database.
+filter = '''
+  package(liberty-store)
+  | binary_id(liberty-listen::it)
+  | binary_id(liberty-api::it)
+  | (binary_id(liberty-api) & test(/^telemetry::request::tests::/))
+  | binary_id(liberty-assets::it)
+  | binary_id(liberty-import::it)
+  | binary_id(liberty-manage::it)
+  | (binary_id(liberty-server::bin/liberty) & test(/^(background|cli::(seed|serve)::tests|config::keys::tests|telemetry::tests::query)::/))
+  | binary_id(liberty-server::it)
+  | (binary_id(liberty-auth::it) & test(/^table::/))
+'''
+setup = "testdb"
+
+# The groq-suite through PgSource (10,218 cases, ~8.6 statements each)
+# needs ~48-63 s of client CPU (user + sys, debug build) but is round-trip
+# bound: measured 55-118 s wall at load 14-42 and 175-215 s at load 58-105,
+# where the default 180 s terminated it. 6 periods of 60 s: ~3x its
+# load-20 wall time, still a bound for a real hang (REL-1).
+[[profile.default.overrides]]
+filter = 'binary_id(liberty-store::it) & test(=query::suite_pg::suite_cases_evaluate_alike)'
+slow-timeout = { period = "60s", terminate-after = 6 }
+
+[profile.ci]
+fail-fast = false
+failure-output = "immediate-final"
+
+[profile.ci.junit]
+path = "junit.xml"

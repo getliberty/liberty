@@ -1,0 +1,10 @@
+# cargo-mutants (CI job `mutants`: `--in-diff` on every pull request). Only the
+# pure, I/O-free crates are mutated so surviving mutants flag untested branches.
+examine_globs = [
+    "crates/liberty-core/src/**/*.rs",
+    "crates/liberty-groq/src/**/*.rs",
+    "crates/liberty-mendoza/src/**/*.rs",
+    "crates/liberty-wire/src/**/*.rs",
+    "crates/liberty-mutate/src/**/*.rs",
+]
+test_tool = "nextest"

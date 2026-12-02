@@ -1,0 +1,175 @@
+# Findings that predate their tidy rule (docs/decisions/2026-12-02-tidy-findings-that-predate-a-rule-live.md, 2026-12-02).
+# Counts may only go down: fix a finding, then lower its count (remove at 0).
+# Never add an entry or raise a count; `cargo xtask tidy` rejects growth versus the merge-base.
+# Lint-stage warnings count per lint: rule `clippy::<lint>` (or `rustc::<lint>`), judged by
+# `cargo xtask verify --stage lint`, so fixing one lint never pays for another.
+# Rule `error-ok` counts the `// error-ok:` opt-outs from error-swallow per file.
+# Rules `file-near-limit` and `fn-length` count lines (a file over 300 lines; the lines of its functions over 60):
+# a count is the size today and may only go down (docs/decisions/2026-12-04-tidy-size-ratchets.md).
+# Rule `near-duplicate` counts, per file, the sides of copied or near-copied code older than the rule; each is a
+# cleanup task (docs/decisions/2026-12-18-near-duplicate-gate-with-jscpd.md).
+
+[[finding]]
+rule = "placeholder"
+path = "xtask/src/bench/reference_sharp.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-api/src/error/write.rs"
+count = 2
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-groq/src/eval/pushdown/ordered.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-groq/src/eval/pushdown/pushed.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-groq/src/lower/bracket.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-groq/src/pipe/scored.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-groq/src/value/model.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-groq/src/value/serialize.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/memberships.rs"
+count = 6
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/mgmt/instance_admins.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/mgmt/organization_memberships.rs"
+count = 5
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/mgmt/principal.rs"
+count = 2
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/mgmt/robot_memberships.rs"
+count = 2
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/mgmt/robots.rs"
+count = 3
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/sessions.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/sessions/management.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/access/users.rs"
+count = 3
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/collaboration/catalog.rs"
+count = 2
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/organizations.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/organizations/members.rs"
+count = 4
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/projects.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/projects/access_requests/review.rs"
+count = 2
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/projects/invitations.rs"
+count = 4
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/projects/members.rs"
+count = 5
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/robots.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/webhooks/delivery/cursor.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/webhooks/delivery/queue.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-store/src/manage/webhooks/writes.rs"
+count = 3
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-value/src/array/rope.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-value/src/json/serialize.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-value/src/object/map.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-value/src/value.rs"
+count = 1
+
+[[finding]]
+rule = "near-duplicate"
+path = "crates/liberty-wire/src/manage/hooks/requests.rs"
+count = 1

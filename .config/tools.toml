@@ -1,0 +1,10 @@
+# Tool versions: single source of truth for tools installed by `cargo xtask setup`
+# into `vendor/.tools` (`xtask/src/setup/pinned.rs`).
+
+# Mutation testing: `cargo xtask mutants`
+[cargo-mutants]
+version = "27.1.0"
+
+# Clone detection for tidy's `near-duplicate` rule
+[jscpd]
+version = "5.4.4"

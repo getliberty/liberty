@@ -1,0 +1,52 @@
+[package]
+name = "liberty-value"
+description = "The structurally shared JSON document value every Liberty crate uses: parse, JSON.stringify-exact output, path-copying edits, rope arrays. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# `serde_json::Value` conversions for crates that have not moved to this type
+# yet (migration plan steps 2 to 5). Off by default: each crate still
+# migrating enables it in its own Cargo.toml, so a grep for the feature lists
+# them. Removed with the last adapter (plan step 5).
+serde_json_convert = []
+
+[dependencies]
+itoa.workspace = true
+ryu-js.workspace = true
+serde.workspace = true
+# `unbounded_depth` makes this crate's own limit (`MAX_DEPTH`, typed error)
+# the one that applies instead of serde_json's built-in 127 levels.
+serde_json = { workspace = true, features = ["unbounded_depth"] }
+smol_str.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+# This crate's own tests and benches compare against serde_json.
+liberty-value = { path = ".", features = ["serde_json_convert"] }
+mimalloc.workspace = true
+proptest.workspace = true
+stats_alloc.workspace = true
+
+[lints]
+workspace = true
+
+[package.metadata.liberty]
+io-free = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[test]]
+name = "budget"
+path = "benches/value/budget.rs"
+
+[[bench]]
+name = "value"
+path = "benches/value/main.rs"
+harness = false

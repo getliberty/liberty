@@ -1,0 +1,16 @@
+---
+source: xtask/src/dev/studio.rs
+expression: text
+---
+{
+  "name": "liberty-studio-dev",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@sanity/vision": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sanity": "workspace:*",
+    "styled-components": "catalog:"
+  }
+}

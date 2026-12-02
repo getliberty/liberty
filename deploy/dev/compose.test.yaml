@@ -1,0 +1,44 @@
+# The throw-away Postgres of one checkout's tests: layered over compose.yaml
+# (same image, user and database) by `cargo xtask testdb`, under a compose
+# project named from the checkout path, so no two checkouts share a server.
+# `#[sqlx::test]` names its databases after the test path, the same in every
+# checkout, and drops that name first; a shared server lets one run drop
+# another's database mid-test.
+#
+# Small and fast, never durable: data lives in memory (tmpfs), fsync is off,
+# and the cache is small. Needs Docker Compose 2.24 or newer (`!override`,
+# `!reset`). Only the `postgres` service is started from this file.
+services:
+  postgres:
+    # Loopback only, like compose.yaml (the port differs per checkout).
+    ports: !override
+      - "127.0.0.1:${LIBERTY_PG_PORT:?set by cargo xtask testdb}:5432"
+    # The default bridge, not a network per project: Docker has a small pool
+    # of address ranges, and one network per checkout would exhaust it.
+    network_mode: bridge
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql
+    labels:
+      # Lets `cargo xtask testdb prune` find instances of removed checkouts.
+      dev.liberty.checkout: ${LIBERTY_TEST_CHECKOUT:?set by cargo xtask testdb}
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
+      - -c
+      - shared_buffers=24MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - max_connections=200
+      - -c
+      - max_wal_size=128MB
+      - -c
+      - autovacuum=off

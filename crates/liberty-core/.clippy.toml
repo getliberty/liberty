@@ -1,0 +1,29 @@
+# Lint levels live in the root Cargo.toml `[workspace.lints]`; this file only tunes them.
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+doc-valid-idents = ["Liberty", "PostgreSQL", "MinIO", "GROQ", ".."]
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# I/O-free crate (`[package.metadata.liberty] io-free = true`). Clippy reads
+# only the nearest config file, so this file is the root `.clippy.toml`
+# followed by xtask/src/tidy/rules/workspace/io_free.clippy.toml; tidy (clippy-config)
+# checks that it is exactly that.
+# No file system, network or clock access: callers pass data and time in.
+disallowed-methods = [
+    { path = "std::fs::read", reason = "I/O-free crate" },
+    { path = "std::fs::read_to_string", reason = "I/O-free crate" },
+    { path = "std::fs::write", reason = "I/O-free crate" },
+    { path = "std::fs::read_dir", reason = "I/O-free crate" },
+    { path = "std::time::SystemTime::now", reason = "I/O-free crate: take the time as input" },
+    { path = "std::time::Instant::now", reason = "I/O-free crate: take the time as input" },
+    { path = "time::OffsetDateTime::now_utc", reason = "I/O-free crate: take the time as input" },
+]
+disallowed-types = [
+    { path = "std::fs::File", reason = "I/O-free crate" },
+    { path = "std::fs::OpenOptions", reason = "I/O-free crate" },
+    { path = "std::net::TcpStream", reason = "I/O-free crate" },
+    { path = "std::net::TcpListener", reason = "I/O-free crate" },
+    { path = "std::net::UdpSocket", reason = "I/O-free crate" },
+]

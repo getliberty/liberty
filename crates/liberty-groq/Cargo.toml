@@ -1,0 +1,45 @@
+[package]
+name = "liberty-groq"
+description = "GROQ lexer, parser, evaluator and planner. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+# `benches/studio.rs` and `benches/query_cache.rs` are modules of the
+# `evaluator` bench, not benches of their own.
+autobenches = false
+
+[dependencies]
+liberty-core = { path = "../liberty-core", features = ["quick-cache"] }
+liberty-value = { path = "../liberty-value" }
+geo.workspace = true
+libm.workspace = true
+logos.workspace = true
+quick_cache.workspace = true
+foldhash.workspace = true
+indexmap.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+allocation-counter.workspace = true
+insta.workspace = true
+criterion.workspace = true
+proptest.workspace = true
+ryu-js.workspace = true # reference for number text in tests
+sha2.workspace = true
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "semantics"
+harness = false
+
+[[bench]]
+name = "evaluator"
+harness = false

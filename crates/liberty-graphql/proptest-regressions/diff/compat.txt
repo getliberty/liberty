@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 9df433c9e0c7ac05e84acd7b8934b6ed74ddab1f26f9bc37783a53930516b27f # shrinks to old = List(List(NonNullList(Named("String")))), new = List(List(NonNullList(Named("String"))))

@@ -1,0 +1,162 @@
+{
+  "generation": "gen3",
+  "interfaces": [
+    {
+      "kind": "Interface",
+      "name": "Document",
+      "description": "A Sanity document",
+      "fields": [
+        {"fieldName": "_id", "type": "ID", "isNullable": true, "description": "Document ID"},
+        {"fieldName": "_type", "type": "String", "isNullable": true, "description": "Document type"},
+        {"fieldName": "_createdAt", "type": "Datetime", "isNullable": true, "description": "Date the document was created"},
+        {"fieldName": "_updatedAt", "type": "Datetime", "isNullable": true, "description": "Date the document was last modified"},
+        {"fieldName": "_rev", "type": "String", "isNullable": true, "description": "Current document revision"}
+      ]
+    }
+  ],
+  "queries": [
+    {"fieldName": "Author", "type": "Author", "args": [{"name": "id", "type": "ID", "isNullable": false, "description": "Author document ID"}], "constraints": [{"comparator": "eq", "field": "_id", "value": {"kind": "argumentValue", "argName": "id"}}]},
+    {"fieldName": "Post", "type": "Post", "args": [{"name": "id", "type": "ID", "isNullable": false, "description": "Post document ID"}], "constraints": [{"comparator": "eq", "field": "_id", "value": {"kind": "argumentValue", "argName": "id"}}], "deprecationReason": "Use allPost"},
+    {"fieldName": "Document", "type": "Document", "args": [{"name": "id", "type": "ID", "isNullable": false, "description": "Document document ID"}], "constraints": [{"comparator": "eq", "field": "_id", "value": {"kind": "argumentValue", "argName": "id"}}]},
+    {"fieldName": "allAuthor", "filter": "_type == \"author\"", "type": {"kind": "List", "isNullable": false, "children": {"type": "Author", "isNullable": false}}, "args": [
+      {"name": "where", "type": "AuthorFilter", "isFieldFilter": true},
+      {"name": "sort", "type": {"kind": "List", "isNullable": true, "children": {"type": "AuthorSorting", "isNullable": false}}},
+      {"name": "limit", "type": "Int", "isFieldFilter": false, "description": "Max documents to return"},
+      {"name": "offset", "type": "Int", "isFieldFilter": false, "description": "Offset at which to start returning documents from"}
+    ]},
+    {"fieldName": "allPost", "filter": "_type == \"blog.post\"", "type": {"kind": "List", "isNullable": false, "children": {"type": "Post", "isNullable": false}}, "args": [
+      {"name": "where", "type": "PostFilter", "isFieldFilter": true},
+      {"name": "sort", "type": {"kind": "List", "isNullable": true, "children": {"type": "PostSorting", "isNullable": false}}},
+      {"name": "limit", "type": "Int", "isFieldFilter": false, "description": "Max documents to return"},
+      {"name": "offset", "type": "Int", "isFieldFilter": false, "description": "Offset at which to start returning documents from"}
+    ]},
+    {"fieldName": "allDocument", "filter": "_type in [\"author\", \"blog.post\"]", "type": {"kind": "List", "isNullable": false, "children": {"type": "Document", "isNullable": false}}, "args": [
+      {"name": "where", "type": "DocumentFilter", "isFieldFilter": true},
+      {"name": "sort", "type": {"kind": "List", "isNullable": true, "children": {"type": "DocumentSorting", "isNullable": false}}},
+      {"name": "limit", "type": "Int", "isFieldFilter": false, "description": "Max documents to return"},
+      {"name": "offset", "type": "Int", "isFieldFilter": false, "description": "Offset at which to start returning documents from"}
+    ]}
+  ],
+  "types": [
+    {"kind": "Type", "type": "Object", "name": "Author", "originalName": "author", "interfaces": ["Document"], "fields": [
+      {"fieldName": "_id", "type": "ID", "isNullable": true, "description": "Document ID"},
+      {"fieldName": "_type", "type": "String", "isNullable": true, "description": "Document type"},
+      {"fieldName": "_createdAt", "type": "Datetime", "isNullable": true, "description": "Date the document was created"},
+      {"fieldName": "_updatedAt", "type": "Datetime", "isNullable": true, "description": "Date the document was last modified"},
+      {"fieldName": "_rev", "type": "String", "isNullable": true, "description": "Current document revision"},
+      {"fieldName": "_key", "type": "String"},
+      {"fieldName": "name", "type": "String"},
+      {"fieldName": "email", "type": "Email"},
+      {"fieldName": "born", "type": "Date"},
+      {"fieldName": "active", "type": "Boolean"}
+    ]},
+    {"kind": "Type", "type": "Object", "name": "Seo", "originalName": "seo", "fields": [
+      {"fieldName": "_key", "type": "String"},
+      {"fieldName": "_type", "type": "String"},
+      {"fieldName": "title", "type": "String"},
+      {"fieldName": "weight", "type": "Float"}
+    ]},
+    {"kind": "Type", "type": "Object", "name": "Post", "originalName": "blog.post", "interfaces": ["Document"], "crossDatasetReferenceMetadata": {"dataset": "x", "typeNames": []}, "fields": [
+      {"fieldName": "_id", "type": "ID", "isNullable": true, "description": "Document ID"},
+      {"fieldName": "_type", "type": "String", "isNullable": true, "description": "Document type"},
+      {"fieldName": "_createdAt", "type": "Datetime", "isNullable": true, "description": "Date the document was created"},
+      {"fieldName": "_updatedAt", "type": "Datetime", "isNullable": true, "description": "Date the document was last modified"},
+      {"fieldName": "_rev", "type": "String", "isNullable": true, "description": "Current document revision"},
+      {"fieldName": "_key", "type": "String"},
+      {"fieldName": "title", "type": "String", "deprecationReason": "Use headline"},
+      {"fieldName": "views", "type": "Int"},
+      {"fieldName": "rating", "type": "Float"},
+      {"fieldName": "publishedAt", "type": "Datetime"},
+      {"fieldName": "link", "type": "Url"},
+      {"fieldName": "summary", "type": "Text"},
+      {"fieldName": "seo", "type": "Seo"},
+      {"fieldName": "author", "type": "Author", "isReference": true},
+      {"fieldName": "tags", "kind": "List", "children": {"type": "String"}},
+      {"fieldName": "related", "kind": "List", "children": {"type": "AuthorOrPost", "references": ["Author", "Post"]}},
+      {"fieldName": "mentions", "kind": "List", "children": {"type": "AuthorOrSeo", "references": ["Author"]}},
+      {"fieldName": "bodyRaw", "originalName": "body", "isRawAlias": true, "kind": "List", "type": "JSON", "children": {"type": "Block"}}
+    ]},
+    {"kind": "Union", "name": "AuthorOrPost", "types": ["Author", "Post"], "interfaces": ["Document"]},
+    {"kind": "Union", "name": "AuthorOrSeo", "types": ["Author", "Seo"]},
+    {"kind": "InputObject", "name": "StringFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "eq", "type": "String"}, {"fieldName": "neq", "type": "String"}, {"fieldName": "matches", "type": "String"},
+      {"fieldName": "in", "kind": "List", "children": {"type": "String", "isNullable": false}},
+      {"fieldName": "nin", "kind": "List", "children": {"type": "String", "isNullable": false}},
+      {"fieldName": "is_defined", "type": "Boolean"}
+    ]},
+    {"kind": "InputObject", "name": "IDFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "eq", "type": "ID"}, {"fieldName": "neq", "type": "ID"}, {"fieldName": "matches", "type": "ID"},
+      {"fieldName": "in", "kind": "List", "children": {"type": "ID", "isNullable": false}},
+      {"fieldName": "nin", "kind": "List", "children": {"type": "ID", "isNullable": false}}
+    ]},
+    {"kind": "InputObject", "name": "IntFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "eq", "type": "Int"}, {"fieldName": "neq", "type": "Int"}, {"fieldName": "gt", "type": "Int"}, {"fieldName": "gte", "type": "Int"},
+      {"fieldName": "lt", "type": "Int"}, {"fieldName": "lte", "type": "Int"}, {"fieldName": "is_defined", "type": "Boolean"}
+    ]},
+    {"kind": "InputObject", "name": "FloatFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "eq", "type": "Float"}, {"fieldName": "neq", "type": "Float"}, {"fieldName": "gt", "type": "Float"}, {"fieldName": "gte", "type": "Float"},
+      {"fieldName": "lt", "type": "Float"}, {"fieldName": "lte", "type": "Float"}, {"fieldName": "is_defined", "type": "Boolean"}
+    ]},
+    {"kind": "InputObject", "name": "BooleanFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "eq", "type": "Boolean"}, {"fieldName": "neq", "type": "Boolean"}, {"fieldName": "is_defined", "type": "Boolean"}
+    ]},
+    {"kind": "InputObject", "name": "DateFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "eq", "type": "Date"}, {"fieldName": "neq", "type": "Date"}, {"fieldName": "gt", "type": "Date"}, {"fieldName": "gte", "type": "Date"},
+      {"fieldName": "lt", "type": "Date"}, {"fieldName": "lte", "type": "Date"}, {"fieldName": "is_defined", "type": "Boolean"}
+    ]},
+    {"kind": "InputObject", "name": "DatetimeFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "eq", "type": "Datetime"}, {"fieldName": "neq", "type": "Datetime"}, {"fieldName": "gt", "type": "Datetime"}, {"fieldName": "gte", "type": "Datetime"},
+      {"fieldName": "lt", "type": "Datetime"}, {"fieldName": "lte", "type": "Datetime"}, {"fieldName": "is_defined", "type": "Boolean"}
+    ]},
+    {"kind": "InputObject", "name": "Sanity_DocumentFilter", "isConstraintFilter": true, "fields": [
+      {"fieldName": "references", "type": "ID", "description": "All documents referencing the given document ID."},
+      {"fieldName": "is_draft", "type": "Boolean", "description": "All documents that are drafts."}
+    ]},
+    {"kind": "InputObject", "name": "SeoFilter", "fields": [
+      {"fieldName": "_key", "type": "StringFilter"}, {"fieldName": "_type", "type": "StringFilter"},
+      {"fieldName": "title", "type": "StringFilter"}, {"fieldName": "weight", "type": "FloatFilter"}
+    ]},
+    {"kind": "InputObject", "name": "AuthorFilter", "fields": [
+      {"fieldName": "_", "type": "Sanity_DocumentFilter", "description": "Apply filters on document level"},
+      {"fieldName": "_id", "type": "IDFilter"}, {"fieldName": "_type", "type": "StringFilter"}, {"fieldName": "_createdAt", "type": "DatetimeFilter"},
+      {"fieldName": "_updatedAt", "type": "DatetimeFilter"}, {"fieldName": "_rev", "type": "StringFilter"}, {"fieldName": "_key", "type": "StringFilter"},
+      {"fieldName": "name", "type": "StringFilter"}, {"fieldName": "email", "type": "StringFilter"}, {"fieldName": "born", "type": "DateFilter"},
+      {"fieldName": "active", "type": "BooleanFilter"}
+    ]},
+    {"kind": "InputObject", "name": "PostFilter", "fields": [
+      {"fieldName": "_", "type": "Sanity_DocumentFilter", "description": "Apply filters on document level"},
+      {"fieldName": "_id", "type": "IDFilter"}, {"fieldName": "_type", "type": "StringFilter"}, {"fieldName": "_createdAt", "type": "DatetimeFilter"},
+      {"fieldName": "_updatedAt", "type": "DatetimeFilter"}, {"fieldName": "_rev", "type": "StringFilter"}, {"fieldName": "_key", "type": "StringFilter"},
+      {"fieldName": "title", "type": "StringFilter"}, {"fieldName": "views", "type": "IntFilter"}, {"fieldName": "rating", "type": "FloatFilter"},
+      {"fieldName": "publishedAt", "type": "DatetimeFilter"}, {"fieldName": "link", "type": "StringFilter"}, {"fieldName": "summary", "type": "StringFilter"},
+      {"fieldName": "seo", "type": "SeoFilter"}, {"fieldName": "author", "type": "AuthorFilter", "isReference": true}
+    ]},
+    {"kind": "InputObject", "name": "DocumentFilter", "fields": [
+      {"fieldName": "_", "type": "Sanity_DocumentFilter", "description": "Apply filters on document level"},
+      {"fieldName": "_id", "type": "IDFilter"}, {"fieldName": "_type", "type": "StringFilter"}, {"fieldName": "_createdAt", "type": "DatetimeFilter"},
+      {"fieldName": "_updatedAt", "type": "DatetimeFilter"}, {"fieldName": "_rev", "type": "StringFilter"}
+    ]},
+    {"kind": "InputObject", "name": "SeoSorting", "fields": [
+      {"fieldName": "_key", "type": "SortOrder"}, {"fieldName": "_type", "type": "SortOrder"}, {"fieldName": "title", "type": "SortOrder"}, {"fieldName": "weight", "type": "SortOrder"}
+    ]},
+    {"kind": "InputObject", "name": "AuthorSorting", "fields": [
+      {"fieldName": "_id", "type": "SortOrder"}, {"fieldName": "_type", "type": "SortOrder"}, {"fieldName": "_createdAt", "type": "SortOrder"}, {"fieldName": "_updatedAt", "type": "SortOrder"},
+      {"fieldName": "_rev", "type": "SortOrder"}, {"fieldName": "_key", "type": "SortOrder"}, {"fieldName": "name", "type": "SortOrder"}, {"fieldName": "email", "type": "SortOrder"},
+      {"fieldName": "born", "type": "SortOrder"}, {"fieldName": "active", "type": "SortOrder"}
+    ]},
+    {"kind": "InputObject", "name": "PostSorting", "fields": [
+      {"fieldName": "_id", "type": "SortOrder"}, {"fieldName": "_type", "type": "SortOrder"}, {"fieldName": "_createdAt", "type": "SortOrder"}, {"fieldName": "_updatedAt", "type": "SortOrder"},
+      {"fieldName": "_rev", "type": "SortOrder"}, {"fieldName": "_key", "type": "SortOrder"}, {"fieldName": "title", "type": "SortOrder"}, {"fieldName": "views", "type": "SortOrder"},
+      {"fieldName": "rating", "type": "SortOrder"}, {"fieldName": "publishedAt", "type": "SortOrder"}, {"fieldName": "link", "type": "SortOrder"}, {"fieldName": "summary", "type": "SortOrder"},
+      {"fieldName": "seo", "type": "SeoSorting"}
+    ]},
+    {"kind": "InputObject", "name": "DocumentSorting", "fields": [
+      {"fieldName": "_id", "type": "SortOrder"}, {"fieldName": "_type", "type": "SortOrder"}, {"fieldName": "_createdAt", "type": "SortOrder"}, {"fieldName": "_updatedAt", "type": "SortOrder"},
+      {"fieldName": "_rev", "type": "SortOrder"}
+    ]},
+    {"kind": "Enum", "name": "SortOrder", "values": [
+      {"name": "ASC", "value": 1, "description": "Sorts on the value in ascending order."},
+      {"name": "DESC", "value": 2, "description": "Sorts on the value in descending order."}
+    ]}
+  ]
+}

@@ -1,0 +1,61 @@
+Third-party notices for liberty-graphql
+=========================================
+
+liberty-graphql's schema diff (src/diff) is a Rust port of part of one
+JavaScript package. The ported code remains under its licence, reproduced
+below.
+
+1. graphql-js 16.15.0 (MIT)
+   https://github.com/graphql/graphql-js
+   Tag v16.15.0, commit 2b4f68feaed36fd3b221764a467c6fa78a0c9797,
+   file src/utilities/findBreakingChanges.ts.
+   Ported: findBreakingChanges, findDangerousChanges,
+   findSchemaChanges, findTypeChanges, findInputObjectTypeChanges,
+   findUnionTypeChanges, findEnumTypeChanges,
+   findImplementedInterfacesChanges, findFieldChanges, findArgChanges,
+   isChangeSafeForObjectOrInterfaceField,
+   isChangeSafeForInputObjectFieldOrFieldArg, typeKindName, diff, and the
+   BreakingChangeType and DangerousChangeType names and change
+   descriptions that these functions emit.
+
+Notice of changes
+-----------------
+
+The functions above were translated from TypeScript to Rust by the
+Liberty authors. Changes from the original:
+
+* The diff runs on two validated apollo-compiler schemas, not on
+  graphql-js GraphQLSchema objects; non-null wrapping, which
+  apollo-compiler folds into the type, is unfolded before the type-safety
+  rules (src/diff/compat.rs).
+* Only what a gen3 specification can reach is ported: the directive
+  changes and ARG_DEFAULT_VALUE_CHANGE are excluded.
+* Changes are listed in the specification's type order rather than in
+  the order of graphql-js's type map.
+
+
+================================================================
+MIT License (graphql-js)
+================================================================
+
+MIT License
+
+Copyright (c) GraphQL Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,25 @@
+[package]
+name = "liberty-graphql"
+description = "Liberty's GraphQL APIs: a deployed `sanity graphql deploy` specification as an executable schema, its queries compiled to GROQ."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+apollo-compiler.workspace = true
+foldhash.workspace = true
+liberty-core = { path = "../liberty-core" }
+liberty-groq = { path = "../liberty-groq" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

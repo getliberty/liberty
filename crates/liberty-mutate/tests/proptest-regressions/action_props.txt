@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 86fc166192ba20de52268853213c8035d581f60d482c9d9698bc071f3b3da6a8 # shrinks to draft = Object {}, published = None
+cc 5afac0792665f9bbec29877631842203794a7a8eba27b3996c4512fc271baa14 # shrinks to start = Lake { memory: Memory { docs: {"a": StoredDocument { rev: Rev(TransactionId("r0")), updated_at: Timestamp(2020-01-01 0:00:00.0 +00:00:00), body: Object({"_id": String("a"), "_type": String("t")}) }, "drafts.a": StoredDocument { rev: Rev(TransactionId("r0")), updated_at: Timestamp(2020-01-01 0:00:00.0 +00:00:00), body: Object({"_id": String("drafts.a"), "_type": String("t")}) }}, reads: 0 }, reads: [], listings: 0, written: [], txns: 0 }, actions = [Version(Unpublish { version: DocumentId { base: "a", variant: Version(ReleaseId("r1")) }, published: DocumentId { base: "a", variant: Published } }), Publish { source: DocumentId { base: "a", variant: Draft }, published: DocumentId { base: "a", variant: Published }, if_source_revision: None, if_published_revision: None }, Version(Create(Copy { published: DocumentId { base: "a", variant: Published }, base: DocumentId { base: "a", variant: Published }, version: DocumentId { base: "a", variant: Draft }, if_base_revision: None }))]

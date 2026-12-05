@@ -1,0 +1,2299 @@
+{
+ "source": "@sanity/mutator 6.26.0 test/patchExamples (MIT, see LICENSE-sanity.txt); `actual` recorded by running it",
+ "set": [
+  {
+   "name": "Simple path set",
+   "before": {
+    "a": {
+     "b": 7
+    }
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b": 10
+    }
+   },
+   "after": {
+    "a": {
+     "b": 10
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": 10
+     }
+    }
+   }
+  },
+  {
+   "name": "Array union set",
+   "before": {
+    "a": {
+     "b": [
+      0,
+      10,
+      20
+     ]
+    }
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b[0,2]": 10
+    }
+   },
+   "after": {
+    "a": {
+     "b": [
+      10,
+      10,
+      10
+     ]
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": [
+       10,
+       10,
+       10
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "Array constraint set",
+   "before": {
+    "a": {
+     "b": [
+      0,
+      10,
+      20
+     ]
+    }
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b[@ < 20]": 10
+    }
+   },
+   "after": {
+    "a": {
+     "b": [
+      10,
+      10,
+      20
+     ]
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": [
+       10,
+       10,
+       20
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "Deep branch",
+   "before": {
+    "a": {
+     "b": [
+      0,
+      10,
+      {
+       "c": 52
+      }
+     ],
+     "d": 12
+    }
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[b[2].c,d]": "Hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": [
+      0,
+      10,
+      {
+       "c": "Hello"
+      }
+     ],
+     "d": "Hello"
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": [
+       0,
+       10,
+       {
+        "c": "Hello"
+       }
+      ],
+      "d": "Hello"
+     }
+    }
+   }
+  },
+  {
+   "name": "Attribute filter",
+   "before": {
+    "animals": [
+     {
+      "name": "cat",
+      "cute": true
+     },
+     {
+      "name": "jumping spider",
+      "cute": false
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "animals[name==\"jumping spider\"].cute": true
+    }
+   },
+   "after": {
+    "animals": [
+     {
+      "name": "cat",
+      "cute": true
+     },
+     {
+      "name": "jumping spider",
+      "cute": true
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "animals": [
+      {
+       "name": "cat",
+       "cute": true
+      },
+      {
+       "name": "jumping spider",
+       "cute": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Attribute greater than or equal filter",
+   "before": {
+    "variants": [
+     {
+      "name": "a",
+      "stock": 20
+     },
+     {
+      "name": "b",
+      "stock": 30
+     },
+     {
+      "name": "c",
+      "stock": 10
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "variants[stock >= 20].stock": 5
+    }
+   },
+   "after": {
+    "variants": [
+     {
+      "name": "a",
+      "stock": 5
+     },
+     {
+      "name": "b",
+      "stock": 5
+     },
+     {
+      "name": "c",
+      "stock": 10
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "variants": [
+      {
+       "name": "a",
+       "stock": 5
+      },
+      {
+       "name": "b",
+       "stock": 5
+      },
+      {
+       "name": "c",
+       "stock": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Attribute less than or equal filter",
+   "before": {
+    "variants": [
+     {
+      "name": "x",
+      "stock": 99
+     },
+     {
+      "name": "y",
+      "stock": 50
+     },
+     {
+      "name": "z",
+      "stock": 10
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "variants[stock <= 50].stock": 5
+    }
+   },
+   "after": {
+    "variants": [
+     {
+      "name": "x",
+      "stock": 99
+     },
+     {
+      "name": "y",
+      "stock": 5
+     },
+     {
+      "name": "z",
+      "stock": 5
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "variants": [
+      {
+       "name": "x",
+       "stock": 99
+      },
+      {
+       "name": "y",
+       "stock": 5
+      },
+      {
+       "name": "z",
+       "stock": 5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set new key",
+   "before": {},
+   "patch": {
+    "id": "a",
+    "set": {
+     "a": "hello"
+    }
+   },
+   "after": {
+    "a": "hello"
+   },
+   "actual": {
+    "ok": {
+     "a": "hello"
+    }
+   }
+  },
+  {
+   "name": "Set new deep key",
+   "before": {},
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b.c": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": {
+      "c": "hello"
+     }
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": {
+       "c": "hello"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Set deep key on previous string value",
+   "before": {
+    "a": "stringValue"
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b.c": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": {
+      "c": "hello"
+     }
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": {
+       "c": "hello"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Set deep key on previous number value",
+   "before": {
+    "a": 123
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b.c": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": {
+      "c": "hello"
+     }
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": {
+       "c": "hello"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Set key on previous number value",
+   "before": {
+    "a": 123
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": "hello"
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": "hello"
+     }
+    }
+   }
+  },
+  {
+   "name": "Set range",
+   "before": {
+    "a": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[4:]": -1
+    }
+   },
+   "after": {
+    "a": [
+     0,
+     1,
+     2,
+     3,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      1,
+      2,
+      3,
+      -1,
+      -1,
+      -1,
+      -1
+     ]
+    }
+   }
+  },
+  {
+   "name": "Recursive",
+   "before": {
+    "a": [
+     {
+      "deep": "Hello",
+      "b": {
+       "deep": false
+      }
+     }
+    ],
+    "deep": 12.3
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a..deep": "How deep?"
+    }
+   },
+   "after": {
+    "a": [
+     {
+      "deep": "How deep?",
+      "b": {
+       "deep": "How deep?"
+      }
+     }
+    ],
+    "deep": 12.3
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      {
+       "deep": "How deep?",
+       "b": {
+        "deep": "How deep?"
+       }
+      }
+     ],
+     "deep": 12.3
+    }
+   }
+  },
+  {
+   "name": "Recursive constraint",
+   "before": {
+    "a": [
+     {
+      "deep": "Hello",
+      "b": {
+       "deep": "banana"
+      }
+     }
+    ],
+    "deep": 12.3
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a..[deep == \"banana\"].fnah": "How deep?"
+    }
+   },
+   "after": {
+    "a": [
+     {
+      "deep": "Hello",
+      "b": {
+       "deep": "banana",
+       "fnah": "How deep?"
+      }
+     }
+    ],
+    "deep": 12.3
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      {
+       "deep": "Hello",
+       "b": {
+        "deep": "banana",
+        "fnah": "How deep?"
+       }
+      }
+     ],
+     "deep": 12.3
+    }
+   }
+  },
+  {
+   "name": "Array of patches",
+   "before": {
+    "a": 0
+   },
+   "patch": [
+    {
+     "id": "a",
+     "inc": {
+      "a": 1
+     }
+    },
+    {
+     "id": "a",
+     "inc": {
+      "a": 2
+     }
+    }
+   ],
+   "after": {
+    "a": 3
+   },
+   "actual": {
+    "ok": {
+     "a": 3
+    }
+   }
+  },
+  {
+   "name": "Set descending past an out-of-range array index",
+   "before": {
+    "body": [
+     {
+      "_key": "a",
+      "_type": "block",
+      "children": [
+       {
+        "_key": "a1",
+        "_type": "span",
+        "text": "hello"
+       }
+      ]
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "body[4].children[0].text": "x"
+    }
+   },
+   "after": {
+    "body": [
+     {
+      "_key": "a",
+      "_type": "block",
+      "children": [
+       {
+        "_key": "a1",
+        "_type": "span",
+        "text": "hello"
+       }
+      ]
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "body": [
+      {
+       "_key": "a",
+       "_type": "block",
+       "children": [
+        {
+         "_key": "a1",
+         "_type": "span",
+         "text": "hello"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set descending an index into a non-array",
+   "before": {
+    "a": "string"
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[0].b": 1
+    }
+   },
+   "after": {
+    "a": "string"
+   },
+   "actual": {
+    "ok": {
+     "a": "string"
+    }
+   }
+  },
+  {
+   "name": "Set at an out-of-range array index",
+   "before": {
+    "body": [
+     {
+      "_key": "a",
+      "_type": "block"
+     },
+     {
+      "_key": "b",
+      "_type": "block"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "body[5]": {
+      "_key": "z",
+      "_type": "block"
+     }
+    }
+   },
+   "after": {
+    "body": [
+     {
+      "_key": "a",
+      "_type": "block"
+     },
+     {
+      "_key": "b",
+      "_type": "block"
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "body": [
+      {
+       "_key": "a",
+       "_type": "block"
+      },
+      {
+       "_key": "b",
+       "_type": "block"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set at exactly the array length appends",
+   "before": {
+    "a": [
+     1,
+     2
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[2]": 3
+    }
+   },
+   "after": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      1,
+      2,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set at a negative index resolving out of range",
+   "before": {
+    "a": [
+     1,
+     2
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[-5]": 9
+    }
+   },
+   "after": {
+    "a": [
+     1,
+     2
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set at an index of a non-array",
+   "before": {
+    "a": "string"
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[0]": 1
+    }
+   },
+   "after": {
+    "a": "string"
+   },
+   "actual": {
+    "ok": {
+     "a": "string"
+    }
+   }
+  },
+  {
+   "name": "Set descending through a negative index",
+   "before": {
+    "a": [
+     {
+      "b": 1
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[-1].b": 9
+    }
+   },
+   "after": {
+    "a": [
+     {
+      "b": 9
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      {
+       "b": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set descending through an open-ended range",
+   "before": {
+    "a": [
+     {
+      "b": 1
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[0:].b": 9
+    }
+   },
+   "after": {
+    "a": [
+     {
+      "b": 9
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      {
+       "b": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set descending through a negative index into a non-array",
+   "before": {
+    "a": "string"
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[-1].b": 9
+    }
+   },
+   "after": {
+    "a": "string"
+   },
+   "actual": {
+    "ok": {
+     "a": "string"
+    }
+   }
+  },
+  {
+   "name": "Set descending through an open-ended range into a non-array",
+   "before": {
+    "a": "string"
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[0:].b": 9
+    }
+   },
+   "after": {
+    "a": "string"
+   },
+   "actual": {
+    "ok": {
+     "a": "string"
+    }
+   }
+  }
+ ],
+ "setIfMissing": [
+  {
+   "name": "Simple path setIfMissing, value not missing",
+   "before": {
+    "a": {
+     "b": 7
+    }
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a.b": 10
+    }
+   },
+   "after": {
+    "a": {
+     "b": 7
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": 7
+     }
+    }
+   }
+  },
+  {
+   "name": "Simple path setIfMissing",
+   "before": {
+    "a": {
+     "b": 7
+    }
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a.c": 10
+    }
+   },
+   "after": {
+    "a": {
+     "b": 7,
+     "c": 10
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": 7,
+      "c": 10
+     }
+    }
+   }
+  },
+  {
+   "name": "Recursive set if missing",
+   "before": {
+    "z": [
+     {
+      "a": 7,
+      "p": "Thorvald Meyers gt.",
+      "zz": {
+       "yyy": 55
+      }
+     },
+     {
+      "b": 7,
+      "p": "Thorvald Meyers gt.",
+      "zz": {
+       "yyy": 55,
+       "zzz": 10
+      }
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "..[p==\"Thorvald Meyers gt.\"].zz.zzz": 100
+    }
+   },
+   "after": {
+    "z": [
+     {
+      "a": 7,
+      "p": "Thorvald Meyers gt.",
+      "zz": {
+       "yyy": 55,
+       "zzz": 100
+      }
+     },
+     {
+      "b": 7,
+      "p": "Thorvald Meyers gt.",
+      "zz": {
+       "yyy": 55,
+       "zzz": 10
+      }
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "z": [
+      {
+       "a": 7,
+       "p": "Thorvald Meyers gt.",
+       "zz": {
+        "yyy": 55,
+        "zzz": 100
+       }
+      },
+      {
+       "b": 7,
+       "p": "Thorvald Meyers gt.",
+       "zz": {
+        "yyy": 55,
+        "zzz": 10
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Set new deep key",
+   "before": {},
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a.b.c": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": {
+      "c": "hello"
+     }
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": {
+       "c": "hello"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Set deep key on previous string value",
+   "before": {
+    "a": "stringValue"
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a.b.c": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": {
+      "c": "hello"
+     }
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": {
+       "c": "hello"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Set deep key on previous number value",
+   "before": {
+    "a": 123
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a.b.c": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": {
+      "c": "hello"
+     }
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": {
+       "c": "hello"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Set key on previous number value",
+   "before": {
+    "a": 123
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a.b": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "b": "hello"
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": "hello"
+     }
+    }
+   }
+  },
+  {
+   "name": "Set if missing by key",
+   "before": {
+    "addresses": [
+     {
+      "_type": "address",
+      "street": "Thorvald Meyers gate",
+      "location": {
+       "_type": "latlon",
+       "lat": 45
+      }
+     },
+     {
+      "_type": "address",
+      "street": "Thorvald Meyers gate",
+      "location": {
+       "_type": "latlon",
+       "lat": 41,
+       "lon": 22
+      }
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "..[street==\"Thorvald Meyers gate\"].location.lon": 61
+    }
+   },
+   "after": {
+    "addresses": [
+     {
+      "_type": "address",
+      "street": "Thorvald Meyers gate",
+      "location": {
+       "_type": "latlon",
+       "lat": 45,
+       "lon": 61
+      }
+     },
+     {
+      "_type": "address",
+      "street": "Thorvald Meyers gate",
+      "location": {
+       "_type": "latlon",
+       "lat": 41,
+       "lon": 22
+      }
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "addresses": [
+      {
+       "_type": "address",
+       "street": "Thorvald Meyers gate",
+       "location": {
+        "_type": "latlon",
+        "lat": 45,
+        "lon": 61
+       }
+      },
+      {
+       "_type": "address",
+       "street": "Thorvald Meyers gate",
+       "location": {
+        "_type": "latlon",
+        "lat": 41,
+        "lon": 22
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "unset": [
+  {
+   "name": "Simple path unset",
+   "before": {
+    "a": {
+     "b": 7,
+     "c": 10
+    }
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a.b"
+    ]
+   },
+   "after": {
+    "a": {
+     "c": 10
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "c": 10
+     }
+    }
+   }
+  },
+  {
+   "name": "Simple array unset",
+   "before": {
+    "a": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[2]"
+    ]
+   },
+   "after": {
+    "a": [
+     0,
+     10,
+     30,
+     40,
+     50
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      10,
+      30,
+      40,
+      50
+     ]
+    }
+   }
+  },
+  {
+   "name": "Range unset",
+   "before": {
+    "a": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[:3]"
+    ]
+   },
+   "after": {
+    "a": [
+     30,
+     40,
+     50
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      30,
+      40,
+      50
+     ]
+    }
+   }
+  },
+  {
+   "name": "Missing index unset",
+   "before": {
+    "a": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[103]"
+    ]
+   },
+   "after": {
+    "a": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50
+     ]
+    }
+   }
+  },
+  {
+   "name": "Missing attribute unset",
+   "before": {
+    "a": {
+     "b": 7,
+     "c": 10
+    }
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a.d"
+    ]
+   },
+   "after": {
+    "a": {
+     "b": 7,
+     "c": 10
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": 7,
+      "c": 10
+     }
+    }
+   }
+  },
+  {
+   "name": "Union unset",
+   "before": {
+    "a": {
+     "b": 7,
+     "c": 10
+    }
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[b,c]"
+    ]
+   },
+   "after": {
+    "a": {}
+   },
+   "actual": {
+    "ok": {
+     "a": {}
+    }
+   }
+  },
+  {
+   "name": "Negative index unset",
+   "before": {
+    "a": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[-1]"
+    ]
+   },
+   "after": {
+    "a": [
+     0,
+     10,
+     20,
+     30,
+     40
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      10,
+      20,
+      30,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "name": "Negative index range unset",
+   "before": {
+    "a": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[-3:-1]"
+    ]
+   },
+   "after": {
+    "a": [
+     0,
+     10,
+     20,
+     50
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      10,
+      20,
+      50
+     ]
+    }
+   }
+  },
+  {
+   "name": "By key",
+   "before": {
+    "a": [
+     {
+      "key": "one"
+     },
+     {
+      "key": "two"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[key==\"one\"]"
+    ]
+   },
+   "after": {
+    "a": [
+     {
+      "key": "two"
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      {
+       "key": "two"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Numeric key for string value",
+   "before": {
+    "a": [
+     {
+      "key": "123"
+     }
+    ],
+    "b": [
+     {
+      "key": 123
+     },
+     {
+      "key": "123"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[key==123]",
+     "b[key==123]"
+    ]
+   },
+   "after": {
+    "a": [
+     {
+      "key": "123"
+     }
+    ],
+    "b": [
+     {
+      "key": "123"
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      {
+       "key": "123"
+      }
+     ],
+     "b": [
+      {
+       "key": "123"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Unset attribute of a primitive value",
+   "before": {
+    "a": "string"
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a.b"
+    ]
+   },
+   "after": {
+    "a": "string"
+   },
+   "actual": {
+    "ok": {
+     "a": "string"
+    }
+   }
+  },
+  {
+   "name": "Unset descending into a primitive value",
+   "before": {
+    "a": "string"
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a.b.c"
+    ]
+   },
+   "after": {
+    "a": "string"
+   },
+   "actual": {
+    "ok": {
+     "a": "string"
+    }
+   }
+  }
+ ],
+ "diffMatchPatch": [
+  {
+   "name": "Diff match patch",
+   "before": {
+    "a": "The rabid dog"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "a": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "after": {
+    "a": "The nice dog"
+   },
+   "actual": {
+    "ok": {
+     "a": "The nice dog"
+    }
+   }
+  },
+  {
+   "name": "Diff match patch in array",
+   "before": {
+    "a": [
+     "The rabid dog"
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "a[0]": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "after": {
+    "a": [
+     "The nice dog"
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      "The nice dog"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Diff match patch missing array element",
+   "before": {
+    "a": [
+     "The rabid dog"
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "a[1]": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "after": {
+    "a": [
+     "The rabid dog"
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      "The rabid dog"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Diff match patch null value",
+   "before": {
+    "a": null
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "a": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "after": {
+    "a": null
+   },
+   "actual": {
+    "ok": {
+     "a": null
+    }
+   }
+  },
+  {
+   "name": "Diff match patch null container",
+   "before": {
+    "a": null
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "a.b": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "after": {
+    "a": null
+   },
+   "actual": {
+    "ok": {
+     "a": null
+    }
+   }
+  },
+  {
+   "name": "Diff match patch descending past an out-of-range index",
+   "before": {
+    "body": [
+     {
+      "children": [
+       {
+        "text": "The rabid dog"
+       }
+      ]
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "body[4].children[0].text": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "after": {
+    "body": [
+     {
+      "children": [
+       {
+        "text": "The rabid dog"
+       }
+      ]
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "body": [
+      {
+       "children": [
+        {
+         "text": "The rabid dog"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "insert": [
+  {
+   "name": "Insert before index",
+   "before": {
+    "a": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "before": "a[2]",
+     "items": [
+      -1,
+      -2
+     ]
+    }
+   },
+   "after": {
+    "a": [
+     0,
+     1,
+     -1,
+     -2,
+     2,
+     3,
+     4
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      1,
+      -1,
+      -2,
+      2,
+      3,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "Insert after index",
+   "before": {
+    "a": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[2]",
+     "items": [
+      -1,
+      -2
+     ]
+    }
+   },
+   "after": {
+    "a": [
+     0,
+     1,
+     2,
+     -1,
+     -2,
+     3,
+     4
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      1,
+      2,
+      -1,
+      -2,
+      3,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "Insert after empty",
+   "before": {
+    "a": []
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[-1]",
+     "items": [
+      -1,
+      -2
+     ]
+    }
+   },
+   "after": {
+    "a": [
+     -1,
+     -2
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      -1,
+      -2
+     ]
+    }
+   }
+  },
+  {
+   "name": "Insert object in array",
+   "before": {
+    "addresses": [
+     {
+      "address": "Mogata 24"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "addresses[-1]",
+     "items": [
+      {
+       "address": "123 Banana Rd."
+      }
+     ]
+    }
+   },
+   "after": {
+    "addresses": [
+     {
+      "address": "Mogata 24"
+     },
+     {
+      "address": "123 Banana Rd."
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "addresses": [
+      {
+       "address": "Mogata 24"
+      },
+      {
+       "address": "123 Banana Rd."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Replace items in array",
+   "before": {
+    "scores": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "replace": "scores[1:4]",
+     "items": [
+      "hello",
+      "man"
+     ]
+    }
+   },
+   "after": {
+    "scores": [
+     1,
+     "hello",
+     "man",
+     5
+    ]
+   },
+   "actual": {
+    "ok": {
+     "scores": [
+      1,
+      "hello",
+      "man",
+      5
+     ]
+    }
+   }
+  },
+  {
+   "name": "Replace single item in array",
+   "before": {
+    "scores": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "replace": "scores[1]",
+     "items": [
+      9
+     ]
+    }
+   },
+   "after": {
+    "scores": [
+     1,
+     9,
+     3,
+     4,
+     5
+    ]
+   },
+   "actual": {
+    "ok": {
+     "scores": [
+      1,
+      9,
+      3,
+      4,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "name": "Replace single object in array",
+   "before": {
+    "scores": [
+     {
+      "a": 1
+     },
+     {
+      "a": 2
+     },
+     {
+      "a": 3
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "replace": "scores[1]",
+     "items": [
+      {
+       "a": "hello"
+      }
+     ]
+    }
+   },
+   "after": {
+    "scores": [
+     {
+      "a": 1
+     },
+     {
+      "a": "hello"
+     },
+     {
+      "a": 3
+     }
+    ]
+   },
+   "actual": {
+    "ok": {
+     "scores": [
+      {
+       "a": 1
+      },
+      {
+       "a": "hello"
+      },
+      {
+       "a": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Insert anchored to an index of a non-array",
+   "before": {
+    "a": "string"
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[-1]",
+     "items": [
+      1
+     ]
+    }
+   },
+   "after": {
+    "a": "string"
+   },
+   "actual": {
+    "ok": {
+     "a": "string"
+    }
+   }
+  },
+  {
+   "name": "Insert before a negative-index range anchor",
+   "before": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "before": "a[-2:-1]",
+     "items": [
+      9
+     ]
+    }
+   },
+   "after": {
+    "a": [
+     1,
+     9,
+     2,
+     3
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      1,
+      9,
+      2,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "Insert after an open-ended range anchor",
+   "before": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[1:]",
+     "items": [
+      9
+     ]
+    }
+   },
+   "after": {
+    "a": [
+     1,
+     2,
+     3,
+     9
+    ]
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      1,
+      2,
+      3,
+      9
+     ]
+    }
+   }
+  }
+ ],
+ "incDec": [
+  {
+   "name": "Inc and dec",
+   "before": {
+    "a": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "b": 4,
+    "c": 5
+   },
+   "patch": {
+    "id": "a",
+    "inc": {
+     "a[2]": 1,
+     "b": 2
+    },
+    "dec": {
+     "c": 1
+    }
+   },
+   "after": {
+    "a": [
+     0,
+     1,
+     3,
+     3,
+     4
+    ],
+    "b": 6,
+    "c": 4
+   },
+   "actual": {
+    "ok": {
+     "a": [
+      0,
+      1,
+      3,
+      3,
+      4
+     ],
+     "b": 6,
+     "c": 4
+    }
+   }
+  }
+ ],
+ "mixed": [
+  {
+   "name": "Mix `setIfMissing` and `set`",
+   "before": {
+    "a": {}
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a.b": 10
+    },
+    "set": {
+     "a.b": 20
+    }
+   },
+   "after": {
+    "a": {
+     "b": 20
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "b": 20
+     }
+    }
+   }
+  },
+  {
+   "name": "Mix `setIfMissing` and `set` (different attributes)",
+   "before": {
+    "a": {}
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a._type": "object",
+     "a.b": {
+      "_type": "object"
+     }
+    },
+    "set": {
+     "a.b.c": "hello"
+    }
+   },
+   "after": {
+    "a": {
+     "_type": "object",
+     "b": {
+      "_type": "object",
+      "c": "hello"
+     }
+    }
+   },
+   "actual": {
+    "ok": {
+     "a": {
+      "_type": "object",
+      "b": {
+       "_type": "object",
+       "c": "hello"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

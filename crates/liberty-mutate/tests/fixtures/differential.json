@@ -1,0 +1,2849 @@
+{
+ "source": "Inputs written for OpenLake; expected results recorded from @sanity/mutator 6.26.0 (MIT, see LICENSE-sanity.txt)",
+ "cases": [
+  {
+   "name": "inc through recursive descent applies twice",
+   "doc": {
+    "_id": "a",
+    "a": {
+     "x": {
+      "n": 1
+     },
+     "n": 5
+    }
+   },
+   "patch": {
+    "id": "a",
+    "inc": {
+     "a..n": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": {
+      "x": {
+       "n": 3
+      },
+      "n": 7
+     }
+    }
+   }
+  },
+  {
+   "name": "inc through a range applies once per range index",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "n": 1
+     },
+     {
+      "n": 1
+     },
+     {
+      "n": 1
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "inc": {
+     "a[0:2].n": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "n": 3
+      },
+      {
+       "n": 3
+      },
+      {
+       "n": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "set through a range past the end grows the array",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[1:6]": 0
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert before a fractional index",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "before": "a[1.5]",
+     "items": [
+      9
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      9,
+      2,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "set at a fractional index is invisible",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[1.5]": 9
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      2,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "tokens after a path are ignored",
+   "doc": {
+    "_id": "a",
+    "a b": 1
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a b": 9
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a b": 1,
+     "a": 9
+    }
+   }
+  },
+  {
+   "name": "trailing space is an error",
+   "doc": {
+    "_id": "a"
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a ": 9
+    }
+   },
+   "expected": {
+    "error": "Invalid tokens in jsonpath 'a ' @ 2",
+    "class": "parse"
+   }
+  },
+  {
+   "name": "dmp on a missing attribute is an error",
+   "doc": {
+    "_id": "a",
+    "a": {
+     "x": 1
+    }
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "a.missing": "@@ -1 +1 @@\n-a\n+b\n"
+    }
+   },
+   "expected": {
+    "error": "Unable to apply diffMatchPatch to target missing",
+    "class": "apply"
+   }
+  },
+  {
+   "name": "replace with an empty range duplicates the array",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "replace": "a[1:1]",
+     "items": [
+      9
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      2,
+      9,
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "setIfMissing union on a primitive is an error",
+   "doc": {
+    "_id": "a",
+    "a": "s"
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a[b,c]": 1
+    }
+   },
+   "expected": {
+    "error": "Unable to set attribute of non-object container",
+    "class": "apply"
+   }
+  },
+  {
+   "name": "setIfMissing union keeps only the last missing attribute",
+   "doc": {
+    "_id": "a",
+    "a": {}
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a[b,c]": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": {
+      "c": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "insert after recursive self filter",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "..[@==1]",
+     "items": [
+      9
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      9,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "unset by key filter",
+   "doc": {
+    "_id": "a",
+    "body": [
+     {
+      "_key": "x",
+      "t": 1
+     },
+     {
+      "_key": "y",
+      "t": 2
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "body[_key==\"x\"]"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "body": [
+      {
+       "_key": "y",
+       "t": 2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "set by key filter deep",
+   "doc": {
+    "_id": "a",
+    "body": [
+     {
+      "_key": "x",
+      "children": [
+       {
+        "_key": "c",
+        "text": "a"
+       }
+      ]
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "body[_key==\"x\"].children[_key==\"c\"].text": "b"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "body": [
+      {
+       "_key": "x",
+       "children": [
+        {
+         "_key": "c",
+         "text": "b"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "set by dotted filter",
+   "doc": {
+    "_id": "a",
+    "items": [
+     {
+      "asset": {
+       "_ref": "i1"
+      },
+      "v": 1
+     },
+     {
+      "asset": {
+       "_ref": "i2"
+      },
+      "v": 1
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "items[asset._ref==\"i2\"].v": 5
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "items": [
+      {
+       "asset": {
+        "_ref": "i1"
+       },
+       "v": 1
+      },
+      {
+       "asset": {
+        "_ref": "i2"
+       },
+       "v": 5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "filter with string-number comparison",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "n": "10"
+     },
+     {
+      "n": 5
+     },
+     {
+      "n": "3"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[n > 4].hit": true
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "n": "10",
+       "hit": true
+      },
+      {
+       "n": 5,
+       "hit": true
+      },
+      {
+       "n": "3"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "filter with string ordering",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "s": "b"
+     },
+     {
+      "s": "a"
+     },
+     {
+      "s": "c"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[s >= \"b\"]"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "s": "a"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "filter with boolean",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "f": true
+     },
+     {
+      "f": false
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[f == true].x": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "f": true,
+       "x": 1
+      },
+      {
+       "f": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "filter not equal",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "k": 1
+     },
+     {
+      "k": 2
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[k != 1]"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "k": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "null compares as zero",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "n": null
+     },
+     {
+      "n": 1
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[n <= 0].z": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "n": null,
+       "z": 1
+      },
+      {
+       "n": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "quoted attribute",
+   "doc": {
+    "_id": "a",
+    "my-field": 1
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "['my-field']": 2
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "my-field": 2
+    }
+   }
+  },
+  {
+   "name": "union of attributes set",
+   "doc": {
+    "_id": "a",
+    "a": {}
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[b,c]": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": {
+      "b": 1,
+      "c": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "negative range set",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[-2:]": 0
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      2,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "name": "range with negative step",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[1:3:-1]"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "zero end range means length",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[1:0]"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert before range start",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "before": "a[1:2]",
+     "items": [
+      "x",
+      "y"
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      "x",
+      "y",
+      2,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert replace union",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "replace": "a[1,2]",
+     "items": [
+      "x"
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      "x",
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert after union",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[0,2]",
+     "items": [
+      "x"
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      2,
+      3,
+      "x",
+      4
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert before negative out of range",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "before": "a[-5]",
+     "items": [
+      "x"
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      "x",
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert after far index",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[9]",
+     "items": [
+      "x"
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      2,
+      "x"
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert by key",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "_key": "p"
+     },
+     {
+      "_key": "q"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[_key==\"p\"]",
+     "items": [
+      {
+       "_key": "n"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "_key": "p"
+      },
+      {
+       "_key": "n"
+      },
+      {
+       "_key": "q"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert by missing key does nothing",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "_key": "p"
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[_key==\"zz\"]",
+     "items": [
+      {
+       "_key": "n"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "_key": "p"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "insert into a missing array does nothing",
+   "doc": {
+    "_id": "a"
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "after": "a[-1]",
+     "items": [
+      1
+     ]
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a"
+    }
+   }
+  },
+  {
+   "name": "inc non-number is ignored",
+   "doc": {
+    "_id": "a",
+    "a": "x",
+    "b": 2
+   },
+   "patch": {
+    "id": "a",
+    "inc": {
+     "a": 1,
+     "b": 0.5
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": "x",
+     "b": 2.5
+    }
+   }
+  },
+  {
+   "name": "dec float",
+   "doc": {
+    "_id": "a",
+    "a": 0.3
+   },
+   "patch": {
+    "id": "a",
+    "dec": {
+     "a": 0.1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": 0.19999999999999998
+    }
+   }
+  },
+  {
+   "name": "inc union",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     2,
+     3
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "inc": {
+     "a[0,2]": 10
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      11,
+      2,
+      13
+     ]
+    }
+   }
+  },
+  {
+   "name": "inc missing attribute ignored",
+   "doc": {
+    "_id": "a",
+    "a": {}
+   },
+   "patch": {
+    "id": "a",
+    "inc": {
+     "a.n": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": {}
+    }
+   }
+  },
+  {
+   "name": "set root self",
+   "doc": {
+    "_id": "a",
+    "a": 1
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[@==1]": 2
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": 2
+    }
+   }
+  },
+  {
+   "name": "set recursive constraint on objects",
+   "doc": {
+    "_id": "a",
+    "a": {
+     "b": {
+      "k": 1
+     }
+    },
+    "c": [
+     {
+      "k": 1
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "..[k==1].hit": true
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": {
+      "b": {
+       "k": 1,
+       "hit": true
+      }
+     },
+     "c": [
+      {
+       "k": 1,
+       "hit": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "set recursive attribute with arrays",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "t": 1
+     },
+     [
+      {
+       "t": 2
+      }
+     ]
+    ],
+    "t": 3
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a..t": 0
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "t": 0
+      },
+      [
+       {
+        "t": 0
+       }
+      ]
+     ],
+     "t": 3
+    }
+   }
+  },
+  {
+   "name": "unset recursive",
+   "doc": {
+    "_id": "a",
+    "a": {
+     "x": 1,
+     "b": {
+      "x": 2
+     }
+    }
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "..x"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": {
+      "b": {}
+     }
+    }
+   }
+  },
+  {
+   "name": "setIfMissing on existing null",
+   "doc": {
+    "_id": "a",
+    "a": null
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": null
+    }
+   }
+  },
+  {
+   "name": "setIfMissing deep through array index",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {}
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "setIfMissing": {
+     "a[0].b": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "b": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "set deep through missing array index",
+   "doc": {
+    "_id": "a",
+    "a": []
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[0].b": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": []
+    }
+   }
+  },
+  {
+   "name": "op order: unset then set",
+   "doc": {
+    "_id": "a",
+    "a": 1
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a": 2
+    },
+    "unset": [
+     "a"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a"
+    }
+   }
+  },
+  {
+   "name": "op order: insert then dmp",
+   "doc": {
+    "_id": "a",
+    "a": [
+     "The rabid dog"
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "insert": {
+     "before": "a[0]",
+     "items": [
+      "x"
+     ]
+    },
+    "diffMatchPatch": {
+     "a[0]": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      "x",
+      "The nice dog"
+     ]
+    }
+   }
+  },
+  {
+   "name": "op order: inc and set",
+   "doc": {
+    "_id": "a",
+    "n": 1
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "n": 10
+    },
+    "inc": {
+     "n": 1
+    },
+    "dec": {
+     "n": 3
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "n": 8
+    }
+   }
+  },
+  {
+   "name": "op order: setIfMissing and unset",
+   "doc": {
+    "_id": "a",
+    "a": 1
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a"
+    ],
+    "setIfMissing": {
+     "a": 5
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a"
+    }
+   }
+  },
+  {
+   "name": "existence filter",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "x": 1
+     },
+     {
+      "y": 2
+     },
+     {
+      "x": {
+       "deep": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[x?].hit": 1
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "x": 1,
+       "hit": 1
+      },
+      {
+       "y": 2
+      },
+      {
+       "x": {
+        "deep": 1
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "dollar alias",
+   "doc": {
+    "_id": "a",
+    "a": [
+     1,
+     5
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[$ > 2]": 0
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "name": "empty union matches nothing",
+   "doc": {
+    "_id": "a",
+    "a": 1
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "[]": 2
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": 1
+    }
+   }
+  },
+  {
+   "name": "set index on object ignored",
+   "doc": {
+    "_id": "a",
+    "a": {
+     "b": 1
+    }
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a[0]": 2
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": {
+      "b": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "unset attribute through array",
+   "doc": {
+    "_id": "a",
+    "a": [
+     {
+      "b": 1,
+      "c": 2
+     }
+    ]
+   },
+   "patch": {
+    "id": "a",
+    "unset": [
+     "a[0].b"
+    ]
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": [
+      {
+       "c": 2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "multiple set paths in order",
+   "doc": {
+    "_id": "a"
+   },
+   "patch": {
+    "id": "a",
+    "set": {
+     "a.b": 1,
+     "a.c": 2,
+     "a": 3
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "a": 3
+    }
+   }
+  },
+  {
+   "name": "dmp exact #0",
+   "doc": {
+    "_id": "a",
+    "s": "The rabid dog"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "The nice dog"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #0",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX The rabid dog"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX The nice dog"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #0",
+   "doc": {
+    "_id": "a",
+    "s": "The rábid d0g"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "The nice d0g"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #0",
+   "doc": {
+    "_id": "a",
+    "s": "🙂The rabid dog🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂The nice dog🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #0",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,13 +1,12 @@\n The \n-rabid\n+nice\n  dog\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #1",
+   "doc": {
+    "_id": "a",
+    "s": "Hello 😀 world"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,12 +3,12 @@\n llo \n-%F0%9F%98%80\n+%F0%9F%8E%89\n  wor\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "Hello 🎉 world"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #1",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX Hello 😀 world"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,12 +3,12 @@\n llo \n-%F0%9F%98%80\n+%F0%9F%8E%89\n  wor\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX Hello 🎉 world"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #1",
+   "doc": {
+    "_id": "a",
+    "s": "Hell0 😀 w0rld"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,12 +3,12 @@\n llo \n-%F0%9F%98%80\n+%F0%9F%8E%89\n  wor\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "Hell0 🎉 w0rld"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #1",
+   "doc": {
+    "_id": "a",
+    "s": "🙂Hello 😀 world🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,12 +3,12 @@\n llo \n-%F0%9F%98%80\n+%F0%9F%8E%89\n  wor\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂Hello 🎉 world🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #1",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,12 +3,12 @@\n llo \n-%F0%9F%98%80\n+%F0%9F%8E%89\n  wor\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #2",
+   "doc": {
+    "_id": "a",
+    "s": "日本語のテキストです"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,30 +1,39 @@\n %E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE\n+%E6%96%B0%E3%81%97%E3%81%84\n %E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "日本語の新しいテキストです"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #2",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX 日本語のテキストです"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,30 +1,39 @@\n %E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE\n+%E6%96%B0%E3%81%97%E3%81%84\n %E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX 日本語の新しいテキストです"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #2",
+   "doc": {
+    "_id": "a",
+    "s": "日本語のテキストです"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,30 +1,39 @@\n %E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE\n+%E6%96%B0%E3%81%97%E3%81%84\n %E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "日本語の新しいテキストです"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #2",
+   "doc": {
+    "_id": "a",
+    "s": "🙂日本語のテキストです🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,30 +1,39 @@\n %E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE\n+%E6%96%B0%E3%81%97%E3%81%84\n %E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂日本語の新しいテキストです🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #2",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,30 +1,39 @@\n %E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE\n+%E6%96%B0%E3%81%97%E3%81%84\n %E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #3",
+   "doc": {
+    "_id": "a",
+    "s": "naïve café"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,12 +1,11 @@\n na\n-%C3%AF\n+i\n ve caf\n-%C3%A9\n+e!\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "naive cafe!"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #3",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX naïve café"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,12 +1,11 @@\n na\n-%C3%AF\n+i\n ve caf\n-%C3%A9\n+e!\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX naive cafe!"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #3",
+   "doc": {
+    "_id": "a",
+    "s": "náïve café"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,12 +1,11 @@\n na\n-%C3%AF\n+i\n ve caf\n-%C3%A9\n+e!\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "náive cafe!"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #3",
+   "doc": {
+    "_id": "a",
+    "s": "🙂naïve café🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,12 +1,11 @@\n na\n-%C3%AF\n+i\n ve caf\n-%C3%A9\n+e!\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂naive cafe!🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #3",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,12 +1,11 @@\n na\n-%C3%AF\n+i\n ve caf\n-%C3%A9\n+e!\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #4",
+   "doc": {
+    "_id": "a",
+    "s": "😀😀😀😀"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,16 +1,16 @@\n %F0%9F%98%80\n-%F0%9F%98%80\n+%F0%9F%98%81\n %F0%9F%98%80%F0%9F%98%80\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "😀😁😀😀"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #4",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX 😀😀😀😀"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,16 +1,16 @@\n %F0%9F%98%80\n-%F0%9F%98%80\n+%F0%9F%98%81\n %F0%9F%98%80%F0%9F%98%80\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX 😀😁😀😀"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #4",
+   "doc": {
+    "_id": "a",
+    "s": "😀😀😀😀"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,16 +1,16 @@\n %F0%9F%98%80\n-%F0%9F%98%80\n+%F0%9F%98%81\n %F0%9F%98%80%F0%9F%98%80\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "😀😁😀😀"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #4",
+   "doc": {
+    "_id": "a",
+    "s": "🙂😀😀😀😀🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,16 +1,16 @@\n %F0%9F%98%80\n-%F0%9F%98%80\n+%F0%9F%98%81\n %F0%9F%98%80%F0%9F%98%80\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂😁😀😀😀🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #4",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,16 +1,16 @@\n %F0%9F%98%80\n-%F0%9F%98%80\n+%F0%9F%98%81\n %F0%9F%98%80%F0%9F%98%80\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #5",
+   "doc": {
+    "_id": "a",
+    "s": ""
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -0,0 +1,14 @@\n+brand new text\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "brand new text"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #5",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX "
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -0,0 +1,14 @@\n+brand new text\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "brand new textPREFIX "
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #5",
+   "doc": {
+    "_id": "a",
+    "s": ""
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -0,0 +1,14 @@\n+brand new text\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "brand new text"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #5",
+   "doc": {
+    "_id": "a",
+    "s": "🙂🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -0,0 +1,14 @@\n+brand new text\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "brand new text🙂🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #5",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -0,0 +1,14 @@\n+brand new text\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "brand new textcompletely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #6",
+   "doc": {
+    "_id": "a",
+    "s": "remove all of this"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,18 +0,0 @@\n-remove all of this\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": ""
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #6",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX remove all of this"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,18 +0,0 @@\n-remove all of this\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX "
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #6",
+   "doc": {
+    "_id": "a",
+    "s": "rem0ve áll 0f this"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,18 +0,0 @@\n-remove all of this\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": ""
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #6",
+   "doc": {
+    "_id": "a",
+    "s": "🙂remove all of this🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,18 +0,0 @@\n-remove all of this\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #6",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,18 +0,0 @@\n-remove all of this\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #7",
+   "doc": {
+    "_id": "a",
+    "s": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaMIDDLEbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -97,14 +97,14 @@\n aaaa\n-MIDDLE\n+CENTER\n bbbb\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaCENTERbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #7",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaMIDDLEbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -97,14 +97,14 @@\n aaaa\n-MIDDLE\n+CENTER\n bbbb\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaCENTERbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #7",
+   "doc": {
+    "_id": "a",
+    "s": "áaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaMIDDLEbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -97,14 +97,14 @@\n aaaa\n-MIDDLE\n+CENTER\n bbbb\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "áaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaCENTERbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #7",
+   "doc": {
+    "_id": "a",
+    "s": "🙂aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaMIDDLEbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -97,14 +97,14 @@\n aaaa\n-MIDDLE\n+CENTER\n bbbb\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaCENTERbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #7",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -97,14 +97,14 @@\n aaaa\n-MIDDLE\n+CENTER\n bbbb\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #8",
+   "doc": {
+    "_id": "a",
+    "s": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -24,20 +24,8 @@\n met,\n- consectetur\n  adi\n@@ -104,8 +104,17 @@\n  aliqua.\n+ Ut enim.\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "Lorem ipsum dolor sit amet, adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim."
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #8",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -24,20 +24,8 @@\n met,\n- consectetur\n  adi\n@@ -104,8 +104,17 @@\n  aliqua.\n+ Ut enim.\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX Lorem ipsum dolor sit amet, adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim."
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #8",
+   "doc": {
+    "_id": "a",
+    "s": "L0rem ipsum d0l0r sit ámet, c0nsectetur adipiscing elit, sed d0 eiusm0d temp0r incididunt ut lab0re et d0l0re magna aliqua."
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -24,20 +24,8 @@\n met,\n- consectetur\n  adi\n@@ -104,8 +104,17 @@\n  aliqua.\n+ Ut enim.\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "L0rem ipsum d0l0r sit ámet, adipiscing elit, sed d0 eiusm0d temp0r incididunt ut lab0re et d0l0re magna aliqua. Ut enim."
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #8",
+   "doc": {
+    "_id": "a",
+    "s": "🙂Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -24,20 +24,8 @@\n met,\n- consectetur\n  adi\n@@ -104,8 +104,17 @@\n  aliqua.\n+ Ut enim.\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂Lorem ipsum dolor sit amet, adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.🙂 Ut enim."
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #8",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -24,20 +24,8 @@\n met,\n- consectetur\n  adi\n@@ -104,8 +104,17 @@\n  aliqua.\n+ Ut enim.\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #9",
+   "doc": {
+    "_id": "a",
+    "s": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxDELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -27,178 +27,8 @@\n xxxx\n-DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE \n yyyy\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #9",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxDELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -27,178 +27,8 @@\n xxxx\n-DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE \n yyyy\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #9",
+   "doc": {
+    "_id": "a",
+    "s": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxDELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -27,178 +27,8 @@\n xxxx\n-DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE \n yyyy\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #9",
+   "doc": {
+    "_id": "a",
+    "s": "🙂xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxDELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -27,178 +27,8 @@\n xxxx\n-DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE \n yyyy\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #9",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -27,178 +27,8 @@\n xxxx\n-DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE DELETE ME PLEASE \n yyyy\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #10",
+   "doc": {
+    "_id": "a",
+    "s": "line one\nline two\n\nline four"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -11,11 +11,9 @@\n ine \n-two\n+2\n %0A%0Ali\n@@ -19,8 +19,9 @@\n ine four\n+%0A\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "line one\nline 2\n\nline four\n"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #10",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX line one\nline two\n\nline four"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -11,11 +11,9 @@\n ine \n-two\n+2\n %0A%0Ali\n@@ -19,8 +19,9 @@\n ine four\n+%0A\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX line one\nline 2\n\nline four\n"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #10",
+   "doc": {
+    "_id": "a",
+    "s": "line 0ne\nline tw0\n\nline f0ur"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -11,11 +11,9 @@\n ine \n-two\n+2\n %0A%0Ali\n@@ -19,8 +19,9 @@\n ine four\n+%0A\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "line 0ne\nline 2\n\nline f0ur\n"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #10",
+   "doc": {
+    "_id": "a",
+    "s": "🙂line one\nline two\n\nline four🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -11,11 +11,9 @@\n ine \n-two\n+2\n %0A%0Ali\n@@ -19,8 +19,9 @@\n ine four\n+%0A\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂line one\nline 2\n\nline four🙂\n"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #10",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -11,11 +11,9 @@\n ine \n-two\n+2\n %0A%0Ali\n@@ -19,8 +19,9 @@\n ine four\n+%0A\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #11",
+   "doc": {
+    "_id": "a",
+    "s": "emoji 👩‍👩‍👧 family"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,26 +3,26 @@\n oji \n-%F0%9F%91%A9\n+%F0%9F%91%A8\n %E2%80%8D%F0%9F%91%A9%E2%80%8D\n-%F0%9F%91%A7\n+%F0%9F%91%A6\n  fam\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "emoji 👨‍👩‍👦 family"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #11",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX emoji 👩‍👩‍👧 family"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,26 +3,26 @@\n oji \n-%F0%9F%91%A9\n+%F0%9F%91%A8\n %E2%80%8D%F0%9F%91%A9%E2%80%8D\n-%F0%9F%91%A7\n+%F0%9F%91%A6\n  fam\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX emoji 👨‍👩‍👦 family"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #11",
+   "doc": {
+    "_id": "a",
+    "s": "em0ji 👩‍👩‍👧 fámily"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,26 +3,26 @@\n oji \n-%F0%9F%91%A9\n+%F0%9F%91%A8\n %E2%80%8D%F0%9F%91%A9%E2%80%8D\n-%F0%9F%91%A7\n+%F0%9F%91%A6\n  fam\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "em0ji 👨‍👩‍👦 fámily"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #11",
+   "doc": {
+    "_id": "a",
+    "s": "🙂emoji 👩‍👩‍👧 family🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,26 +3,26 @@\n oji \n-%F0%9F%91%A9\n+%F0%9F%91%A8\n %E2%80%8D%F0%9F%91%A9%E2%80%8D\n-%F0%9F%91%A7\n+%F0%9F%91%A6\n  fam\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂emoji 👨‍👩‍👦 family🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #11",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,26 +3,26 @@\n oji \n-%F0%9F%91%A9\n+%F0%9F%91%A8\n %E2%80%8D%F0%9F%91%A9%E2%80%8D\n-%F0%9F%91%A7\n+%F0%9F%91%A6\n  fam\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp exact #12",
+   "doc": {
+    "_id": "a",
+    "s": "Ünïcödé ✓ ✗ ☃"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,23 +1,19 @@\n-%C3%9Cn%C3%AFc%C3%B6d%C3%A9 %E2%9C%93 %E2%9C%97 %E2%98%83\n+Unicode %E2%9C%93 %E2%98%83 %E2%9C%97\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "Unicode ✓ ☃ ✗"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy prefix #12",
+   "doc": {
+    "_id": "a",
+    "s": "PREFIX Ünïcödé ✓ ✗ ☃"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,23 +1,19 @@\n-%C3%9Cn%C3%AFc%C3%B6d%C3%A9 %E2%9C%93 %E2%9C%97 %E2%98%83\n+Unicode %E2%9C%93 %E2%98%83 %E2%9C%97\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "PREFIX Unicode ✓ ☃ ✗"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy edited #12",
+   "doc": {
+    "_id": "a",
+    "s": "Ünïcödé ✓ ✗ ☃"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,23 +1,19 @@\n-%C3%9Cn%C3%AFc%C3%B6d%C3%A9 %E2%9C%93 %E2%9C%97 %E2%98%83\n+Unicode %E2%9C%93 %E2%98%83 %E2%9C%97\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "Unicode ✓ ☃ ✗"
+    }
+   }
+  },
+  {
+   "name": "dmp fuzzy emoji #12",
+   "doc": {
+    "_id": "a",
+    "s": "🙂Ünïcödé ✓ ✗ ☃🙂"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,23 +1,19 @@\n-%C3%9Cn%C3%AFc%C3%B6d%C3%A9 %E2%9C%93 %E2%9C%97 %E2%98%83\n+Unicode %E2%9C%93 %E2%98%83 %E2%9C%97\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "🙂Unicode ✓ ☃ ✗🙂"
+    }
+   }
+  },
+  {
+   "name": "dmp unrelated #12",
+   "doc": {
+    "_id": "a",
+    "s": "completely unrelated content here"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,23 +1,19 @@\n-%C3%9Cn%C3%AFc%C3%B6d%C3%A9 %E2%9C%93 %E2%9C%97 %E2%98%83\n+Unicode %E2%9C%93 %E2%98%83 %E2%9C%97\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "completely unrelated content here"
+    }
+   }
+  },
+  {
+   "name": "dmp invalid header",
+   "doc": {
+    "_id": "a",
+    "s": "x"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "nonsense"
+    }
+   },
+   "expected": {
+    "error": "Invalid patch string: nonsense",
+    "class": "parse"
+   }
+  },
+  {
+   "name": "dmp invalid escape",
+   "doc": {
+    "_id": "a",
+    "s": "x"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1 +1 @@\n-%E0%A4%A\n"
+    }
+   },
+   "expected": {
+    "error": "Illegal escape in parse: -%E0%A4%A",
+    "class": "parse"
+   }
+  },
+  {
+   "name": "dmp reserved escape kept",
+   "doc": {
+    "_id": "a",
+    "s": "a%3Bb"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,5 +1,1 @@\n-a%3Bb\n+c\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "c"
+    }
+   }
+  },
+  {
+   "name": "dmp header offset inside a surrogate pair",
+   "doc": {
+    "_id": "a",
+    "s": "😀abc"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -3,2 +3,2 @@\n-ab\n+xy\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "😀xy"
+    }
+   }
+  },
+  {
+   "name": "dmp offset past end",
+   "doc": {
+    "_id": "a",
+    "s": "abc"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -50,1 +50,1 @@\n-c\n+d\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "abd"
+    }
+   }
+  },
+  {
+   "name": "dmp multiple hunks",
+   "doc": {
+    "_id": "a",
+    "s": "one two three four five six seven eight nine ten eleven twelve"
+   },
+   "patch": {
+    "id": "a",
+    "diffMatchPatch": {
+     "s": "@@ -1,11 +1,9 @@\n one \n-two\n+2\n  thr\n@@ -29,13 +29,9 @@\n ven \n-eight\n+8\n  nin\n@@ -47,10 +47,6 @@\n ven \n-twelve\n+12\n"
+    }
+   },
+   "expected": {
+    "ok": {
+     "_id": "a",
+     "s": "one 2 three four five six seven 8 nine ten eleven 12"
+    }
+   }
+  }
+ ]
+}

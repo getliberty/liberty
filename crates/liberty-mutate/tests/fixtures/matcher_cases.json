@@ -1,0 +1,93 @@
+{
+  "source": "Hand-ported from @sanity/mutator test/{extract,extractWithPath,Expression,Descender,Matcher}.test.ts (MIT, see LICENSE-sanity.txt)",
+  "extract": [
+    {"path": "nums[3,5]", "value": {"nums": [0, 1, 2, 3, 4, 5]}, "expected": [3, 5]},
+    {"path": "[nums, nums[1]]", "value": {"nums": [42, 13]}, "expected": [13, [42, 13]]},
+    {"path": "..[_ref?]", "value": {"parent": {"_ref": "123"}}, "expected": [{"_ref": "123"}]},
+    {"path": "[@ > 7]", "value": [10, null, 2], "expected": [10]},
+    {"path": "..kazoo", "value": {"kazoo": "fneh", "zip": null}, "expected": ["fneh"]},
+    {"path": "a[-1].b", "value": {"a": [{"b": 1}, {"b": 2}]}, "expected": [2]},
+    {"path": "a[0:].b", "value": {"a": [{"b": 1}]}, "expected": [1]},
+    {"path": "a[5].b", "value": {"a": [{"b": 1}]}, "expected": []},
+    {"path": "a[-1].b", "value": {"a": "string"}, "expected": []},
+    {"path": "a[0:].b", "value": {"a": "string"}, "expected": []}
+  ],
+  "extractWithPath": [
+    {
+      "path": "..[_weak == true]._ref",
+      "value": {"reference": {"_ref": "123", "_weak": true}},
+      "expected": [{"path": ["reference", "_ref"], "value": "123"}]
+    }
+  ],
+  "constraints": [
+    {"filter": "[@ < 8]", "probe": 7, "expected": true},
+    {"filter": "[@ < 8]", "probe": 8, "expected": false},
+    {"filter": "[@ < 8]", "probe": {"a": 7}, "expected": false},
+    {"filter": "[banana == \"rotten\"]", "probe": {"banana": "nice"}, "expected": false},
+    {"filter": "[banana == \"rotten\"]", "probe": {"banana": "rotten"}, "expected": true},
+    {"filter": "[banana == \"rotten\"]", "probe": 7, "expected": false},
+    {"filter": "[number == 123]", "probe": {"number": "123"}, "expected": false},
+    {"filter": "[number == 123]", "probe": {"number": 123}, "expected": true},
+    {"filter": "[number == 123]", "probe": 7, "expected": false},
+    {"filter": "[number == \"123\"]", "probe": {"number": 123}, "expected": false},
+    {"filter": "[number == \"123\"]", "probe": {"number": "123"}, "expected": true},
+    {"filter": "[number == \"123\"]", "probe": 7, "expected": false},
+    {"filter": "[asset._ref == \"image-abc\"]", "probe": {"asset": {"_ref": "image-abc"}}, "expected": true},
+    {"filter": "[asset._ref == \"image-abc\"]", "probe": {"asset": {"_ref": "image-xyz"}}, "expected": false},
+    {"filter": "[asset._ref == \"image-abc\"]", "probe": {"asset": null}, "expected": false},
+    {"filter": "[asset._ref == \"image-abc\"]", "probe": {}, "expected": false},
+    {"filter": "[asset._ref == \"image-abc\"]", "probe": {"asset": "not-an-object"}, "expected": false},
+    {"filter": "[meta.author.name == \"jane\"]", "probe": {"meta": {"author": {"name": "jane"}}}, "expected": true},
+    {"filter": "[meta.author.name == \"jane\"]", "probe": {"meta": {"author": {"name": "bob"}}}, "expected": false},
+    {"filter": "[meta.author.name == \"jane\"]", "probe": {"meta": {"author": {}}}, "expected": false},
+    {"filter": "[asset._ref?]", "probe": {"asset": {"_ref": "image-abc"}}, "expected": true},
+    {"filter": "[asset._ref?]", "probe": {"asset": {}}, "expected": false},
+    {"filter": "[asset._ref?]", "probe": {}, "expected": false}
+  ],
+  "toIndices": [
+    {"path": "[2:5]", "length": 8, "expected": [2, 3, 4]},
+    {"path": "[2]", "length": 8, "expected": [2]}
+  ],
+  "concat": [
+    ["a.b.c", "d.e.f", "a.b.c.d.e.f"],
+    ["[e,f]", "d.e.f", "[e,f].d.e.f"],
+    ["a", "d.e.f", "a.d.e.f"]
+  ],
+  "iterate": [
+    {
+      "head": "[a == 7]",
+      "tail": "[b,c].d",
+      "string": "<[a == 7]|[b,c].d>",
+      "probe": [{"a": 9}, {"a": 7}],
+      "expected": ["<[1]|[b,c].d>"]
+    },
+    {
+      "head": "[@ == 7]",
+      "tail": "[b,c].d",
+      "string": "<[@ == 7]|[b,c].d>",
+      "probe": [2, 3, 7, 8, 7],
+      "expected": ["<[2]|[b,c].d>", "<[4]|[b,c].d>"]
+    },
+    {"head": "[a == 7]", "tail": "[b,c].d", "probe": {"a": 9}, "expected": []},
+    {"head": "[a == 7]", "tail": "[b,c].d", "probe": {"a": 7}, "expected": ["<b|d>", "<c|d>"]}
+  ],
+  "isRecursive": [
+    {"head": "key", "tail": "banana", "expected": false},
+    {"head": "..key", "tail": "banana", "expected": true}
+  ],
+  "extractRecursives": [
+    {"head": "..a", "tail": "b.c", "expected": ["<a|b.c>"]}
+  ],
+  "descendChain": [
+    {"head": "a", "tail": "b.c", "expected": [["<b|c>"], ["<c|>"], ["<|>"]]}
+  ],
+  "matcher": [
+    {
+      "path": "a.b",
+      "value": {"a": {"b": 1}},
+      "leads": ["a"],
+      "targets": [],
+      "then": {"value": {"b": 1}, "leads": [], "targets": ["b"]}
+    }
+  ]
+}

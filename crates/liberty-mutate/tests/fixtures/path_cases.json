@@ -1,0 +1,602 @@
+{
+  "parse": {
+    "a": {
+      "type": "attribute",
+      "name": "a"
+    },
+    "a.b": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "a"
+        },
+        {
+          "type": "attribute",
+          "name": "b"
+        }
+      ]
+    },
+    "[7]": {
+      "type": "union",
+      "nodes": [
+        {
+          "type": "index",
+          "value": 7
+        }
+      ]
+    },
+    "[-4]": {
+      "type": "union",
+      "nodes": [
+        {
+          "type": "index",
+          "value": -4
+        }
+      ]
+    },
+    "a.b[7]": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "a"
+        },
+        {
+          "type": "attribute",
+          "name": "b"
+        },
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "index",
+              "value": 7
+            }
+          ]
+        }
+      ]
+    },
+    "some.array[@ == \"snafu\"]": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "some"
+        },
+        {
+          "type": "attribute",
+          "name": "array"
+        },
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "constraint",
+              "operator": "==",
+              "lhs": {
+                "type": "alias",
+                "target": "self"
+              },
+              "rhs": {
+                "type": "string",
+                "value": "snafu"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "[count > 5]": {
+      "type": "union",
+      "nodes": [
+        {
+          "type": "constraint",
+          "operator": ">",
+          "lhs": {
+            "type": "attribute",
+            "name": "count"
+          },
+          "rhs": {
+            "type": "number",
+            "value": 5
+          }
+        }
+      ]
+    },
+    "..a": {
+      "type": "recursive",
+      "term": {
+        "type": "attribute",
+        "name": "a"
+      }
+    },
+    "[]": {
+      "type": "union",
+      "nodes": []
+    },
+    "[0,1]._weak": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "index",
+              "value": 0
+            },
+            {
+              "type": "index",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "attribute",
+          "name": "_weak"
+        }
+      ]
+    },
+    "[_ref?]": {
+      "nodes": [
+        {
+          "lhs": {
+            "name": "_ref",
+            "type": "attribute"
+          },
+          "operator": "?",
+          "type": "constraint"
+        }
+      ],
+      "type": "union"
+    },
+    "variants[stock >= 20].stock": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "variants"
+        },
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "constraint",
+              "operator": ">=",
+              "lhs": {
+                "type": "attribute",
+                "name": "stock"
+              },
+              "rhs": {
+                "type": "number",
+                "value": 20
+              }
+            }
+          ]
+        },
+        {
+          "type": "attribute",
+          "name": "stock"
+        }
+      ]
+    },
+    "trueOrFalseField": {
+      "type": "attribute",
+      "name": "trueOrFalseField"
+    },
+    "arr[asset._ref == \"abc\"]": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "arr"
+        },
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "constraint",
+              "operator": "==",
+              "lhs": {
+                "type": "path",
+                "nodes": [
+                  {
+                    "type": "attribute",
+                    "name": "asset"
+                  },
+                  {
+                    "type": "attribute",
+                    "name": "_ref"
+                  }
+                ]
+              },
+              "rhs": {
+                "type": "string",
+                "value": "abc"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "items[meta.author.name == \"jane\"]": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "items"
+        },
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "constraint",
+              "operator": "==",
+              "lhs": {
+                "type": "path",
+                "nodes": [
+                  {
+                    "type": "attribute",
+                    "name": "meta"
+                  },
+                  {
+                    "type": "attribute",
+                    "name": "author"
+                  },
+                  {
+                    "type": "attribute",
+                    "name": "name"
+                  }
+                ]
+              },
+              "rhs": {
+                "type": "string",
+                "value": "jane"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "variants[stock.warehouse >= 20]": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "variants"
+        },
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "constraint",
+              "operator": ">=",
+              "lhs": {
+                "type": "path",
+                "nodes": [
+                  {
+                    "type": "attribute",
+                    "name": "stock"
+                  },
+                  {
+                    "type": "attribute",
+                    "name": "warehouse"
+                  }
+                ]
+              },
+              "rhs": {
+                "type": "number",
+                "value": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "arr[asset._ref]": {
+      "type": "path",
+      "nodes": [
+        {
+          "type": "attribute",
+          "name": "arr"
+        },
+        {
+          "type": "union",
+          "nodes": [
+            {
+              "type": "path",
+              "nodes": [
+                {
+                  "type": "attribute",
+                  "name": "asset"
+                },
+                {
+                  "type": "attribute",
+                  "name": "_ref"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "tokenize": {
+    "a.b[7]": [
+      {
+        "type": "identifier",
+        "name": "a"
+      },
+      {
+        "type": "operator",
+        "symbol": "."
+      },
+      {
+        "type": "identifier",
+        "name": "b"
+      },
+      {
+        "type": "paren",
+        "symbol": "["
+      },
+      {
+        "type": "number",
+        "value": 7,
+        "raw": "7"
+      },
+      {
+        "type": "paren",
+        "symbol": "]"
+      }
+    ],
+    "-1": [
+      {
+        "type": "number",
+        "value": -1,
+        "raw": "-1"
+      }
+    ],
+    "some.array[@ == \"snafu\"]": [
+      {
+        "type": "identifier",
+        "name": "some"
+      },
+      {
+        "type": "operator",
+        "symbol": "."
+      },
+      {
+        "type": "identifier",
+        "name": "array"
+      },
+      {
+        "type": "paren",
+        "symbol": "["
+      },
+      {
+        "type": "keyword",
+        "symbol": "@"
+      },
+      {
+        "type": "comparator",
+        "symbol": "=="
+      },
+      {
+        "type": "quoted",
+        "value": "snafu",
+        "quote": "double"
+      },
+      {
+        "type": "paren",
+        "symbol": "]"
+      }
+    ],
+    "..[key == \"e7rw\"]": [
+      {
+        "type": "operator",
+        "symbol": ".."
+      },
+      {
+        "type": "paren",
+        "symbol": "["
+      },
+      {
+        "type": "identifier",
+        "name": "key"
+      },
+      {
+        "type": "comparator",
+        "symbol": "=="
+      },
+      {
+        "type": "quoted",
+        "value": "e7rw",
+        "quote": "double"
+      },
+      {
+        "type": "paren",
+        "symbol": "]"
+      }
+    ],
+    "\"\\\"quoted\\\"\"": [
+      {
+        "type": "quoted",
+        "value": "\"quoted\"",
+        "quote": "double"
+      }
+    ],
+    "[true, false]": [
+      {
+        "symbol": "[",
+        "type": "paren"
+      },
+      {
+        "symbol": "true",
+        "type": "boolean"
+      },
+      {
+        "symbol": ",",
+        "type": "operator"
+      },
+      {
+        "symbol": "false",
+        "type": "boolean"
+      },
+      {
+        "symbol": "]",
+        "type": "paren"
+      }
+    ],
+    "trueish": [
+      {
+        "type": "identifier",
+        "name": "trueish"
+      }
+    ],
+    "trueOrFalse[trueField == true]": [
+      {
+        "type": "identifier",
+        "name": "trueOrFalse"
+      },
+      {
+        "type": "paren",
+        "symbol": "["
+      },
+      {
+        "type": "identifier",
+        "name": "trueField"
+      },
+      {
+        "type": "comparator",
+        "symbol": "=="
+      },
+      {
+        "symbol": "true",
+        "type": "boolean"
+      },
+      {
+        "type": "paren",
+        "symbol": "]"
+      }
+    ]
+  },
+  "descend": [
+    [
+      "a.b.c",
+      [
+        "(<a|b.c])",
+        "(<b|c])",
+        "(<c|])"
+      ]
+    ],
+    [
+      "[a,b].c",
+      [
+        "(<a|c], <b|c])",
+        "(<c|], <c|])"
+      ]
+    ],
+    [
+      "[0,1,2,3]._weak",
+      [
+        "(<[0]|_weak], <[1]|_weak], <[2]|_weak], <[3]|_weak])",
+        "(<_weak|], <_weak|], <_weak|], <_weak|])"
+      ]
+    ],
+    [
+      "a[b.c, e].f",
+      [
+        "(<a|[b.c,e].f])",
+        "(<b|c.f], <e|f])",
+        "(<c|f], <f|])",
+        "(<f|])"
+      ]
+    ],
+    [
+      "members[age > 50].name",
+      [
+        "(<members|[age > 50].name])",
+        "(<[age > 50]|name])",
+        "(<name|])"
+      ]
+    ],
+    [
+      "[]",
+      []
+    ]
+  ],
+  "toPath": [
+    "a.b.c",
+    "a.b[5]",
+    "[1,2,3]",
+    "[1:4]",
+    "[count > 5]",
+    "..a",
+    "[name == \"\\\"quoted\\\"\"]"
+  ],
+  "arrayToJSONMatchPath": [
+    [
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      "a.b.c"
+    ],
+    [
+      [
+        "a",
+        "b",
+        5
+      ],
+      "a.b[5]"
+    ],
+    [
+      [
+        1,
+        2,
+        3
+      ],
+      "[1][2][3]"
+    ],
+    [
+      [
+        1,
+        "foo",
+        "bar",
+        4
+      ],
+      "[1].foo.bar[4]"
+    ],
+    [
+      [
+        1,
+        "-foo",
+        "bar",
+        4
+      ],
+      "[1]['-foo'].bar[4]"
+    ],
+    [
+      [
+        1,
+        {
+          "foo": "bar"
+        },
+        4
+      ],
+      "[1][foo==\"bar\"][4]"
+    ],
+    [
+      [
+        1,
+        {
+          "foo": "bar",
+          "bar": "baz"
+        },
+        4
+      ],
+      "[1][foo==\"bar\"][bar==\"baz\"][4]"
+    ]
+  ]
+}

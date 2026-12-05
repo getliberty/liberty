@@ -1,0 +1,64 @@
+[package]
+name = "liberty-mutate"
+description = "Sanity patch engine (a port of @sanity/mutator): mutator paths, set/unset/insert/inc/dec/diffMatchPatch on the shared document value. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hex.workspace = true
+indexmap.workspace = true
+liberty-core = { path = "../liberty-core" }
+liberty-value = { path = "../liberty-value" }
+serde.workspace = true
+sha2.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# `serde_json_convert`: the tests compare with `serde_json` fixtures. Product
+# code needs no conversion, so callers enable the feature themselves.
+liberty-value = { path = "../liberty-value", features = ["serde_json_convert"] }
+criterion.workspace = true
+proptest.workspace = true
+serde_json.workspace = true
+stats_alloc.workspace = true
+
+[lints]
+workspace = true
+
+[package.metadata.liberty]
+io-free = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[test]]
+name = "budget"
+path = "benches/mutate/budget.rs"
+
+[[test]]
+name = "actions_budget"
+path = "benches/actions/budget.rs"
+
+[[test]]
+name = "transaction_budget"
+path = "benches/mutate/transaction_budget.rs"
+
+[[bench]]
+name = "mutate"
+path = "benches/mutate/main.rs"
+harness = false
+
+[[bench]]
+name = "actions"
+path = "benches/actions/main.rs"
+harness = false
+
+[[bench]]
+name = "transaction"
+path = "benches/mutate/transaction.rs"
+harness = false

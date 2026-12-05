@@ -1,0 +1,58 @@
+[package]
+name = "liberty-image"
+description = "Sanity-compatible image transforms and upload metadata over bytes. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+blurhash = { workspace = true }
+bytes = { workspace = true }
+fast_image_resize = { workspace = true }
+form_urlencoded = { workspace = true }
+image = { workspace = true }
+jpeg-decoder = { workspace = true }
+jpeg-encoder = { workspace = true }
+kamadak-exif = { workspace = true }
+moxcms = { workspace = true }
+liberty-core = { path = "../liberty-core" }
+quick-xml = { workspace = true }
+ravif = { workspace = true }
+rgb = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+thumbhash = { workspace = true }
+webp = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+dhat = { workspace = true }
+hex = { workspace = true }
+moxcms = { workspace = true }
+proptest = { workspace = true }
+rayon = { workspace = true }
+stats_alloc = { workspace = true }
+toml = { workspace = true }
+
+[[bench]]
+name = "transform"
+harness = false
+
+[[bench]]
+name = "params"
+harness = false
+
+[[bench]]
+name = "metadata"
+harness = false
+
+[lints]
+workspace = true
+
+[package.metadata.liberty]
+io-free = true
+port-of = "Sanity image CDN"

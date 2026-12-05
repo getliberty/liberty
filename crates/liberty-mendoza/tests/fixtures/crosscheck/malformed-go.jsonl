@@ -1,0 +1,18 @@
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: right past the end"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: left past right"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: both past the end"}
+{"name":"array slice: within range","ok":[1,2]}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: output a number, range bad"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: output a number, range good"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: output a string"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: output an object"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: input an object"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"array slice: input an object, output a number"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"string slice: right past the end"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"string slice: left past right"}
+{"name":"string slice: within range","ok":"bc"}
+{"name":"string slice: inside a character","ok":"\ufffd"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"string slice: output a number, range bad"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"string slice: output a number, range good"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"string slice: output an array"}
+{"error":"invalid patch: document structure does not match patch expectations","name":"string slice: input an array"}

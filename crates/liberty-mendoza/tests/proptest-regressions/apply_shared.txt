@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 9683de3d5124c8b74e07cba28c032fb0b69f803a47d41f27f68c592774750533 # shrinks to (left, right) = (Object {"": Array [Number(0)]}, Object {"": Array [Number(0), Number(0)]})
+cc d47b5ef31e72af005c5276ea23baed526632bde5662ee754b3ed33a35536d603 # shrinks to left = Array [], wire = Array [Number(0), Number(0), Number(21), Number(0), Number(1)]

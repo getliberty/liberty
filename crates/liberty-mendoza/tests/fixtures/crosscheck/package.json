@@ -1,0 +1,13 @@
+{
+  "name": "liberty-mendoza-crosscheck",
+  "private": true,
+  "type": "module",
+  "description": "Applies Liberty-encoded Mendoza patches with mendoza-js, and benchmarks mendoza-js on the same workloads.",
+  "dependencies": {
+    "mendoza": "6.0.0"
+  },
+  "scripts": {
+    "crosscheck": "node crosscheck.mjs",
+    "bench": "node bench.mjs"
+  }
+}

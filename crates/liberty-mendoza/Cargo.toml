@@ -1,0 +1,50 @@
+[package]
+name = "liberty-mendoza"
+description = "Mendoza patch encoding, decoding and application. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The shared document value. `serde_json_convert` keeps the `serde_json`
+# adapters (`Patch::from_json`, `Patch::to_json`) for callers that still hold
+# `serde_json::Value` (migration plan steps 3 to 5); removed with them.
+liberty-value = { path = "../liberty-value", features = ["serde_json_convert"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true
+
+[features]
+# Test and benchmark hooks: `DiffOptions`, `DiffStats` and
+# `create_patch_with_stats`, which can set or lift the differ's work budget.
+# Never enable it in a product crate: it lifts the denial-of-service bound.
+testing = []
+
+[dev-dependencies]
+criterion.workspace = true
+mimalloc.workspace = true
+# This crate's own tests and benches get the `testing` hooks; dependents
+# do not.
+liberty-mendoza = { path = ".", features = ["testing"] }
+proptest.workspace = true
+stats_alloc.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[test]]
+name = "budget"
+path = "benches/mendoza/budget.rs"
+
+[[bench]]
+name = "mendoza"
+path = "benches/mendoza/main.rs"
+harness = false
+
+[lints]
+workspace = true

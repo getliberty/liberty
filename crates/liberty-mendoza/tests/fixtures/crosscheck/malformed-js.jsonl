@@ -1,0 +1,18 @@
+{"name":"array slice: right past the end","ok":[1,2]}
+{"name":"array slice: left past right","ok":[]}
+{"name":"array slice: both past the end","ok":[]}
+{"name":"array slice: within range","ok":[1,2]}
+{"name":"array slice: output a number, range bad","error":"TypeError: value.slice is not a function"}
+{"name":"array slice: output a number, range good","error":"TypeError: value.slice is not a function"}
+{"name":"array slice: output a string","error":"TypeError: target.push is not a function"}
+{"name":"array slice: output an object","error":"TypeError: value.slice is not a function"}
+{"name":"array slice: input an object","error":"TypeError: source.slice is not a function"}
+{"name":"array slice: input an object, output a number","error":"TypeError: value.slice is not a function"}
+{"name":"string slice: right past the end","ok":"abc"}
+{"name":"string slice: left past right","ok":""}
+{"name":"string slice: within range","ok":"bc"}
+{"name":"string slice: inside a character","ok":"é"}
+{"name":"string slice: output a number, range bad","ok":"24"}
+{"name":"string slice: output a number, range good","ok":"24a"}
+{"name":"string slice: output an array","ok":"a"}
+{"name":"string slice: input an array","error":"TypeError: str.codePointAt is not a function"}

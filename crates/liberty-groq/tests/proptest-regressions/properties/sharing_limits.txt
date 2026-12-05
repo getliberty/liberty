@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 01eeebf841dd585b0caa91a275f9cae7a16a12b623c6f028c3d926fb90f5129b # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[count(*[defined(_id)][0...2]) == count(*[defined(t::f(*['a1' == $p][0]))]| order(diff::changedAny({'p':[{'v':1}]}, {'p':[{'v':2}]}, p[n == n])))] | order(_id)._id", p = 0, max_steps = 282, max_output_values = 1
+cc b88e31d156b920839d0f909f0e57246d523f0b44e69d561ad8cf20a09a9ce24b # shrinks to body = "*[n in select(defined(^._id) => count(*[$p in 1..2]| order(n desc)), *[references(^._id)])] | order(_id)._id", p = 1
+cc 558c597c788f6fc6b5af7c600903425e57bb4840b6392a69e4e454625e7a0d38 # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[references(^.p[].v) && *[diff::changedAny({'p':1}, {'p':2}, anywhere(diff::changedAny({'p':1}, {'p':2}, anywhere(@.n in 1..2 && ^._id in ^.^.n)) >= 1 && 1 == diff::changedAny({'p':1}, {'p':2}, anywhere(defined(n))))) in 1..2]{'k': diff::changedAny({'p':1}, {'p':2}, anywhere(references(^._type, 'a1') && references(^._id))), 'm': _id} in 1..2] | order(_id)._id", p = 0
+cc b1a8615e634b1885ae3f5c79a3a3b1fb1cce1157c36c698ef27ed0a5176917bb # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[_type == 'b'] | order(_id) {'x': t::f(*[references('a', 'a1') && (_type == 'a' && t::f(*[^._id in 1..2][0]) == $p)][0])}", p = 0

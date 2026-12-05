@@ -1,0 +1,88 @@
+# Invalid suite queries that are syntactically valid GROQ: they are rejected
+# by validation after parsing (name resolution, arity, constant folding, ...),
+# which is M1b. Format: `<_id> <reason>`; the reason starts with the rule.
+# `suite_invalid_queries_are_rejected` fails if an entry here becomes a parse
+# error, so the list can only shrink as the parser learns more.
+
+# Constant folding of bracket contents (groq-js parser.ts square_bracket/slice).
+test-slice-non-integer-indices-a-float-literal-index-is-invalid non-integer index: `*[0.100]` folds to a non-integer element index
+test-slice-non-integer-indices-a-float-parameter-index-is-invalid non-integer index: `$idx` is bound to a float
+test-slice-non-integer-indices-a-float-literal-range-start-is-invalid non-integer slice bound: slice bounds must fold to integers (`0.100`)
+test-slice-non-integer-indices-a-float-parameter-range-start-is-invalid non-integer slice bound: `$from` is bound to a float
+test-slice-non-integer-indices-a-float-literal-range-end-is-invalid non-integer slice bound: slice bounds must fold to integers (`1.5`)
+
+# Function arity.
+test-releases-all-with-arguments arity: releases::all() takes no arguments
+test-releases-all-with-arguments-2 arity: releases::all() takes no arguments
+test-releases-all-with-arguments-3 arity: releases::all() takes no arguments
+test-sanitypartofrelease-no-argument arity: sanity::partOfRelease() takes one argument
+test-sanitypartofrelease-more-than-one-argument arity: sanity::partOfRelease() takes one argument
+test-sanityversionof-no-argument arity: sanity::versionOf() takes one argument
+test-sanityversionof-more-than-one-argument arity: sanity::versionOf() takes one argument
+test-datetime-function-incorrect-number-of-arguments arity: dateTime() takes one argument
+test-datetime-function-incorrect-number-of-arguments-2 arity: dateTime() takes one argument
+test-datetime-function-incorrect-number-of-arguments-3 arity: dateTime() takes one argument
+test-defined-function-18 arity: defined() takes one argument
+test-defined-function-19 arity: defined() takes one argument
+test-defined-function-20 arity: defined() takes one argument
+test-defined-function-21 arity: defined() takes one argument
+test-length-function-incorrect-number-of-arguments arity: length() takes one argument
+test-length-function-incorrect-number-of-arguments-2 arity: length() takes one argument
+test-length-function-incorrect-number-of-arguments-3 arity: length() takes one argument
+test-references-function-incorrect-number-of-arguments arity: references() takes at least one argument
+test-round-function-incorrect-number-of-arguments arity: round() takes one or two arguments
+test-round-function-incorrect-number-of-arguments-2 arity: round() takes one or two arguments
+test-round-function-incorrect-number-of-arguments-3 arity: round() takes one or two arguments
+
+# identity() is a zero-argument function (spec §13, groq-js global.ts).
+test-identity-function arity: identity() takes no arguments
+test-identity-function-2 arity: identity() takes no arguments
+test-identity-function-3 arity: identity() takes no arguments
+test-identity-function-4 arity: identity() takes no arguments
+test-identity-function-5 arity: identity() takes no arguments
+test-identity-function-6 arity: identity() takes no arguments
+test-identity-function-7 arity: identity() takes no arguments
+test-identity-function-8 arity: identity() takes no arguments
+test-identity-function-9 arity: identity() takes no arguments
+test-score-function-illegal-use-3 unknown function: score() exists only as a pipe function
+test-customfunctions-undefined-function unknown function: foo::barrrr is not declared
+
+# boost() outside score().
+test-boost-function-illegal-use-outside-score- boost outside score: boost() is only valid inside score()
+test-boost-function-illegal-use-outside-score--2 boost outside score: boost() is only valid inside score()
+test-boost-function-illegal-use-outside-score--3 boost outside score: boost() is only valid inside score()
+test-boost-function-illegal-use-outside-score--4 boost outside score: boost() is only valid inside score()
+
+# score() on a base that is not a document collection (hosted engine's
+# suite; groq-js disables these, generate.cjs; docs/decisions/2026-12-03-score-base-validation.md).
+test-score-function-illegal-use score base: score() on a projection base
+test-score-function-illegal-use-2 score base: score() on a non-array base
+
+# select() argument order.
+test-select-function-invalid-arguments select order: the fallback must be the last argument
+test-select-function-invalid-arguments-2 select order: only one fallback is allowed
+
+# Custom function validation (groq-js parser.ts / walk.ts).
+test-customfunctions-with-no-arguments custom function arity: foo::bar takes one argument
+test-customfunctions-with-more-than-one-argument custom function arity: foo::bar takes one argument
+test-customfunctions-using-the-function-argument-more-than-once-in-the-function-body custom function body: the parameter may be used only once
+test-customfunctions-using-the-function-argument-more-than-once-in-the-function-body-nested custom function body: the parameter may be used only once
+test-customfunctions-referencing-a-parent-scope-which-reaches-outside-the-function unnamed attribute: `{^.name}` has no key (groq-js `extractPropertyKey` throws while building the body, before `walkValidateCustomFunction`)
+
+# diff::changedAny/changedOnly selector validation (groq-js SELECTOR_BUILDER).
+test-diff-functions-invalid-selectors diff selector: operators are not selectors
+test-diff-functions-invalid-selectors-2 diff selector: projections are not selectors
+test-diff-functions-invalid-selectors-3 diff selector: operators are not selectors
+test-diff-functions-invalid-selectors-4 diff selector: operators are not selectors
+test-diff-functions-invalid-selectors-5 diff selector: operators are not selectors
+test-diff-functions-invalid-selectors-6 diff selector: operators are not selectors
+test-diff-functions-invalid-selectors-7 diff selector: element access is not a selector
+test-diff-functions-invalid-selectors-8 diff selector: arrays are not selectors
+test-diff-functions-invalid-selectors-9 diff selector: strings are not selectors
+test-diff-functions-invalid-selectors-10 diff selector: numbers are not selectors
+test-diff-functions-invalid-selectors-11 diff selector: operators are not selectors
+
+# Parameters must be bound.
+test-parameters-undefined undefined parameter: $p
+test-parameters-undefined-2 undefined parameter: $p
+test-parameters-undefined-3 undefined parameter: $p

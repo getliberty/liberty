@@ -1,0 +1,12 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 24599ed81acfebaf077c4394c47a1fb198446a868a7468bab9bde2fda37e7727 # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[_type == 'a'] | order(_id) {_id, 'x': t::f(*[n in ^.p[].v][0])}", p = 0
+cc 786c3a2ba0c0e7017e018d3d478c02d42c6a077613e13f9a746306e7ce2d322e # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[_type == 'a'] | order(_id) {_id, 'x': t::f(*[_type == null && references(^._id)][0])}", p = 0
+cc 7ebea95534f0b9953f370292d0fc6208597fc5ad02304f5db50aad6c0b1dc031 # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[_type == 'a'] | order(_id) {_id, 'x': *[references('a1')]| score(boost(references('a1') && defined(n), 2), n > 1) | order(_score desc)}", p = 0, share = true
+cc d15059bd0030a50c91ea826a2f53394595a718f98b88817d32b841754a0d96c6 # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[_type == 'b'] | order(_id) {'x': t::f(*[^._id in tags && (_type == 'a' && n == n)][0])}", p = 0, share = false
+cc f2bd83035cf69ac706f64cee4f64b6feab4c0ba2730904056fb45f60e36e4c9e # shrinks to query = "fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[_type == 'a'] | order(_id) {_id, 'x': [n, t::f(*[defined(1) && 'a1' >= $p][0])]}", p = 0, share = false
+cc f96a2c9b1d9fd03a8e04e5f41277cd4da91d4981837529fa0b899e3f595597db # shrinks to (query, extra) = ("fn t::f($d) = $d{_id, n, 'k': *[_type == 'b'][0]._id}; *[_type == 'b'] | order(_id) {'x': [n, [n, *[_id in [^.r._ref, null, 1] && n in n]]]}", 0), p = 0, pair = ((On, On), (On, Off)), join = 0

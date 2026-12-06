@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.webhook_messages (message_id, webhook_id, project_id,\n                 dataset_name, document_id, transaction_id, transaction_time, operation,\n                 payload, status)\n               SELECT m.id, m.hook, $1, $2, m.doc, m.txn,\n                      'epoch'::timestamptz + m.micros * interval '1 microsecond',\n                      m.op, m.payload, m.status\n               FROM UNNEST($3::text[], $4::text[], $5::text[], $6::text[], $7::int8[],\n                           $8::text[], $9::text[], $10::text[])\n                    WITH ORDINALITY AS m(id, hook, doc, txn, micros, op, payload, status, n)\n               ORDER BY m.n\n               ON CONFLICT (webhook_id, transaction_id, document_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int8Array",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "27a62b9c050ad243b2adf7e51c7d25390f1fc2d56794052bcfdbf251c5971df5"
+}

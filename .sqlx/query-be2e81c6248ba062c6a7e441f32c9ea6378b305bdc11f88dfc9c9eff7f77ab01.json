@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.import_jobs\n                SET finished_at = now(), updated_at = now()\n              WHERE job_id = $1 AND dataset_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "be2e81c6248ba062c6a7e441f32c9ea6378b305bdc11f88dfc9c9eff7f77ab01"
+}

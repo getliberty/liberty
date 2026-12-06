@@ -1,0 +1,197 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.name AS \"dataset_name!\",\n                      m.dataset_id, m.source_url, m.source_dataset, m.api_version, m.state,\n                      m.last_event_id, m.last_transaction_id, m.documents_synced,\n                      m.transactions_synced, m.assets_synced, m.last_synced_at, m.last_error,\n                      m.created_at, m.updated_at\n               FROM public.projects p\n               JOIN public.live_datasets d ON d.project_id = p.project_id\n               JOIN public.mirror_state m ON m.dataset_id = d.dataset_id\n               WHERE p.project_id = ANY($1) AND p.project_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "dataset_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "source_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "source_url"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "source_dataset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "source_dataset"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "api_version",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "api_version"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "last_event_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "last_event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "last_transaction_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "last_transaction_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "documents_synced",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "documents_synced"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "transactions_synced",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "transactions_synced"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "assets_synced",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "assets_synced"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "last_synced_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "last_synced_at"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "last_error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "last_error"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "b7fff25c4642e28fa5edf85aaab32e6a8c97fe8389c24287f44fede8c55c35df"
+}

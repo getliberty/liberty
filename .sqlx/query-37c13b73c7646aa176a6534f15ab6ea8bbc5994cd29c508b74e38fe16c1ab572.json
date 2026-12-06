@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.robots SET last_used_at = now() WHERE robot_id = ANY($1::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "37c13b73c7646aa176a6534f15ab6ea8bbc5994cd29c508b74e38fe16c1ab572"
+}

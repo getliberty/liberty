@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.documents\n           (dataset_id, id, type, rev, created_at, updated_at, body, idx)\n         SELECT $1, d.id, d.doc_type, d.rev, d.created_at, d.updated_at, d.body, d.idx::jsonb\n         FROM UNNEST($2::text[], $3::text[], $4::text[], $5::timestamptz[],\n                     $6::timestamptz[], $7::text[], $8::text[])\n              AS d(id, doc_type, rev, created_at, updated_at, body, idx)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1f398e83758312be4e6c84b8f9923bfef9cbf239631652c79b41875cf53f0f05"
+}

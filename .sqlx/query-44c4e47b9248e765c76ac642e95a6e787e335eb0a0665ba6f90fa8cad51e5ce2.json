@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.release_schedules\n          WHERE dataset_id = $1 AND release_id = $2 AND release_rev = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44c4e47b9248e765c76ac642e95a6e787e335eb0a0665ba6f90fa8cad51e5ce2"
+}

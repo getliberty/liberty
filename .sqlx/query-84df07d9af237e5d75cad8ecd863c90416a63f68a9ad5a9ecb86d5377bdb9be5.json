@@ -1,0 +1,103 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Next contiguous prefix of sequenced transactions in dataset $1 strictly\n-- after `pruned_through_seq` ($2) with `committed_at <= cutoff` ($3), bounded\n-- to $4 rows FIRST (`O(batch)` per pass, `O(E)` total under `seq_lock_class`)\n-- and stopping before the first transaction committed after $3 so `txn_seq`\n-- remains gap-free above the retention watermark.\nWITH window_rows AS MATERIALIZED (\n  SELECT s.seq, s.txn_id, i.committed_at, i.doc_ids\n    FROM public.txn_seq s\n    JOIN public.txn_index i ON i.dataset_id = s.dataset_id AND i.txn_id = s.txn_id\n   WHERE s.dataset_id = $1 AND s.seq > $2\n   ORDER BY s.seq ASC\n   LIMIT $4\n),\ndurable_rows AS MATERIALIZED (\n  SELECT * FROM window_rows\n   WHERE seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n),\nfirst_kept AS (\n  SELECT min(seq) AS seq FROM durable_rows WHERE committed_at > $3\n)\nSELECT w.seq AS \"seq!\", w.txn_id AS \"txn_id!\", w.committed_at AS \"committed_at!\",\n       l.author, w.doc_ids AS \"doc_ids!\", l.mutations AS \"mutations!\", l.effects AS \"effects!\"\n  FROM durable_rows w\n  JOIN public.txn_log l\n    ON l.dataset_id = $1 AND l.txn_id = w.txn_id AND l.committed_at = w.committed_at\n WHERE (SELECT seq FROM first_kept) IS NULL OR w.seq < (SELECT seq FROM first_kept)\n ORDER BY w.seq ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "committed_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "committed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "author",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "author"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "doc_ids!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "doc_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "mutations!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "mutations"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "effects!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "effects"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "84df07d9af237e5d75cad8ecd863c90416a63f68a9ad5a9ecb86d5377bdb9be5"
+}

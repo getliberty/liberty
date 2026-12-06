@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Recheck after the blob lock, against the claim being deleted.\n-- $1 blob, $2 project, $3 GC grace.\nDELETE FROM public.asset_claims c\nUSING public.asset_blobs b\nWHERE c.sha256 = $1 AND c.project_id = $2\n  AND b.sha256 = c.sha256\n  AND NOT EXISTS (SELECT FROM liberty_sql.purge_claim_grace($2, c.last_claimed, $3::interval))\n  AND NOT EXISTS (SELECT FROM liberty_sql.live_asset_references($2, b.sha1))\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Text",
+        "Interval"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3b7c2ca43a97a9a82557d3e7dd1a5e1d7eaa3fcc50ef6b9c6d9e699bfee4494b"
+}

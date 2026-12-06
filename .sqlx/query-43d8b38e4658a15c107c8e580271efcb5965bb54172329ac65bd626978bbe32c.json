@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (EXTRACT(EPOCH FROM w.created_at) * 1000000)::bigint AS \"micros!\"\n               FROM public.projects p\n               JOIN public.webhooks w ON w.project_id = p.project_id\n               WHERE p.project_id = ANY($1) AND p.project_id = $2\n                 AND w.webhook_id = $3 AND w.deleted_at IS NULL\n               FOR KEY SHARE OF p FOR NO KEY UPDATE OF w",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "43d8b38e4658a15c107c8e580271efcb5965bb54172329ac65bd626978bbe32c"
+}

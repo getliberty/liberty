@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(\n             (SELECT pruned_through_seq FROM public.history_retention WHERE dataset_id = $1),\n             0\n           ) AS \"seq!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1a3903c249a41f4d9fe63d59241d0d4b2e3f645921d135fe7732b7d7f50509cc"
+}

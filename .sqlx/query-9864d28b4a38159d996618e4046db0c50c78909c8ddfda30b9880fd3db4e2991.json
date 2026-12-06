@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Live datasets with a finite history retention policy (`public.dataset_history`,\n-- migration 0012). Reads `public.live_datasets` (migration 0023), never\n-- `public.datasets`.\nSELECT d.dataset_id AS \"dataset_id!\",\n       clock_timestamp() - h.retention AS \"cutoff!\"\n  FROM public.live_datasets d\n  JOIN public.dataset_history h ON h.dataset_id = d.dataset_id\n WHERE h.retention IS NOT NULL\n ORDER BY d.dataset_id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "cutoff!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "9864d28b4a38159d996618e4046db0c50c78909c8ddfda30b9880fd3db4e2991"
+}

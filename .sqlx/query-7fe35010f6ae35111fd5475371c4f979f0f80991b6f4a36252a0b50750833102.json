@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH hooked AS (\n                 SELECT DISTINCT d.dataset_id, d.project_id, d.name, d.acl_mode\n                 FROM public.webhooks w\n                 JOIN public.live_datasets d ON d.project_id = w.project_id\n                  AND (w.dataset_name = '*' OR d.name = w.dataset_name)\n                 WHERE w.deleted_at IS NULL\n                   AND NOT EXISTS (\n                     SELECT 1 FROM public.mirror_state m WHERE m.dataset_id = d.dataset_id\n                   ))\n               SELECT h.dataset_id AS \"dataset_id!\", h.project_id AS \"project_id!\",\n                      h.name AS \"name!\", h.acl_mode AS \"acl_mode!\"\n               FROM hooked h\n               LEFT JOIN public.webhook_cursors c ON c.dataset_id = h.dataset_id\n               ORDER BY c.updated_at NULLS FIRST, h.dataset_id\n               LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "acl_mode!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "acl_mode"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "7fe35010f6ae35111fd5475371c4f979f0f80991b6f4a36252a0b50750833102"
+}

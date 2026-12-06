@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.seq AS \"seq!\"\n           FROM public.projects p\n           JOIN public.live_datasets d ON d.project_id = p.project_id AND d.dataset_id = $3\n           JOIN public.txn_seq s ON s.dataset_id = d.dataset_id AND s.txn_id = $4\n           WHERE p.project_id = ANY($1) AND p.project_id = $2\n             AND s.seq <= $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "950ffbf066aea1b1afd373ff8ab9c7b13ad2c2a092950b5374ceab1b0feba126"
+}

@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH locked AS (SELECT liberty_sql.lock_managed_robot_access($1, $3))\n               SELECT (EXTRACT(EPOCH FROM r.created_at) * 1000000)::bigint AS \"micros!\",\n                      COALESCE((SELECT m.role_names FROM public.robot_memberships m\n                                WHERE (m.robot_id, m.resource_type, m.resource_id)\n                                    = (r.robot_id, 'project', r.managed_by_id)),\n                               '{}') AS \"role_names!\"\n               FROM locked, public.robots r\n               WHERE r.robot_id = $3 AND r.managed_by_kind = 'project'\n                 AND r.managed_by_id = $2 AND r.managed_by_id = ANY($1)\n               FOR UPDATE OF r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "role_names!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "30caef3baabea6a007490b0885062de31d2030286e106cafaeb338e062efac56"
+}

@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.name AS \"name?\", d.acl_mode AS \"acl_mode?\", d.description,\n                      d.created_by AS \"created_by?\", d.created_at AS \"created_at?\"\n               FROM projects p\n               LEFT JOIN live_datasets d ON d.project_id = p.project_id\n                 AND ($4::text IS NULL OR d.name > $4)\n               WHERE p.project_id = ANY($1) AND p.project_id = $2\n                 AND ($3::text IS NULL OR p.organization_id = $3)\n               ORDER BY d.name LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "acl_mode?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "acl_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_by?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "3cdd377f24deafa80dfe23d5f2e42f04194cfb0b0f53459e5ecec78ebc71e83e"
+}

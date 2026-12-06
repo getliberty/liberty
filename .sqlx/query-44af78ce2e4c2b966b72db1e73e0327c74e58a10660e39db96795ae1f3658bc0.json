@@ -1,0 +1,116 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.message_id, m.project_id, m.dataset_name, m.created_at,\n                      m.failure_count, m.payload, m.result_code, m.status\n               FROM public.webhooks w\n               JOIN public.webhook_messages m ON m.webhook_id = w.webhook_id\n               WHERE w.project_id = ANY($1) AND w.project_id = $2 AND w.webhook_id = $3\n                 AND w.deleted_at IS NULL\n               ORDER BY m.queue_seq DESC\n               OFFSET $4 LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "message_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "message_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "dataset_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "dataset_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "failure_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "failure_count"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "payload",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "result_code",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "result_code"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "44af78ce2e4c2b966b72db1e73e0327c74e58a10660e39db96795ae1f3658bc0"
+}

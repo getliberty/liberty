@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.key_registry r SET state = 'retired', state_changed_at = now()\n             WHERE r.key_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b5555734daca1b1180096c2391780436acdabba2a2cf2f480072c064760d4a32"
+}

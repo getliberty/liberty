@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.instance_admins (principal_kind, principal_id, granted_by)\n             VALUES ($1, $2, $3)\n             ON CONFLICT (principal_kind, principal_id) DO NOTHING\n             RETURNING principal_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "principal_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "principal_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "dedf9100a738b0d9d98dff1ca1d8a6d23aa0e670d1cff404ed40cb0e29a6048a"
+}

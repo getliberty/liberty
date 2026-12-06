@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE live_datasets d SET deleted_at = now()\n               FROM projects p\n               WHERE p.project_id = ANY($1) AND p.project_id = $2\n                 AND d.project_id = p.project_id AND d.name = $3\n               RETURNING d.dataset_id AS \"dataset_id!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "502ac0465ea77a60a922a19de5d1722e609fcf61b924a2a6ff740d08196e9c6f"
+}

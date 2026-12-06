@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Where user $2 stands on asking project $1 for access of type $3, counting\n-- requests made within the last $4 seconds\n-- (`ManageCatalog::access_request_standing`). No row: no such project.\nSELECT\n  EXISTS (SELECT 1 FROM public.memberships m\n          WHERE m.project_id = p.project_id AND m.user_id = $2) AS \"member!\",\n  EXISTS (SELECT 1 FROM public.access_requests r\n          WHERE r.project_id = p.project_id AND r.requested_by = $2 AND r.type = $3\n            AND r.status = 'pending'\n            AND r.created_at > now() - make_interval(secs => $4)) AS \"pending!\",\n  EXISTS (SELECT 1 FROM public.access_requests r\n          WHERE r.project_id = p.project_id AND r.requested_by = $2 AND r.type = $3\n            AND r.status = 'declined'\n            AND r.created_at > now() - make_interval(secs => $4)) AS \"declined!\",\n  (SELECT count(*) FROM public.access_requests r\n   WHERE r.requested_by = $2 AND r.status = 'pending'\n     AND r.created_at > now() - make_interval(secs => $4)) AS \"pending_total!\"\nFROM public.projects p\nWHERE p.project_id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "member!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "pending!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "declined!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "pending_total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "757448e36354b63863332a0f602be46295529453a103947eb15a2d26e037dd26"
+}

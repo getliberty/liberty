@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT doc.id, doc.body\n               FROM public.projects p\n               JOIN public.live_datasets s ON s.project_id = p.project_id AND s.dataset_id = $3\n               JOIN public.documents doc ON doc.dataset_id = s.dataset_id\n               WHERE p.project_id = ANY($1) AND p.project_id = $2\n                 AND doc.id > $4\n               ORDER BY doc.id ASC\n               LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "body"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "ef168d6216b1acff9cc406407bb6d8ed36cc5508076cbce5704706e8a39e5a3c"
+}

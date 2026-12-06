@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Bounded count of remaining documents in dataset $1 with d.id > $7 referencing\n-- target ($2 = target_id, $3 = target_dataset, $4 = target_project), used once\n-- `references` is full and `ReadAccess` does not need body evaluation.\nSELECT COUNT(*)::bigint AS \"count!\"\n  FROM (\n    SELECT 1\n      FROM public.documents d\n     WHERE d.dataset_id = $1\n       AND d.id > $7\n       AND (NOT $6::bool OR strpos(d.id, '.') = 0)\n       AND POSITION('\"_ref\"' IN d.body) > 0\n       AND POSITION($2::text IN d.body) > 0\n       AND ($5::bool OR (POSITION('\"_dataset\"' IN d.body) > 0 AND POSITION($3::text IN d.body) > 0))\n       AND (\n         CASE WHEN $5::bool THEN\n           jsonb_path_exists(\n             d.doc - '_system',\n             '$.** ? (@.type() == \"object\" && @.\"_ref\" == $ref && (!exists(@.\"_dataset\") || (@.\"_dataset\" == $ds && (!exists(@.\"_projectId\") || @.\"_projectId\" == $proj))))',\n             jsonb_build_object('ref', $2::text, 'ds', $3::text, 'proj', $4::text)\n           )\n         ELSE\n           jsonb_path_exists(\n             d.doc - '_system',\n             '$.** ? (@.type() == \"object\" && @.\"_ref\" == $ref && @.\"_dataset\" == $ds && (!exists(@.\"_projectId\") || @.\"_projectId\" == $proj))',\n             jsonb_build_object('ref', $2::text, 'ds', $3::text, 'proj', $4::text)\n           )\n         END\n       )\n     LIMIT $8\n  ) capped\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7466fbd61e5a68f11d17bb574a2ac28517beffb4c85bd9fae6a8fa2a90607d1d"
+}

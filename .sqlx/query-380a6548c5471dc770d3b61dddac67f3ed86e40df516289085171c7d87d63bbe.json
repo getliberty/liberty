@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH stamped AS (SELECT now() AS committed_at),\n         logged AS (\n           INSERT INTO public.txn_log (dataset_id, txn_id, committed_at, author, mutations, effects)\n           SELECT $1, $2, committed_at, $3, $4, $5 FROM stamped\n         )\n         INSERT INTO public.txn_index\n           (dataset_id, txn_id, committed_at, hint_lsn, doc_ids, prev_revs)\n         SELECT $1, $2, committed_at, pg_current_wal_insert_lsn(), $6, $7 FROM stamped",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "380a6548c5471dc770d3b61dddac67f3ed86e40df516289085171c7d87d63bbe"
+}

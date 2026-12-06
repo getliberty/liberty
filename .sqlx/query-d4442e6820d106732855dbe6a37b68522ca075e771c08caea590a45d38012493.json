@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.seq\n           FROM public.txn_seq s\n           LEFT JOIN public.history_retention r ON r.dataset_id = s.dataset_id\n          WHERE s.dataset_id = $1\n            AND s.txn_id = $2\n            AND s.seq > coalesce(r.pruned_through_seq, 0)\n            AND s.seq <= (SELECT liberty_write.durable_seq_ceiling($1))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d4442e6820d106732855dbe6a37b68522ca075e771c08caea590a45d38012493"
+}

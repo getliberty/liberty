@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The next page of log positions, oldest first, of the transactions that\n-- wrote one of the ids $3 (their published ids $2) of dataset $1, within\n-- the inclusive seq range $4..$5, committed within $6..$7 (each NULL: no\n-- bound) and by one of the authors $8 (NULL: any); at most $9\n-- (`history::transactions`). The families' `txn_docs` ranges, index only.\nSELECT DISTINCT d.seq AS \"seq!\"\n  FROM public.txn_docs d\n WHERE d.dataset_id = $1 AND d.base_id = ANY ($2::text[]) AND d.doc_id = ANY ($3::text[])\n   AND d.seq BETWEEN $4 AND $5\n   AND ($6::timestamptz IS NULL OR d.committed_at >= $6)\n   AND ($7::timestamptz IS NULL OR d.committed_at <= $7)\n   AND ($8::text[] IS NULL OR d.author = ANY ($8))\n ORDER BY d.seq\n LIMIT $9\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray",
+        "Int8",
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f69ef53e142572e8eea4a3705a3563c35d43051d536b88ce2de630fe8ff726f3"
+}

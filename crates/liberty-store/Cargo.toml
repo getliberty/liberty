@@ -1,0 +1,72 @@
+[package]
+name = "liberty-store"
+description = "DocumentStore trait, PostgreSQL implementation, the transaction log and query pushdown."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+futures-util.workspace = true
+liberty-core = { path = "../liberty-core" }
+liberty-groq = { path = "../liberty-groq" }
+liberty-mendoza = { path = "../liberty-mendoza" }
+liberty-mutate = { path = "../liberty-mutate" }
+liberty-value = { path = "../liberty-value" }
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+log.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+allocation-counter.workspace = true
+criterion.workspace = true
+liberty-testkit = { path = "../liberty-testkit" }
+proptest.workspace = true
+serde_json.workspace = true
+stats_alloc.workspace = true
+tokio.workspace = true
+tracing-subscriber.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[test]]
+name = "import_budget"
+path = "tests/it/import_budget.rs"
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "pushdown"
+harness = false
+
+[[bench]]
+name = "history"
+path = "benches/history/main.rs"
+harness = false
+
+[[bench]]
+name = "release_publish"
+harness = false
+
+[[bench]]
+name = "grants_read"
+path = "benches/grants_read/main.rs"
+harness = false
+
+[[bench]]
+name = "instance_scope"
+harness = false

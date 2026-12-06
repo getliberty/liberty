@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.cors_generation, c.cors_id AS \"cors_id?\", c.origin AS \"origin?\",\n                      c.allow_credentials AS \"allow_credentials?\", c.created_at AS \"created_at?\"\n               FROM projects p\n               LEFT JOIN cors_origins c ON c.project_id = p.project_id\n               WHERE p.project_id = ANY($1) AND p.project_id = $2\n               ORDER BY c.cors_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cors_generation",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "cors_generation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "cors_id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "cors_origins",
+            "name": "cors_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "origin?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cors_origins",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "allow_credentials?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "cors_origins",
+            "name": "allow_credentials"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "cors_origins",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "85f3ccd02aaebbe646c98f9ae0e0690d252dadc0472b104a2141ad0d11c6d23f"
+}

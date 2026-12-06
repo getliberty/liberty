@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Keep the COMMENT_TYPE literal and negative dataset predicate visible\n-- to generic plans so they can prove the documents_collab_parent predicate.\nSELECT id, rev, body FROM public.documents\n WHERE dataset_id = $1 AND dataset_id < 0\n   AND type = 'sanity.comment'\n   AND (body::jsonb ->> 'parentCommentId') IS NOT NULL\n   AND ((body::jsonb ->> 'parentCommentId') COLLATE \"C\") = $2\n ORDER BY id\n LIMIT $3\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "rev",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "rev"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "body"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "38cbfb4468a509a115fe6eee71f18b77818d09d42506922ead2904894efa520a"
+}

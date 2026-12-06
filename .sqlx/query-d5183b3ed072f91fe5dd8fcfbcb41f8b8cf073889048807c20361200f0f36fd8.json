@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.sessions\n             WHERE session_id IN (\n                 SELECT session_id\n                 FROM public.sessions\n                 WHERE expires_at <= $1\n                 ORDER BY expires_at\n                 LIMIT $2\n             )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d5183b3ed072f91fe5dd8fcfbcb41f8b8cf073889048807c20361200f0f36fd8"
+}

@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- For each id $3 (its published id in $2) of dataset $1, its newest up to two\n-- sequenced writes (`txn_docs_doc_seq`, O(log W) index-only probe per id)\n-- alongside its current live row in `public.documents` (`history::documents_at`\n-- for `HistoryPoint::LastRevision`). Live documents without pending writes\n-- short-circuit on `cur.rev = w.txn_id`; deleted documents roll back to the\n-- preceding write via `document_after`.\nSELECT q.ord AS \"ord!\", q.id AS \"id!\", w.seq AS \"seq!\", w.txn_id AS \"txn_id!\",\n       cur.rev AS \"cur_rev?\", cur.body AS \"cur_body?\"\n  FROM unnest($2::text[], $3::text[]) WITH ORDINALITY AS q(base, id, ord)\n  LEFT JOIN public.documents cur ON cur.dataset_id = $1 AND cur.id = q.id\n CROSS JOIN LATERAL (\n       SELECT d.seq, d.txn_id\n         FROM public.txn_docs d\n        WHERE d.dataset_id = $1 AND d.base_id = q.base AND d.doc_id = q.id\n          AND d.seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n        ORDER BY d.seq DESC\n        LIMIT 2) w\n ORDER BY q.ord, w.seq DESC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ord!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "cur_rev?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "rev"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "cur_body?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "body"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d2ba17b5d0ccfebe77e83775af7883aa8341895c6819ee833eb0488e08f268e6"
+}

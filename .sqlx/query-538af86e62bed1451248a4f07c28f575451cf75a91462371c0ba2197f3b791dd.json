@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH d1 AS (DELETE FROM public.release_schedules WHERE dataset_id = $1),\n              d2 AS (DELETE FROM public.webhook_cursors WHERE dataset_id = $1),\n              d3 AS (DELETE FROM public.import_jobs WHERE dataset_id = $1),\n              d4 AS (DELETE FROM public.history_snapshots WHERE dataset_id = $1),\n              d5 AS (DELETE FROM public.history_retention WHERE dataset_id = $1),\n              d6 AS (DELETE FROM public.sequencer_pending_flush WHERE dataset_id = $1),\n              d7 AS (DELETE FROM public.txn_docs WHERE dataset_id = $1),\n              d8 AS (DELETE FROM public.txn_seq WHERE dataset_id = $1),\n              d9 AS (DELETE FROM public.txn_pending WHERE dataset_id = $1),\n              d10 AS (DELETE FROM public.txn_log WHERE dataset_id = $1),\n              d11 AS (DELETE FROM public.txn_index WHERE dataset_id = $1)\n         DELETE FROM public.documents WHERE dataset_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "538af86e62bed1451248a4f07c28f575451cf75a91462371c0ba2197f3b791dd"
+}

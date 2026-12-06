@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- One claim's GC state, read under its blob's advisory lock (`assets::gc_release`;\n-- `tests/it/assets/plans.rs` asserts its plan). $1 project, $2 SHA-256, $3\n-- grace interval. No row: the claim is gone (another sweeper released it).\nSELECT last_claimed >= statement_timestamp() - $3::interval AS \"recent!\",\n       referenced AS \"referenced!\"\nFROM asset_claim_liveness\nWHERE project_id = $1 AND sha256 = $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "recent!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "referenced!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "asset_claim_liveness",
+            "name": "referenced"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bytea",
+        "Interval"
+      ]
+    },
+    "nullable": [
+      null,
+      true
+    ]
+  },
+  "hash": "752831ffd3426ff8e66ec1498f959395050cd73ba3bc08795cbc41ce3efac55a"
+}

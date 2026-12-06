@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.documents (dataset_id, id, type, rev, created_at, updated_at, body, idx)\n         SELECT t.dataset_id, u.id, u.doc_type, u.rev, u.created_at, u.updated_at, u.body, u.idx::jsonb\n         FROM public.projects p\n         JOIN public.live_datasets t ON t.project_id = p.project_id AND t.dataset_id = $3\n         CROSS JOIN UNNEST($4::text[], $5::text[], $6::text[], $7::timestamptz[],\n                           $8::timestamptz[], $9::text[], $10::text[])\n                    AS u(id, doc_type, rev, created_at, updated_at, body, idx)\n         WHERE p.project_id = ANY($1) AND p.project_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "27d49fd76fc546444fa7984f5a5e8435e477957bc6fe084eb9a40b35bcc30cac"
+}

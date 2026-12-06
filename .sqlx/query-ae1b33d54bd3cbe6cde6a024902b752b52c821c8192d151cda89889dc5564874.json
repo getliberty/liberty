@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.sessions\n             SET revoked_at = now()\n             WHERE user_id = $1 AND revoked_at IS NULL AND session_id IS DISTINCT FROM $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ae1b33d54bd3cbe6cde6a024902b752b52c821c8192d151cda89889dc5564874"
+}

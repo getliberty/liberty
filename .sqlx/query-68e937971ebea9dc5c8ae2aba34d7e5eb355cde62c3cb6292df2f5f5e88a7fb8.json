@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.import_asset_refs (job_id, asset_id, failed_attempt)\n                 VALUES ($1, $2, $3)\n                 ON CONFLICT (job_id, asset_id) DO UPDATE SET failed_attempt = EXCLUDED.failed_attempt",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "68e937971ebea9dc5c8ae2aba34d7e5eb355cde62c3cb6292df2f5f5e88a7fb8"
+}

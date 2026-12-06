@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM webhooks w\n         WHERE w.project_id = ANY($1) AND w.project_id = $2\n           AND w.dataset_name = ANY($3)\n           AND w.dataset_name <> '*'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2faa1609c92adc3f1604d8a76bc351d3de497b2a2d0885ff1949b1bbe2f39c83"
+}

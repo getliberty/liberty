@@ -1,0 +1,118 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Membership primary keys allow one row per tenant and user. Count only\n-- this page via the two membership user indexes, in the same snapshot.\nSELECT u.user_id, u.email, u.name, u.created_at, u.disabled_at,\n       a.granted_at AS \"granted_at?\", a.granted_by AS \"granted_by?\",\n       (SELECT count(*) FROM public.organization_memberships o\n        WHERE o.user_id = u.user_id) AS \"organization_count!\",\n       (SELECT count(*) FROM public.memberships p\n        WHERE p.user_id = u.user_id) AS \"project_count!\"\nFROM public.users u\nLEFT JOIN public.instance_admins a\n       ON a.principal_kind = $1 AND a.principal_id = u.user_id\nWHERE u.user_id > $2\n  AND (NOT $3 OR a.principal_id IS NOT NULL)\n  AND ($4::text IS NULL\n       OR strpos(lower(u.user_id), lower($4)) > 0\n       OR strpos(lower(u.email COLLATE \"default\"), lower($4)) > 0\n       OR strpos(lower(u.name), lower($4)) > 0)\nORDER BY u.user_id\nLIMIT $5\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "disabled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "disabled_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "granted_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "granted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "granted_by?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "granted_by"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "organization_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "project_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "3d2366431e49e668b0bd75486525c2d9c1041b9f91032f080ef24c25cc4eeaa0"
+}

@@ -1,0 +1,84 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Every sequenced write of the release documents $2 (`_.releases.<r>`) in\n-- dataset $1, oldest first (`history::events::release`), with each write's\n-- mendoza `apply` effect so `release.rs` can replay state transitions\n-- (`scheduled`, `unscheduled`, `published` from schedule vs manual) via\n-- `log::apply_effect` (D2). Uses `l.author` so the `txn_docs` side is a pure\n-- Index Only Scan on `txn_docs_doc_seq` (zero heap fetches on `txn_docs`).\n-- O(release writes), typically < 20 rows per release.\nSELECT d.doc_id AS \"doc_id!\", d.seq AS \"seq!\", d.txn_id AS \"txn_id!\",\n       d.committed_at AS \"committed_at!\", l.author,\n       (l.effects::json -> d.doc_id -> 'apply')::text AS apply\n  FROM unnest($2::text[]) AS r(id)\n  JOIN public.txn_docs d\n    ON d.dataset_id = $1 AND d.base_id = r.id AND d.doc_id = r.id\n   AND d.seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n  JOIN public.txn_log l\n    ON l.dataset_id = $1 AND l.txn_id = d.txn_id AND l.committed_at = d.committed_at\n ORDER BY d.doc_id ASC, d.seq ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "doc_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "doc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "committed_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "committed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "author",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "author"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "apply",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "294e31c8188cf1840b390d86b7f81067ccfd19e479d3dc606a711dc78914b7fc"
+}

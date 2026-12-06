@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Bounded batch of version document create/delete writes for one release\n-- (`versions.<r>.` .. `versions.<r>/`) strictly before keyset cursor ($4, $5),\n-- newest first (`history::events::release_activity`).\n-- Uses `txn_docs_doc_time (dataset_id, doc_id, ...)` range scan on the release\n-- prefix and joins `txn_log` for the mendoza `apply` (create) or `revert`\n-- (delete) patch to extract `_type` and enforce body-dependent read grants.\nSELECT d.seq AS \"seq!\", d.txn_id AS \"txn_id!\", d.committed_at AS \"committed_at!\",\n       l.author, d.doc_id AS \"doc_id!\", d.prev_rev AS \"prev_rev!\",\n       CASE\n         WHEN d.prev_rev = '' THEN (l.effects::json -> d.doc_id -> 'apply')::text\n         ELSE (l.effects::json -> d.doc_id -> 'revert')::text\n       END AS effect_patch\n  FROM public.txn_docs d\n  JOIN public.txn_log l\n    ON l.dataset_id = $1 AND l.txn_id = d.txn_id AND l.committed_at = d.committed_at\n WHERE d.dataset_id = $1\n   AND d.doc_id >= $2\n   AND d.doc_id < $3\n   AND (d.seq < $4 OR (d.seq = $4 AND d.doc_id < $5))\n   AND d.seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n   AND (\n     d.prev_rev = ''\n     OR (\n       (l.effects::json -> d.doc_id -> 'apply' ->> 0) = '0'\n       AND json_typeof(l.effects::json -> d.doc_id -> 'apply' -> 1) = 'null'\n     )\n   )\n ORDER BY d.seq DESC, d.doc_id DESC\n LIMIT $6\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "committed_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "committed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "author",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "author"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "doc_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "doc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "prev_rev!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "prev_rev"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "effect_patch",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "9e55fa92fdda7d18c19b8e80ac2f7ccd42b8520f88d7f1bb098aacb00ca6aa42"
+}

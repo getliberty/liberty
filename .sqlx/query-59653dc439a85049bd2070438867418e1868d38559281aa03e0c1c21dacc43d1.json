@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.instance_admin_invitations\n                (invite_id, email, invited_by, existing_user, code_sha256, expires_at)\n               SELECT $1, $2, $3, u.user_id, $4, clock_timestamp() + make_interval(secs => $5)\n               FROM (VALUES (lower($2::text COLLATE \"C\"))) AS target(address)\n               LEFT JOIN public.users u ON lower(u.email) = target.address\n               LEFT JOIN public.instance_admins a ON a.principal_id = u.user_id AND a.principal_kind = $6\n               WHERE u.disabled_at IS NULL AND a.principal_id IS NULL\n               ON CONFLICT (lower(email)) DO UPDATE SET\n                 invite_id = excluded.invite_id, email = excluded.email, invited_by = excluded.invited_by,\n                 existing_user = excluded.existing_user, code_sha256 = excluded.code_sha256,\n                 expires_at = excluded.expires_at\n               RETURNING invite_id, email, invited_by, existing_user, expires_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invite_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admin_invitations",
+            "name": "invite_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admin_invitations",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "invited_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admin_invitations",
+            "name": "invited_by"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "existing_user",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admin_invitations",
+            "name": "existing_user"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "instance_admin_invitations",
+            "name": "expires_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Float8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "59653dc439a85049bd2070438867418e1868d38559281aa03e0c1c21dacc43d1"
+}

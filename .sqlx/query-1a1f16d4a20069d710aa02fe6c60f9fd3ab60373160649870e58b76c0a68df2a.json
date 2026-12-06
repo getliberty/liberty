@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.txn_log (dataset_id, txn_id, committed_at, author, mutations, effects)\n         SELECT t.dataset_id, $4, $5, $6, $7, $8\n         FROM public.projects p\n         JOIN public.live_datasets t ON t.project_id = p.project_id AND t.dataset_id = $3\n         WHERE p.project_id = ANY($1) AND p.project_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1a1f16d4a20069d710aa02fe6c60f9fd3ab60373160649870e58b76c0a68df2a"
+}

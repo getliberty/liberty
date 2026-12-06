@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.hi AS \"hi!\", s.stamped AS \"stamped!\"\n               FROM liberty_write.sequence($1, $2) AS s",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hi!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "stamped!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "1836fc86147dfad8161e44ce35ab35fa045aca94a0d84261b4fd52d7a0c558aa"
+}

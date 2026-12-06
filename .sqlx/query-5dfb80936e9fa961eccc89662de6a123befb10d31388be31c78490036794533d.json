@@ -1,0 +1,126 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH locked AS MATERIALIZED (\n                 SELECT i.project_id,\n                        liberty_sql.lock_access_projects(ARRAY[i.project_id], '{}') AS _locked\n                 FROM public.invitations i\n                 WHERE i.code_sha256 = $1\n                   AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()),\n               invite AS MATERIALIZED (\n                 SELECT i.invite_id, i.project_id, i.role_name\n                 FROM locked\n                 JOIN public.invitations i ON i.project_id = locked.project_id\n                 JOIN public.users u ON u.user_id = $2 AND u.disabled_at IS NULL\n                 WHERE i.code_sha256 = $1\n                   AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()\n                   AND (NOT $3 OR lower(u.email) COLLATE \"C\" = lower(i.email) COLLATE \"C\")\n                 FOR UPDATE OF i),\n               joined AS (\n                 INSERT INTO public.memberships (project_id, user_id, role_name)\n                 SELECT invite.project_id, $2, invite.role_name FROM invite\n                 RETURNING project_id)\n               UPDATE public.invitations i SET accepted_at = now()\n               FROM invite, joined\n               WHERE i.invite_id = invite.invite_id\n               RETURNING i.invite_id, i.project_id, i.email, i.role_name, i.invited_by,\n                         i.created_at, i.expires_at, i.accepted_at, i.revoked_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invite_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "invite_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "role_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "role_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "invited_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "invited_by"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "accepted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "accepted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "revoked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "revoked_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "5dfb80936e9fa961eccc89662de6a123befb10d31388be31c78490036794533d"
+}

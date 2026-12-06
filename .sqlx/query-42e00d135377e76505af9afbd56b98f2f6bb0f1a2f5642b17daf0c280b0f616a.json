@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.name AS \"name?\",\n                      d.acl_mode AS \"acl_mode?\",\n                      d.description,\n                      d.created_by AS \"created_by?\",\n                      d.created_at AS \"created_at?\",\n                      da.profile AS \"profile?\",\n                      parent.name AS \"addon_for?\"\n               FROM projects p\n               LEFT JOIN live_datasets d ON d.project_id = p.project_id\n               LEFT JOIN dataset_addons da ON da.dataset_id = d.dataset_id\n               LEFT JOIN live_datasets parent ON parent.dataset_id = da.addon_for\n               WHERE p.project_id = $1\n               ORDER BY d.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "acl_mode?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "acl_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_by?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "profile?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dataset_addons",
+            "name": "profile"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "addon_for?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "42e00d135377e76505af9afbd56b98f2f6bb0f1a2f5642b17daf0c280b0f616a"
+}

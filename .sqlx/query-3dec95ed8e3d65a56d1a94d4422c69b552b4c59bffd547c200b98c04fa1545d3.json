@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Documents by id, with the dataset's current ACL mode, in one statement\n-- (`documents::fetch`; `tests/it/fetch.rs` asserts its plan).\n-- $1 project, $2 dataset name, $3 requested ids, $4 published ids whose\n-- other variants are wanted too.\n--\n-- No row: the project does not exist. A row without `acl_mode`: the\n-- dataset does not exist.\n--\n-- `OFFSET 0` keeps the lateral subquery from being flattened into a plain\n-- join, which the planner runs as a hash join over the matching ids of\n-- *every* dataset; fenced, `dataset_id` is part of both index conditions\n-- (docs/performance.md, \"fetch: lateral fence\").\nSELECT d.acl_mode AS \"acl_mode?\", doc.id AS \"id?\", doc.body AS \"body?\"\nFROM projects p\nLEFT JOIN live_datasets d ON d.project_id = p.project_id AND d.name = $2\nLEFT JOIN LATERAL (\n  SELECT id, body::text AS body FROM documents\n  WHERE dataset_id = d.dataset_id\n    AND (id = ANY($3::text[]) OR base_id = ANY($4::text[]))\n  OFFSET 0\n) doc ON true\nWHERE p.project_id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "acl_mode?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "acl_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "body?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "body"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "3dec95ed8e3d65a56d1a94d4422c69b552b4c59bffd547c200b98c04fa1545d3"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.mirror_state m\n             USING public.projects p\n             WHERE p.project_id = ANY($1) AND p.project_id = $2\n               AND m.dataset_id = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e8d6463602d16464e835b607c8cceb80d789b0f03d7ddd838a4292efc08519be"
+}

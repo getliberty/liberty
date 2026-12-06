@@ -1,0 +1,94 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graphql_apis (project_id, dataset_name, tag, generation,\n                                       playground_enabled, spec)\n             SELECT d.project_id, d.name, $4, $5, $6, $7::text::json FROM live_datasets d\n             WHERE d.project_id = ANY($1) AND d.project_id = $2 AND d.name = $3\n             FOR SHARE OF d\n             ON CONFLICT (project_id, dataset_name, tag) DO UPDATE\n             SET generation = EXCLUDED.generation,\n                 playground_enabled = EXCLUDED.playground_enabled,\n                 spec = EXCLUDED.spec, updated_at = now()\n             RETURNING dataset_name, tag, generation, playground_enabled, created_at, updated_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "dataset_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "tag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "tag"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "generation",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "generation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "playground_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "playground_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f11c7323af2a23365daa108ac7a75251559dae78c46fc81ea9f9613af36a24e1"
+}

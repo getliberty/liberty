@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT dataset_id AS \"dataset_id!\" FROM public.live_datasets\n           WHERE project_id = $1 AND name = $2 FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "070bbd134671dc4d73461f0a4b4dc8608e43f84357cb4c243d33449d6ebe2470"
+}

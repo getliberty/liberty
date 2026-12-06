@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH floor AS (\n             SELECT GREATEST(min(w.created_at), now() - make_interval(secs => $2)) AS at\n             FROM public.live_datasets d\n             JOIN public.webhooks w ON w.project_id = d.project_id\n              AND (w.dataset_name = '*' OR d.name = w.dataset_name)\n             WHERE d.dataset_id = $1 AND w.deleted_at IS NULL)\n           INSERT INTO public.webhook_cursors (dataset_id, seq)\n           SELECT $1, coalesce((\n             SELECT s.seq FROM public.txn_seq s\n             JOIN public.txn_index i ON i.dataset_id = s.dataset_id AND i.txn_id = s.txn_id\n             WHERE s.dataset_id = $1 AND i.committed_at < (SELECT at FROM floor)\n               AND s.seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n             ORDER BY s.seq DESC LIMIT 1), 0)\n           ON CONFLICT (dataset_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b69a280ca3493112e3b33ebea393ccddb0438cf4e33e94095f9f1fb24b1cc18a"
+}

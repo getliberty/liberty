@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.dataset_name, g.tag, g.generation, g.playground_enabled,\n                      g.created_at, g.updated_at, g.spec::text AS \"spec!\"\n               FROM graphql_apis g\n               JOIN live_datasets d ON d.project_id = g.project_id AND d.name = g.dataset_name\n               WHERE g.project_id = ANY($1) AND g.project_id = $2\n                 AND g.dataset_name = $3 AND g.tag = $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "dataset_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "tag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "tag"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "generation",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "generation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "playground_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "playground_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "spec!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "15208c77b9dc2a927b9bdb5403c195a7ec5a8a98a2f5d690978e56668ea1308e"
+}

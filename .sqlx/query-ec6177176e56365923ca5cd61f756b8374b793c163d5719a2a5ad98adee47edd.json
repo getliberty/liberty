@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ad.id AS \"id!\"\n           FROM public.asset_documents ad\n           JOIN public.live_datasets d ON d.dataset_id = ad.dataset_id\n           JOIN public.projects p ON p.project_id = d.project_id\n           WHERE p.project_id = ANY($1) AND p.project_id = $2\n             AND d.dataset_id = $3\n             AND NOT EXISTS (\n               SELECT 1 FROM public.asset_blobs b\n               WHERE ad.sha1_hex = (encode(b.sha1, 'hex') COLLATE \"C\")\n                 AND b.stored_at IS NOT NULL\n                 AND b.deleting_since IS NULL\n             )\n           ORDER BY ad.id\n           LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "asset_documents",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "ec6177176e56365923ca5cd61f756b8374b793c163d5719a2a5ad98adee47edd"
+}

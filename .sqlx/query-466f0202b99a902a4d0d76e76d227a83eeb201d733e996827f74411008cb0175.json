@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.dataset_name AS \"dataset_name?\", g.tag AS \"tag?\",\n                      g.generation AS \"generation?\", g.playground_enabled AS \"playground_enabled?\",\n                      g.created_at AS \"created_at?\", g.updated_at AS \"updated_at?\",\n                      g.spec::text AS \"spec?\"\n               FROM live_datasets d\n               LEFT JOIN graphql_apis g ON g.project_id = d.project_id\n                                       AND g.dataset_name = d.name AND g.tag = $4\n               WHERE d.project_id = ANY($1) AND d.project_id = $2 AND d.name = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "dataset_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "tag?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "tag"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "generation?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "generation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "playground_enabled?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "playground_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graphql_apis",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "spec?",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "466f0202b99a902a4d0d76e76d227a83eeb201d733e996827f74411008cb0175"
+}

@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Next bounded batch of durable sequenced transactions for dataset $1 after\n-- `snapshot_scanned_seq` ($2), returning their `seq` and `doc_ids` so\n-- snapshot maintenance visits only recently touched documents in O(batch).\nWITH page AS MATERIALIZED (\n  SELECT s.seq, s.txn_id\n    FROM public.txn_seq s\n   WHERE s.dataset_id = $1 AND s.seq > $2\n   ORDER BY s.seq ASC\n   LIMIT $3\n)\nSELECT p.seq AS \"seq!\", i.doc_ids AS \"doc_ids!\"\n  FROM page p\n  JOIN public.txn_index i ON i.dataset_id = $1 AND i.txn_id = p.txn_id\n WHERE p.seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n ORDER BY p.seq ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "doc_ids!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "doc_ids"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "130e5635665a4a71c1f90562677947718cc6959d181597bbf0d1489fa5037abf"
+}

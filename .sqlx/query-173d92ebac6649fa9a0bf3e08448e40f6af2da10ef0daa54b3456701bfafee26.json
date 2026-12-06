@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.state AS \"state!\"\n           FROM public.projects p\n           JOIN public.live_datasets d ON d.project_id = p.project_id AND d.dataset_id = $3\n           JOIN public.mirror_state m ON m.dataset_id = d.dataset_id\n           WHERE p.project_id = ANY($1) AND p.project_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "state!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "state"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "173d92ebac6649fa9a0bf3e08448e40f6af2da10ef0daa54b3456701bfafee26"
+}

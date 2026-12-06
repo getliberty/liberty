@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH removed AS (\n                 DELETE FROM user_preferences\n                 WHERE user_id = $1 AND project_id = $2 AND key = $3\n               )\n               SELECT EXISTS (SELECT 1 FROM projects WHERE project_id = $2) AS \"exists!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f3bbce34fe629dc87e1e681fae40f6b852d9d4267d7b85b922943dcf57022d21"
+}

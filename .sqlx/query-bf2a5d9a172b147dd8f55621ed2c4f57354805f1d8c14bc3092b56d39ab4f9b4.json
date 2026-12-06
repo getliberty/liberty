@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.robot_id AS \"robot_id!\", r.label AS \"label!\",\n                      r.created_by AS \"created_by!\", r.created_at AS \"created_at!\",\n                      r.expires_at, r.last_used_at,\n                      r.managed_by_kind AS \"managed_by_kind!\",\n                      r.managed_by_id AS \"managed_by_id!\"\n               FROM liberty_sql.live_robot($1, $2) r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robot_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "created_by!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_used_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "managed_by_kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "managed_by_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "bf2a5d9a172b147dd8f55621ed2c4f57354805f1d8c14bc3092b56d39ab4f9b4"
+}

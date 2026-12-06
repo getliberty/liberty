@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH addons AS (\n                 UPDATE live_datasets a SET deleted_at = now()\n                 FROM dataset_addons da, projects p\n                 WHERE p.project_id = ANY($1) AND p.project_id = $2\n                   AND a.project_id = p.project_id\n                   AND da.addon_for = $3\n                   AND a.dataset_id = da.dataset_id\n                 RETURNING a.name\n               ),\n               unlinked AS (\n                 DELETE FROM dataset_addons da\n                 USING projects p\n                 WHERE p.project_id = ANY($1) AND p.project_id = $2\n                   AND (da.dataset_id = $3 OR da.addon_for = $3)\n               )\n               SELECT name AS \"name!\" FROM addons",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "f8b477766141b3708c439d342d24503a91954ca4971e796d9f4856683abb80ad"
+}

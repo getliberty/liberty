@@ -1,0 +1,92 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The transactions at the log positions $2 of dataset $1, in that order\n-- (`history::transactions`): ids, time, author, documents, effects and,\n-- when $3, the executed mutations (not read from the log otherwise). One\n-- primary-key probe per table per position.\nSELECT q.seq AS \"seq!\", s.txn_id AS \"txn_id!\", i.committed_at AS \"committed_at!\",\n       l.author, i.doc_ids AS \"doc_ids!\", l.effects::text AS \"effects!\",\n       CASE WHEN $3 THEN l.mutations::text END AS mutations\n  FROM unnest($2::bigint[]) WITH ORDINALITY AS q(seq, ord)\n  JOIN public.txn_seq s ON s.dataset_id = $1 AND s.seq = q.seq\n  JOIN public.txn_index i ON i.dataset_id = $1 AND i.txn_id = s.txn_id\n  JOIN public.txn_log l\n    ON l.dataset_id = $1 AND l.txn_id = s.txn_id AND l.committed_at = i.committed_at\n ORDER BY q.ord\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "committed_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "committed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "author",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "author"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "doc_ids!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "doc_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "effects!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "effects"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "mutations",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8Array",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "a1bdb70c4f8a8add8406debb0538b3e76c44fbc567b8ed54bff3edc1a0b9cd44"
+}

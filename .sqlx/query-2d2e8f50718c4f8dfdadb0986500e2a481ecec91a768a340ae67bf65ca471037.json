@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- `all_forward.sql`, newest first.\nSELECT s.seq AS \"seq!\"\n  FROM public.txn_seq s\n  LEFT JOIN public.txn_index i ON i.dataset_id = $1 AND i.txn_id = s.txn_id\n  LEFT JOIN public.txn_log l\n    ON l.dataset_id = $1 AND l.txn_id = s.txn_id AND l.committed_at = i.committed_at\n WHERE s.dataset_id = $1 AND s.seq BETWEEN $2 AND $3\n   AND ($4::timestamptz IS NULL OR i.committed_at >= $4 OR l.txn_id IS NULL)\n   AND ($5::timestamptz IS NULL OR i.committed_at <= $5 OR l.txn_id IS NULL)\n   AND ($6::text[] IS NULL OR l.author = ANY ($6) OR l.txn_id IS NULL)\n ORDER BY s.seq DESC\n LIMIT $7\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2d2e8f50718c4f8dfdadb0986500e2a481ecec91a768a340ae67bf65ca471037"
+}

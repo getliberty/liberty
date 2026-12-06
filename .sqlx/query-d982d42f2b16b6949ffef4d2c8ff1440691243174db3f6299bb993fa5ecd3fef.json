@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.history_snapshots WHERE dataset_id = $1 AND seq <= $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d982d42f2b16b6949ffef4d2c8ff1440691243174db3f6299bb993fa5ecd3fef"
+}

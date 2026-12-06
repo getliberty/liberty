@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.dataset_id\n         FROM public.projects p\n         JOIN public.live_datasets d ON d.project_id = p.project_id AND d.name = $3\n         JOIN public.mirror_state m ON m.dataset_id = d.dataset_id\n         WHERE p.project_id = ANY($1) AND p.project_id = $2\n         FOR UPDATE OF m",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "dataset_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "881f271951d76133857e0e11a6347c2530376cfb7d5e8106e69d0e5a27cb041c"
+}

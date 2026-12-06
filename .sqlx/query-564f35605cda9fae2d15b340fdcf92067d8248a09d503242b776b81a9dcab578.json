@@ -1,0 +1,107 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH target AS (\n                 SELECT p.project_id FROM public.projects p\n                 WHERE p.project_id = ANY($1) AND p.project_id = $2\n                 FOR KEY SHARE\n               ),\n               robot AS (\n                 INSERT INTO public.robots (\n                   robot_id, label, token_sha256, created_by, expires_at,\n                   managed_by_kind, managed_by_id\n                 )\n                 SELECT $3, $4, $5, $6, $7, 'project', target.project_id FROM target\n                 RETURNING robot_id, managed_by_id, label, created_at, expires_at, last_used_at\n               ),\n               membership AS (\n                 INSERT INTO public.robot_memberships (robot_id, resource_type, resource_id, role_names)\n                 SELECT robot.robot_id, 'project', robot.managed_by_id, $8::text[] FROM robot\n                 RETURNING role_names\n               )\n               SELECT robot.robot_id AS \"robot_id!\", robot.managed_by_id AS \"project_id!\",\n                      robot.label AS \"label!\", robot.created_at AS \"created_at!\",\n                      robot.expires_at, robot.last_used_at,\n                      membership.role_names AS \"role_names?\"\n               FROM robot, membership",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robot_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "robot_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "managed_by_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "label!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "last_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "role_names?",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "role_names"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Text",
+        "Timestamptz",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "564f35605cda9fae2d15b340fdcf92067d8248a09d503242b776b81a9dcab578"
+}

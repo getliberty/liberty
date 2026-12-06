@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT GREATEST(\n             coalesce((SELECT max(seq)\n                         FROM public.txn_seq\n                        WHERE dataset_id = $1\n                          AND seq <= (SELECT liberty_write.durable_seq_ceiling($1))), 0),\n             coalesce((SELECT pruned_through_seq FROM public.history_retention WHERE dataset_id = $1), 0)\n           ) AS \"head!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "head!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "59dea8a145967fb5603cf14870a624a37939ccf81e3ef757d9714ffcb2055548"
+}

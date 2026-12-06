@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (\n             EXISTS (SELECT 1 FROM public.documents WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.txn_index WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.txn_pending WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.txn_seq WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.txn_docs WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.txn_log WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.history_snapshots WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.history_retention WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.release_schedules WHERE dataset_id = $1)\n             OR EXISTS (SELECT 1 FROM public.import_jobs WHERE dataset_id = $1)\n           ) AS \"exists!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "bdfab91aefd8f13cd8c764b0619d1c2f12f43150917fc4724054a5c1a770047c"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.webhook_cursors SET seq = $2, updated_at = now() WHERE dataset_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ea2770ccc420c5deba2289cf634ecbab7b2edd2823a093bc0f1bc637bc37db3b"
+}

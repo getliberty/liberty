@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH invite AS (\n                 SELECT p.organization_id, p.project_id, i.invited_by_kind, i.invited_by\n                 FROM public.invitations i\n                 JOIN public.projects p ON p.project_id = i.project_id\n                 WHERE i.code_sha256 = $1\n                   AND i.accepted_at IS NULL AND i.revoked_at IS NULL\n                   AND i.expires_at > now()),\n               locked AS (\n                 SELECT liberty_sql.lock_access_projects(ARRAY[invite.project_id], '{}')\n                 FROM invite)\n               SELECT invite.organization_id AS \"organization_id!\",\n                      invite.project_id AS \"project_id!\",\n                      invite.invited_by_kind AS \"kind: AuditActorKind\",\n                      invite.invited_by AS \"invited_by!\"\n               FROM invite, locked",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "organization_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind: AuditActorKind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "invited_by_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "invited_by!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "invited_by"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "5d12039fe875e911a89a5eb4f0231beb404735e76c5dee7cade392c97f84507a"
+}

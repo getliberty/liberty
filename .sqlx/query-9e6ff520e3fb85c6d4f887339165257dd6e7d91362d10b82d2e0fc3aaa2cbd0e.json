@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.invitations i SET revoked_at = now()\n             FROM public.projects p\n             WHERE p.project_id = ANY($1) AND p.project_id = $2\n               AND i.project_id = p.project_id AND i.invite_id = $3\n               AND i.accepted_at IS NULL AND i.revoked_at IS NULL\n             RETURNING i.invite_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invite_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "invite_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9e6ff520e3fb85c6d4f887339165257dd6e7d91362d10b82d2e0fc3aaa2cbd0e"
+}

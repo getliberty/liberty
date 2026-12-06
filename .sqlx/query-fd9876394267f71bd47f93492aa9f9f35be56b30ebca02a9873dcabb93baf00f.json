@@ -1,0 +1,107 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.dataset_id AS \"dataset_id?\", s.schema_id AS \"schema_id?\",\n                      s.workspace_name AS \"workspace_name?\", CASE WHEN $6 THEN s.title END AS \"title?\",\n                      s.tag, s.version AS \"version?\", CASE WHEN $5 THEN s.manifest::text END AS \"manifest?\",\n                      s.created_at AS \"created_at?\"\n               FROM public.projects p\n               LEFT JOIN public.live_datasets d ON d.project_id = p.project_id AND d.name = $2\n               LEFT JOIN public.workspace_schemas s\n                 ON s.dataset_id = d.dataset_id AND ($3::text IS NULL OR s.schema_id = $3)\n               WHERE p.project_id = ANY($1) AND ($4::text IS NULL OR p.organization_id = $4)\n               ORDER BY s.schema_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "schema_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspace_schemas",
+            "name": "schema_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "workspace_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspace_schemas",
+            "name": "workspace_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "tag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspace_schemas",
+            "name": "tag"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "version?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspace_schemas",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "manifest?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspace_schemas",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      null,
+      true,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "fd9876394267f71bd47f93492aa9f9f35be56b30ebca02a9873dcabb93baf00f"
+}

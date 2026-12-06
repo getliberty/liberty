@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.user_id AS \"user_id?\", m.role_name AS \"role_name?\",\n                      u.name AS \"name?\", u.email AS \"email?\"\n               FROM public.projects p\n               LEFT JOIN LATERAL (\n                 SELECT user_id, role_name FROM public.memberships\n                 WHERE project_id = p.project_id AND user_id > COALESCE($3::text, '')\n                 ORDER BY user_id LIMIT $4\n               ) m ON TRUE\n               LEFT JOIN public.users u ON u.user_id = m.user_id\n               WHERE p.project_id = ANY($1) AND p.organization_id = $2\n               ORDER BY m.user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "role_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "role_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "email?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3ebd875ce5944032c39a2fd1fd9b767d9c1b4eb18aed8455ce246ef4c36919df"
+}

@@ -1,0 +1,27 @@
+-- The live datasets: the one home, for every statement in `src/`, of the
+-- soft-delete predicate of 0020 (`deleted_at IS NULL`). Those statements
+-- name this view, never `datasets`, so a new one cannot serve or change a
+-- deleted dataset by forgetting the predicate (checked:
+-- `no_statement_reads_the_datasets_table` in `src/catalog/datasets.rs`,
+-- which allows `INSERT INTO datasets` and lists each other exception). The
+-- write path's own liveness checks in 0008 (`purge_dataset_rows`,
+-- `commit_txn`) predate this view and run under the dataset advisory lock.
+--
+-- A simple view: PostgreSQL inlines it into each statement, so the partial
+-- index `datasets_live_name` serves its lookups as before, and it is
+-- automatically updatable (UPDATE … RETURNING through it touches live rows
+-- only; a locking clause on it locks the `datasets` row).
+-- `security_invoker`: the caller's own privileges on `datasets` (and any
+-- row-level security on it) apply, never the view owner's. No
+-- `security_barrier`: it would stop the inlining that keeps those plans.
+-- No `WITH CHECK OPTION`, on purpose: deleting a dataset sets `deleted_at`
+-- through this view, so the row leaves it.
+--
+-- `SELECT *` fixes the column list when the view is created, and the view
+-- depends on each column: a migration that adds, drops or retypes a
+-- `datasets` column re-creates this view in the same migration.
+--
+-- Number 0023: the management block (decision 2026-12-04-mgmt-plane-scope,
+-- migration numbering rule), where 0020 made datasets soft-deletable.
+CREATE VIEW public.live_datasets WITH (security_invoker = true) AS
+  SELECT * FROM public.datasets WHERE deleted_at IS NULL;

@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.instance_admin_invitations WHERE invite_id = $1\n         AND code_sha256 = $2 AND expires_at > clock_timestamp()\n         AND NOT EXISTS (SELECT 1 FROM public.instance_admins\n                         WHERE principal_kind = $3 AND principal_id = $4)\n         RETURNING invite_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invite_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admin_invitations",
+            "name": "invite_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bytea",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "694fbc679b6842f53feb6b1c87ea95563c8ca051aa8204c7e14ccb8bdb6df3ea"
+}

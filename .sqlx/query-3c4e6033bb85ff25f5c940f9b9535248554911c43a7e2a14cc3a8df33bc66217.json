@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.mirror_state\n                 SET state = 'streaming', last_error = NULL,\n                     last_synced_at = coalesce(last_synced_at, now()),\n                     updated_at = now()\n                 WHERE dataset_id = $1 AND state = 'bootstrapping'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c4e6033bb85ff25f5c940f9b9535248554911c43a7e2a14cc3a8df33bc66217"
+}

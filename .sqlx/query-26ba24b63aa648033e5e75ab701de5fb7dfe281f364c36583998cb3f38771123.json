@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.webhook_network_allowlist WHERE cidr = $1::text::cidr",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "26ba24b63aa648033e5e75ab701de5fb7dfe281f364c36583998cb3f38771123"
+}

@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH settled AS (\n                 UPDATE public.webhook_messages\n                 SET status = $3, failure_count = failure_count + $4::int,\n                     result_code = coalesce($7, result_code),\n                     next_attempt_at = now() + make_interval(secs => $5),\n                     lease_token = NULL, lease_until = NULL, updated_at = now()\n                 WHERE message_id = $1 AND lease_token = $2\n                 RETURNING message_id),\n               attempt AS (\n                 INSERT INTO public.webhook_attempts (attempt_id, message_id, webhook_id,\n                   project_id, started_at, duration_ms, result_code, failure_reason, result_body)\n                 SELECT $6, m.message_id, m.webhook_id, m.project_id,\n                        now() - make_interval(secs => $8::int / 1000.0), $8::int, $7, $9, $10\n                 FROM public.webhook_messages m\n                 WHERE m.message_id = $1 AND $6::text IS NOT NULL\n                 RETURNING attempt_id)\n               SELECT EXISTS (SELECT 1 FROM settled) AS \"settled!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "settled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Float8",
+        "Text",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6f3f78e8e65297d5368beb37719d89f0e8dc8f5f972f77339b7f5121f1926b5e"
+}

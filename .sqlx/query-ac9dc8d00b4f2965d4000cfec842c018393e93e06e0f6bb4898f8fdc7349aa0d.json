@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- `ids_forward.sql`, newest first.\nSELECT DISTINCT d.seq AS \"seq!\"\n  FROM public.txn_docs d\n WHERE d.dataset_id = $1 AND d.base_id = ANY ($2::text[]) AND d.doc_id = ANY ($3::text[])\n   AND d.seq BETWEEN $4 AND $5\n   AND ($6::timestamptz IS NULL OR d.committed_at >= $6)\n   AND ($7::timestamptz IS NULL OR d.committed_at <= $7)\n   AND ($8::text[] IS NULL OR d.author = ANY ($8))\n ORDER BY d.seq DESC\n LIMIT $9\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray",
+        "Int8",
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ac9dc8d00b4f2965d4000cfec842c018393e93e06e0f6bb4898f8fdc7349aa0d"
+}

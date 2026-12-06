@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Keyset-paginated batch of documents in dataset $1 referencing target\n-- ($2 = target_id, $3 = target_dataset, $4 = target_project), with\n-- $5 = is_internal (true when scanning the target dataset itself),\n-- $6 = root_only (ReadAccess::PublicRootIds pushdown),\n-- $7 = need_body (skip body transfer when paths excluded & access is ID-only),\n-- $8 = after_id (keyset cursor; '' on first batch), $9 = batch limit.\nSELECT d.id AS \"id!\",\n       CASE WHEN $7::bool THEN d.body ELSE NULL END AS body\n  FROM public.documents d\n WHERE d.dataset_id = $1\n   AND d.id > $8\n   AND (NOT $6::bool OR strpos(d.id, '.') = 0)\n   AND POSITION('\"_ref\"' IN d.body) > 0\n   AND POSITION($2::text IN d.body) > 0\n   AND ($5::bool OR (POSITION('\"_dataset\"' IN d.body) > 0 AND POSITION($3::text IN d.body) > 0))\n   AND (\n     CASE WHEN $5::bool THEN\n       jsonb_path_exists(\n         d.doc - '_system',\n         '$.** ? (@.type() == \"object\" && @.\"_ref\" == $ref && (!exists(@.\"_dataset\") || (@.\"_dataset\" == $ds && (!exists(@.\"_projectId\") || @.\"_projectId\" == $proj))))',\n         jsonb_build_object('ref', $2::text, 'ds', $3::text, 'proj', $4::text)\n       )\n     ELSE\n       jsonb_path_exists(\n         d.doc - '_system',\n         '$.** ? (@.type() == \"object\" && @.\"_ref\" == $ref && @.\"_dataset\" == $ds && (!exists(@.\"_projectId\") || @.\"_projectId\" == $proj))',\n         jsonb_build_object('ref', $2::text, 'ds', $3::text, 'proj', $4::text)\n       )\n     END\n   )\n ORDER BY d.id ASC\n LIMIT $9\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "body",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "57adff9f03e7ace09a27eab2cb976dd9224311d6ff2536d8439bb96eaf1f1631"
+}

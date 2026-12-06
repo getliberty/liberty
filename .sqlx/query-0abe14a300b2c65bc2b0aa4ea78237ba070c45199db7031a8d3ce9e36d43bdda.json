@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- One probe per live dataset plus at most $3 documents across the whole\n-- project. Claim rows are unique per project and digest, including when\n-- several datasets or forks share the same original. Exclude unfinished\n-- uploads. Never disclose another project's claims or sharing status.\nSELECT\n  (SELECT count(*) FROM public.live_datasets d\n   WHERE d.project_id = p.project_id) AS \"dataset_count!\",\n  (SELECT count(*) FROM (\n     SELECT 1 FROM public.live_datasets d\n     CROSS JOIN LATERAL (\n       SELECT 1 FROM public.documents x WHERE x.dataset_id = d.dataset_id\n       ORDER BY x.id LIMIT $3\n     ) docs\n     WHERE d.project_id = p.project_id LIMIT $3\n  ) sampled) AS \"documents!\",\n  a.assets AS \"assets!\", a.bytes AS \"bytes!\"\nFROM public.projects p\nCROSS JOIN LATERAL (\n  SELECT count(*) AS assets, coalesce(sum(size), 0)::bigint AS bytes\n  FROM (\n    SELECT b.size\n    FROM public.asset_claims c\n    CROSS JOIN LATERAL (\n      SELECT size FROM public.asset_blobs\n      WHERE sha256 = c.sha256 AND stored_at IS NOT NULL LIMIT 1\n    ) b\n    WHERE c.project_id = p.project_id\n    ORDER BY c.last_claimed, c.sha256 LIMIT $3\n  ) originals\n) a\nWHERE p.project_id = ANY($1) AND p.project_id = $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "documents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "assets!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "0abe14a300b2c65bc2b0aa4ea78237ba070c45199db7031a8d3ce9e36d43bdda"
+}

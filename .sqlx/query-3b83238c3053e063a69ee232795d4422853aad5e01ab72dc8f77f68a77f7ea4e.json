@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(r.pruned_through_seq, 0) AS \"pruned_through_seq!\",\n                  r.pruned_before,\n                  (SELECT liberty_write.durable_seq_ceiling(d.dataset_id)) AS \"durable_ceiling!\"\n           FROM public.projects p\n           JOIN public.live_datasets d ON d.project_id = p.project_id AND d.dataset_id = $3\n           LEFT JOIN public.history_retention r ON r.dataset_id = d.dataset_id\n           WHERE p.project_id = ANY($1) AND p.project_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pruned_through_seq!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "pruned_before",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "history_retention",
+            "name": "pruned_before"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "durable_ceiling!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      true,
+      null
+    ]
+  },
+  "hash": "3b83238c3053e063a69ee232795d4422853aad5e01ab72dc8f77f68a77f7ea4e"
+}

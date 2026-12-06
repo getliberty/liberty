@@ -1,0 +1,155 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Stores a pending access request (`ManageCatalog::create_access_request`).\n-- A pending request of the same user, project and type that is older than\n-- $8 seconds is stale: it takes the new id, text and creation time. A live\n-- one stays as it is and no row is returned. A missing project or role is\n-- a foreign-key violation.\nINSERT INTO public.access_requests AS r (\n  request_id, project_id, requested_by, type, requested_role, note, request_url,\n  updated_by)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $3)\nON CONFLICT (project_id, requested_by, type) WHERE status = 'pending'\nDO UPDATE SET request_id = EXCLUDED.request_id,\n              requested_role = EXCLUDED.requested_role,\n              note = EXCLUDED.note,\n              request_url = EXCLUDED.request_url,\n              created_at = now(),\n              updated_at = now(),\n              updated_by = EXCLUDED.updated_by\n  WHERE r.created_at <= now() - make_interval(secs => $8)\nRETURNING r.request_id, r.project_id, r.requested_by, r.type AS kind,\n          r.requested_role, r.note, r.request_url, r.status,\n          r.created_at, r.updated_at, r.updated_by\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "request_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "requested_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "requested_by"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "requested_role",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "requested_role"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "request_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "request_url"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_requests",
+            "name": "updated_by"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d7fd94391a14d29277f24dd70b7112157040db90de35a6259d9352a10c064227"
+}

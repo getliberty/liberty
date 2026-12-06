@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Per-member checkpoint of one document family (dataset $1, base_id $2) right\n-- before log position $3 (`seq < $3`), for bounded events paging (EB1).\n--\n-- A loose index scan over `txn_docs_doc_seq` (migration 0072) finds the k\n-- distinct `doc_id`s of the family in O(k log W) index-only probes instead of\n-- scanning all W writes. Per member, one index-only probe reads the earliest\n-- write at `seq >= $3` (its `prev_rev` is the exact state right before $3), or\n-- when none exists, the latest write at `seq < $3` and whether its `txn_log`\n-- effect deletes it. Total: O(k log W) index probes + at most k `txn_log` PK\n-- lookups.\nWITH RECURSIVE members(doc_id) AS (\n  (SELECT d.doc_id\n     FROM public.txn_docs d\n    WHERE d.dataset_id = $1 AND d.base_id = $2 AND d.seq < $3\n    ORDER BY d.doc_id ASC\n    LIMIT 1)\n  UNION ALL\n  SELECT (SELECT d.doc_id\n            FROM public.txn_docs d\n           WHERE d.dataset_id = $1 AND d.base_id = $2 AND d.doc_id > m.doc_id AND d.seq < $3\n           ORDER BY d.doc_id ASC\n           LIMIT 1)\n    FROM members m\n   WHERE m.doc_id IS NOT NULL\n)\nSELECT m.doc_id AS \"doc_id!\",\n       after_w.prev_rev AS \"next_prev?\",\n       before_w.txn_id AS \"last_txn?\",\n       CASE WHEN after_w.prev_rev IS NULL AND before_w.txn_id IS NOT NULL THEN\n         (SELECT (l.effects::json -> m.doc_id -> 'apply' ->> 0) = '0'\n                 AND json_typeof(l.effects::json -> m.doc_id -> 'apply' -> 1) = 'null'\n            FROM public.txn_log l\n           WHERE l.dataset_id = $1\n             AND l.txn_id = before_w.txn_id\n             AND l.committed_at = before_w.committed_at)\n       END AS last_deletes\n  FROM members m\n  LEFT JOIN LATERAL (\n       SELECT d.prev_rev\n         FROM public.txn_docs d\n        WHERE d.dataset_id = $1 AND d.base_id = $2 AND d.doc_id = m.doc_id\n          AND d.seq >= $3\n        ORDER BY d.seq ASC\n        LIMIT 1) after_w ON true\n  LEFT JOIN LATERAL (\n       SELECT d.txn_id, d.committed_at\n         FROM public.txn_docs d\n        WHERE d.dataset_id = $1 AND d.base_id = $2 AND d.doc_id = m.doc_id\n          AND d.seq < $3\n        ORDER BY d.seq DESC\n        LIMIT 1) before_w ON after_w.prev_rev IS NULL\n WHERE m.doc_id IS NOT NULL\n ORDER BY m.doc_id ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "doc_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "next_prev?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "prev_rev"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "last_txn?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "last_deletes",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "c85511a0dda4ed52c271b3fe326deb131bc9acc4cb52ee41922a36822acb2f50"
+}

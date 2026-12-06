@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT state, last_event_id, last_transaction_id FROM public.mirror_state\n         WHERE dataset_id = $1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "last_event_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "last_event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "last_transaction_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "mirror_state",
+            "name": "last_transaction_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "232e4712f9aab358c1ca47087ec095e43f8b752668a41546443c2b2570b95a70"
+}

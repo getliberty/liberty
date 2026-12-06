@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT liberty_write.take_commit_locks($1, $2, '{}')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "take_commit_locks",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "52822682ab87d738605661a0431bf340b979783004f4274a7c853e4352516753"
+}

@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Single-snapshot authorship check for `Store::is_draft_exclusively_authored_by`.\n-- Captures the live `documents.rev` and walks `txn_id -> prev_rev` across both\n-- sequenced (`txn_docs`) and unsequenced (`txn_pending` -> `txn_index` -> `txn_log`)\n-- rows back to the current incarnation's creation (`prev_rev = ''`).\nWITH RECURSIVE\nlive AS (\n  SELECT doc.rev\n    FROM public.documents doc\n   WHERE doc.dataset_id = $1 AND doc.id = $2\n),\nrevisions AS MATERIALIZED (\n  SELECT d.txn_id, d.author, d.prev_rev\n    FROM public.txn_docs d\n   WHERE d.dataset_id = $1\n     AND d.base_id = liberty_sql.base_id($2)\n     AND d.doc_id = $2\n  UNION ALL\n  SELECT p.txn_id,\n         l.author,\n         i.prev_revs[array_position(i.doc_ids, $2)] AS prev_rev\n    FROM public.txn_pending p\n    JOIN public.txn_index i\n      ON i.dataset_id = p.dataset_id AND i.txn_id = p.txn_id\n    JOIN public.txn_log l\n      ON l.dataset_id = i.dataset_id\n     AND l.txn_id = i.txn_id\n     AND l.committed_at = i.committed_at\n   WHERE p.dataset_id = $1\n     AND $2 = ANY(i.doc_ids)\n     AND NOT EXISTS (\n       SELECT 1 FROM public.txn_docs d\n        WHERE d.dataset_id = $1\n          AND d.base_id = liberty_sql.base_id($2)\n          AND d.doc_id = $2\n          AND d.txn_id = p.txn_id\n     )\n),\nchain(txn_id, author, prev_rev, depth) AS (\n  SELECT r.txn_id, r.author, r.prev_rev, 1\n    FROM live\n    JOIN revisions r ON r.txn_id = live.rev\n  UNION ALL\n  SELECT r.txn_id, r.author, r.prev_rev, c.depth + 1\n    FROM chain c\n    JOIN revisions r ON r.txn_id = c.prev_rev\n   WHERE c.prev_rev <> ''\n     AND c.author IS NOT DISTINCT FROM $3\n     AND c.depth < 10000\n)\nSELECT\n  (SELECT rev FROM live) AS \"rev?\",\n  count(*) AS \"total!\",\n  COALESCE(bool_and(author IS NOT DISTINCT FROM $3), false) AS \"all_match!\",\n  COALESCE(bool_or(prev_rev = ''), false) AS \"has_creation!\"\nFROM chain\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "rev?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "all_match!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "has_creation!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "280cfeeaa96e80e45d59abb15bc5432a1bb45058348d786e426a90ff3683d32d"
+}

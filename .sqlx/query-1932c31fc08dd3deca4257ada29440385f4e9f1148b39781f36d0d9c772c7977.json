@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.dataset_id AS \"dataset_id!\", d.acl_mode AS \"acl_mode!\", d.asset_access AS \"asset_access!\"\n           FROM public.projects p\n           JOIN public.live_datasets d ON d.project_id = p.project_id AND d.name = $3\n           WHERE p.project_id = ANY($1) AND p.project_id = $2\n           FOR SHARE OF d",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "acl_mode!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "acl_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "asset_access!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "asset_access"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "1932c31fc08dd3deca4257ada29440385f4e9f1148b39781f36d0d9c772c7977"
+}

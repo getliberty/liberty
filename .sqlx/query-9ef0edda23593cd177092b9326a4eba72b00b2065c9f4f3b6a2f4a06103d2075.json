@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The people of project $2 among the scope's projects $1\n-- (`ManageCatalog::member_counts`): its direct members (`memberships_pkey`),\n-- its invitations neither accepted nor revoked (`invite.list`'s pending ones,\n-- `invitations_active_project_email`), and its access requests awaiting an\n-- approver (`access_requests_pending`). The two status predicates are those\n-- partial indexes' own, so a generic plan still uses them. No row: the\n-- project is outside the scope or gone.\nSELECT\n  (SELECT count(*) FROM public.memberships m\n   WHERE m.project_id = p.project_id) AS \"direct!\",\n  (SELECT count(*) FROM public.invitations i\n   WHERE i.project_id = p.project_id\n     AND i.accepted_at IS NULL AND i.revoked_at IS NULL) AS \"pending_invitations!\",\n  (SELECT count(*) FROM public.access_requests r\n   WHERE r.project_id = p.project_id AND r.status = 'pending') AS \"pending_access_requests!\"\nFROM public.projects p\nWHERE p.project_id = ANY($1) AND p.project_id = $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "direct!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "pending_invitations!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "pending_access_requests!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9ef0edda23593cd177092b9326a4eba72b00b2065c9f4f3b6a2f4a06103d2075"
+}

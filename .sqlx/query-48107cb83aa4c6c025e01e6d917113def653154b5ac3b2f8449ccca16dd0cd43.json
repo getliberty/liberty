@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH revoked AS (\n             DELETE FROM public.instance_admins\n              WHERE principal_kind = $1 AND principal_id = $2\n              RETURNING principal_id, principal_kind),\n         canceled AS (\n             DELETE FROM public.instance_admin_invitations i USING revoked r\n              WHERE r.principal_kind = $3 AND i.existing_user = r.principal_id)\n         SELECT principal_id FROM revoked",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "principal_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "principal_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "48107cb83aa4c6c025e01e6d917113def653154b5ac3b2f8449ccca16dd0cd43"
+}

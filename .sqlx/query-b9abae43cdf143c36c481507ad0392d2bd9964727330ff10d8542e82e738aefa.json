@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.mirror_state\n             SET state = $2, last_error = $3, updated_at = now()\n             WHERE dataset_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b9abae43cdf143c36c481507ad0392d2bd9964727330ff10d8542e82e738aefa"
+}

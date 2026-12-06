@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"entries!\",\n                      coalesce(sum(octet_length(manifest::text) + coalesce(octet_length(title), 0)), 0) AS \"bytes!\"\n               FROM public.workspace_schemas s\n               WHERE dataset_id = $1 AND schema_id <> $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entries!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "be8d63d3cc2cbc95e9fcd80b4a180053b34e150e7dd325326a0b4444e990ce19"
+}

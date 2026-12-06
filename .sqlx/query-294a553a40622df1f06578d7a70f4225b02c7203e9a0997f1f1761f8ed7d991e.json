@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.webhook_cursors (dataset_id, seq, updated_at)\n           SELECT d.dataset_id, $4::bigint, now()\n           FROM public.projects p\n           JOIN public.live_datasets d\n             ON d.project_id = p.project_id AND d.dataset_id = $3\n           WHERE p.project_id = ANY($1) AND p.project_id = $2\n             AND EXISTS (\n               SELECT 1 FROM public.webhooks w\n               WHERE w.project_id = p.project_id\n                 AND w.deleted_at IS NULL\n                 AND w.dataset_name IN ('*', d.name)\n             )\n           ON CONFLICT (dataset_id) DO UPDATE\n             SET seq = GREATEST(public.webhook_cursors.seq, excluded.seq),\n                 updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "294a553a40622df1f06578d7a70f4225b02c7203e9a0997f1f1761f8ed7d991e"
+}

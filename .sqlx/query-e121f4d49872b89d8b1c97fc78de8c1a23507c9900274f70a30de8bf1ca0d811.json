@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.txn_seq (dataset_id, seq, txn_id)\n         SELECT $1, s, t FROM unnest($2::bigint[], $3::text[]) AS u(s, t)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8Array",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e121f4d49872b89d8b1c97fc78de8c1a23507c9900274f70a30de8bf1ca0d811"
+}

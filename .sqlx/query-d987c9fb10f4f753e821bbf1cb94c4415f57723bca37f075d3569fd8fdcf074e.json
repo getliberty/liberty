@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT liberty_sql.lock_access_projects(ARRAY[owned.project_id], '{}')\n                     FROM (SELECT p.project_id FROM public.projects p\n                           JOIN public.organizations o ON o.organization_id = p.organization_id\n                           WHERE p.project_id = $1\n                           FOR SHARE OF o) owned",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lock_access_projects",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d987c9fb10f4f753e821bbf1cb94c4415f57723bca37f075d3569fd8fdcf074e"
+}

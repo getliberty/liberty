@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- For each id $2 of dataset $1, the newest sequenced transaction committed\n-- at or before $3 (inclusive) that wrote it (`history::documents_at` for\n-- `HistoryPoint::Time`, HB3); ids not written by then, or timestamps at or\n-- before the dataset's retention watermark (`history_retention.pruned_before`),\n-- are absent. One O(log n) index-only probe per id on `txn_docs_doc_time`\n-- (migration 0072), zero heap fetches and zero filtered rows in both custom\n-- and generic plans.\nSELECT q.id AS \"id!\", w.seq AS \"seq!\", w.txn_id AS \"txn_id!\"\n  FROM unnest($2::text[]) WITH ORDINALITY AS q(id, ord)\n CROSS JOIN LATERAL (\n       SELECT d.seq, d.txn_id\n         FROM public.txn_docs d\n        WHERE d.dataset_id = $1 AND d.doc_id = q.id AND d.committed_at <= $3\n          AND d.seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n        ORDER BY d.committed_at DESC, d.seq DESC\n        LIMIT 1) w\n WHERE NOT EXISTS (\n       SELECT 1\n         FROM public.history_retention r\n        WHERE r.dataset_id = $1\n          AND r.pruned_before IS NOT NULL\n          AND $3 <= r.pruned_before)\n ORDER BY q.ord\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "1a509f33a15de48bcecc2028d7fa26d1dcc2f6f336c0fb4b1a72096946ecd7ac"
+}

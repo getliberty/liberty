@@ -1,0 +1,217 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.webhook_id, w.project_id, w.dataset_name, w.name, w.description,\n                      w.url, w.http_method, w.api_version, w.rule AS \"rule!: serde_json::Value\",\n                      w.include_drafts, w.include_all_versions, w.headers_sealed,\n                      (w.secret_sealed IS NOT NULL) AS \"has_secret!\", w.is_disabled,\n                      w.created_by, w.created_at, w.updated_at\n               FROM public.projects p\n               JOIN public.webhooks w ON w.project_id = p.project_id\n               WHERE p.project_id = ANY($1) AND p.project_id = $2 AND w.deleted_at IS NULL\n                 AND ($3::text IS NULL OR w.webhook_id = $3)\n               ORDER BY w.created_at, w.webhook_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "webhook_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "webhook_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "dataset_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "dataset_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "url"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "http_method",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "http_method"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "api_version",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "api_version"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "rule!: serde_json::Value",
+        "type_info": "Json",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "rule"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "include_drafts",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "include_drafts"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "include_all_versions",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "include_all_versions"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "headers_sealed",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "headers_sealed"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "has_secret!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "is_disabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "is_disabled"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "created_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "76ec2109747afeb96080615bffd1c74e1f24371931d7ec2f1414fa3893497778"
+}

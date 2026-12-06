@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.asset_blobs\n           SET stored_at = NULL, deleting_since = to_timestamp(0)\n           WHERE sha256 = $1\n             AND deleting_since IS NULL\n             AND NOT EXISTS (SELECT 1 FROM public.asset_claims WHERE sha256 = $1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d9d1b027b6b79bdad7e382f8dc0c9b5de168aaa6ad02f254bff7ab65fd9c7d6b"
+}

@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.webhook_id, w.secret_sealed, w.headers_sealed FROM public.webhooks w\n             WHERE $1::boolean AND (w.secret_key_id = ANY($2) OR w.headers_key_id = ANY($2))\n               AND ($3::text IS NULL OR w.webhook_id > $3)\n             ORDER BY w.webhook_id LIMIT $4 FOR NO KEY UPDATE SKIP LOCKED",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "webhook_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "webhook_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "secret_sealed",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "secret_sealed"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "headers_sealed",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "webhooks",
+            "name": "headers_sealed"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "TextArray",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "ee2d0bd4c142828c5a3521b604376ed10e34fc20f22997343bc0f242f98ed21f"
+}

@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT principal_kind, principal_id, granted_at, granted_by\n             FROM public.instance_admins\n             ORDER BY principal_kind, principal_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "principal_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "principal_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "principal_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "principal_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "granted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "granted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "granted_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admins",
+            "name": "granted_by"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "82ccb7c113bce6072a855c699f7507c4c21c445b74b25e02b0586846ea9dfb2d"
+}

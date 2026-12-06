@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.txn_index WHERE dataset_id = $1 AND txn_id = ANY($2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0ebae6018ad72439520fa0419cab8d955da9848a5156709544941f380a4e6f0a"
+}

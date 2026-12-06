@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT robot_id, resource_type, resource_id, role_names\n             FROM public.robot_memberships\n             WHERE resource_type = $1 AND resource_id = $2\n             ORDER BY robot_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robot_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "robot_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "resource_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "resource_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "resource_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "resource_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "role_names",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "role_names"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "c1d1f1b378818012c5c7dff82cc89acac5e75c899e3b234fc5bb79f42063ec78"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.webhook_cursors c\n               WHERE NOT EXISTS (\n                 SELECT 1 FROM public.live_datasets d\n                 JOIN public.webhooks w ON w.project_id = d.project_id\n                  AND (w.dataset_name = '*' OR d.name = w.dataset_name)\n                 WHERE d.dataset_id = c.dataset_id AND w.deleted_at IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "792e7a6a763879df0640a3ed2e931da2499835170d4aec6587697863058fdee8"
+}

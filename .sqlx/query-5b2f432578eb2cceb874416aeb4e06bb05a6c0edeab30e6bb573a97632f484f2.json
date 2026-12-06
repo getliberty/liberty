@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH locked AS (\n             SELECT p.project_id, b.sha256\n             FROM public.projects p\n             JOIN public.live_datasets d ON d.project_id = p.project_id AND d.dataset_id = $3\n             JOIN public.asset_documents ad ON ad.dataset_id = d.dataset_id\n             JOIN public.asset_blobs b ON ad.sha1_hex = (encode(b.sha1, 'hex') COLLATE \"C\")\n             WHERE p.project_id = ANY($1) AND p.project_id = $2\n               AND b.stored_at IS NOT NULL\n               AND b.deleting_since IS NULL\n             ORDER BY (get_byte(b.sha256, 0) < 128), b.sha256\n             FOR SHARE OF b\n           )\n           INSERT INTO public.asset_claims (project_id, sha256, last_claimed)\n           SELECT DISTINCT project_id, sha256, statement_timestamp()\n           FROM locked\n           ORDER BY project_id, sha256\n           ON CONFLICT (project_id, sha256) DO UPDATE\n           SET last_claimed = statement_timestamp()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5b2f432578eb2cceb874416aeb4e06bb05a6c0edeab30e6bb573a97632f484f2"
+}

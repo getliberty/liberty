@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.release_schedules\n            SET attempts = LEAST(attempts, $4),\n                claimed_until = NULL\n          WHERE dataset_id = $1 AND release_id = $2 AND release_rev = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b0496d970e05e99b66ae7468fdaa9903fb16486555423b6926e57a7ba0f3e1d1"
+}

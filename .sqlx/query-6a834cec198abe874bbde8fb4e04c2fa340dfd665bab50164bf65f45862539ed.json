@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH orphaned AS (\n             SELECT 1 WHERE NOT EXISTS (\n               SELECT 1 FROM public.live_datasets ld\n               WHERE ld.project_id = $1 AND ld.name = $2\n             )\n           ),\n           deleted_graphql AS (\n             DELETE FROM public.graphql_apis g\n             USING orphaned\n             WHERE g.project_id = $1 AND g.dataset_name = $2\n           )\n           DELETE FROM public.webhooks w\n           USING orphaned\n           WHERE w.project_id = $1\n             AND w.dataset_name = $2\n             AND w.dataset_name <> '*'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6a834cec198abe874bbde8fb4e04c2fa340dfd665bab50164bf65f45862539ed"
+}

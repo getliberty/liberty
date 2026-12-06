@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The live hooks of project $2 among the scope's projects $1\n-- (`ManageCatalog::webhook_health`): how many deliver and how many are\n-- disabled (`webhooks_live_name`); per hook, its unfinished messages counted\n-- up to $4 (`webhook_messages_pending`: the predicate below is that partial\n-- index's own, so a generic plan still uses it), and its latest $4 attempts\n-- started within the last $3 seconds (`webhook_attempts_by_hook`): how many delivered,\n-- how many failed, whether the window held more, and the latest failure\n-- among them. One row, zeros for a project without hooks.\n-- O(hooks · (log n + $4)).\nSELECT\n  count(*) FILTER (WHERE NOT w.is_disabled) AS \"live!\",\n  count(*) FILTER (WHERE w.is_disabled) AS \"disabled!\",\n  coalesce(sum(q.pending), 0)::bigint AS \"pending!\",\n  coalesce(sum(a.succeeded), 0)::bigint AS \"succeeded!\",\n  coalesce(sum(a.failed), 0)::bigint AS \"failed!\",\n  coalesce(bool_or(a.sampled = $4), false) AS \"attempts_capped!\",\n  max(a.last_failure_at) AS \"last_failure_at?\"\nFROM public.projects p\nJOIN public.webhooks w ON w.project_id = p.project_id AND w.deleted_at IS NULL\nLEFT JOIN LATERAL (\n  SELECT count(*) AS pending FROM (\n    SELECT 1 FROM public.webhook_messages m\n    WHERE m.webhook_id = w.webhook_id\n      AND m.status IN ('queued', 'sending', 'transientFailure')\n    ORDER BY m.queue_seq LIMIT $4) c\n) q ON TRUE\nLEFT JOIN LATERAL (\n  SELECT count(*) AS sampled,\n         count(*) FILTER (WHERE x.failure_reason IS NULL) AS succeeded,\n         count(*) FILTER (WHERE x.failure_reason IS NOT NULL) AS failed,\n         max(x.started_at) FILTER (WHERE x.failure_reason IS NOT NULL) AS last_failure_at\n  FROM (\n    SELECT t.failure_reason, t.started_at FROM public.webhook_attempts t\n    WHERE t.webhook_id = w.webhook_id AND t.started_at >= now() - make_interval(secs => $3)\n    ORDER BY t.started_at DESC LIMIT $4) x\n) a ON TRUE\nWHERE p.project_id = ANY($1) AND p.project_id = $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "live!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "disabled!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "pending!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "succeeded!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "failed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "attempts_capped!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "last_failure_at?",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "628fc1ff27993a60102b953f921144756cdc951a1992a1789889b80bc89b5fbe"
+}

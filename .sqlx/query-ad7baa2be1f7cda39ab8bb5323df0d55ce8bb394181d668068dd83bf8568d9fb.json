@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH active AS (\n                 SELECT user_id FROM public.users\n                 WHERE user_id = $1 AND disabled_at IS NULL FOR UPDATE\n               ), linked AS (\n                 INSERT INTO public.user_identities AS i (user_id, issuer, subject)\n                 SELECT user_id, $2, $3 FROM active\n                 ON CONFLICT (user_id, issuer) DO UPDATE SET subject = i.subject\n                   WHERE i.subject = EXCLUDED.subject\n                 RETURNING user_id\n               )\n               SELECT EXISTS(SELECT FROM active) AS \"active!\",\n                      EXISTS(SELECT FROM linked) AS \"linked!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "active!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "linked!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "ad7baa2be1f7cda39ab8bb5323df0d55ce8bb394181d668068dd83bf8568d9fb"
+}

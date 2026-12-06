@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.txn_seq WHERE dataset_id = $1 AND seq = ANY($2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1d66f922925e847902e8239dddb54c84401472e5afedd8434ca460acb0e6a041"
+}

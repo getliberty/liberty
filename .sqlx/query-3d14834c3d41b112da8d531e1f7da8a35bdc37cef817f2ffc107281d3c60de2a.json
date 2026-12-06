@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.webhooks w\n             SET deleted_at = now(), updated_at = now(), secret_sealed = NULL,\n                 headers_sealed = NULL\n             FROM public.projects p\n             WHERE p.project_id = ANY($1) AND p.project_id = $2\n               AND w.project_id = p.project_id AND w.webhook_id = $3 AND w.deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3d14834c3d41b112da8d531e1f7da8a35bdc37cef817f2ffc107281d3c60de2a"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.webhook_messages m\n               SET status = 'canceled', lease_token = NULL, lease_until = NULL, updated_at = now()\n               FROM public.webhooks w\n               WHERE w.webhook_id = m.webhook_id\n                 AND (w.deleted_at IS NOT NULL OR w.is_disabled)\n                 AND (m.status IN ('queued', 'transientFailure')\n                      OR (m.status = 'sending' AND m.lease_until < now()))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "48ea5c87485c2ec570e93b30efcb1dd8cf7c50a5c2a9cfe0459557aa208ccea0"
+}

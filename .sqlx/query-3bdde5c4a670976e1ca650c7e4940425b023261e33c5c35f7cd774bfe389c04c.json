@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"robots!\" FROM public.projects p\n               JOIN public.robots r\n                 ON r.managed_by_kind = $3 AND r.managed_by_id = p.project_id\n               WHERE p.project_id = ANY($1) AND p.project_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robots!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3bdde5c4a670976e1ca650c7e4940425b023261e33c5c35f7cd774bfe389c04c"
+}

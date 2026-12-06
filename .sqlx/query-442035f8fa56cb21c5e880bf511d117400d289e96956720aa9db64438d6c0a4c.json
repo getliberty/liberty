@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.key_registry r SET state = 'retiring', state_changed_at = now()\n             WHERE r.state = 'active' RETURNING r.key_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "key_registry",
+            "name": "key_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "442035f8fa56cb21c5e880bf511d117400d289e96956720aa9db64438d6c0a4c"
+}

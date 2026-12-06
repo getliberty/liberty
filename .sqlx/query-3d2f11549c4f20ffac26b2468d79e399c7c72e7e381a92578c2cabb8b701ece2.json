@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT liberty_write.commit_txn($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,\n                                            $13, $14, $15, $16) AS \"hint!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hint!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TimestamptzArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3d2f11549c4f20ffac26b2468d79e399c7c72e7e381a92578c2cabb8b701ece2"
+}

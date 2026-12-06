@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.mirror_state\n         SET last_event_id = $2, last_transaction_id = $3,\n             documents_synced = documents_synced + $4,\n             transactions_synced = transactions_synced + 1,\n             assets_synced = assets_synced + $5,\n             last_synced_at = now(), last_error = NULL, updated_at = now()\n         WHERE dataset_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "88fad4960a8fac02b6e7e0d9ba0b92aef1286e8d00269c4c748862f3182fbbe8"
+}

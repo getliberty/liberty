@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT dataset_id FROM public.collaboration_stores\n         WHERE dataset_id = $1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "collaboration_stores",
+            "name": "dataset_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d4f69d83bf0fe6caa2a37f715ec7b3f1ebc4107dc8e69850e67f63bd41d1b607"
+}

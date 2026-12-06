@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "LOCK TABLE public.instance_admins IN SHARE ROW EXCLUSIVE MODE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "debdddd4b881425a16a855098b69ff66bdaca0eb58fd74bb883ea7e6f2e3b2f7"
+}

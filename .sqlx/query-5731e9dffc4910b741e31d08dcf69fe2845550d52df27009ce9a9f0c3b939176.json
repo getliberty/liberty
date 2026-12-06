@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.key AS \"key!\", kv.value::text AS value\n               FROM unnest($2::text[]) WITH ORDINALITY AS k(key, ord)\n               LEFT JOIN user_keyvalue kv ON kv.user_id = $1 AND kv.key = k.key\n               ORDER BY k.ord",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "value",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "5731e9dffc4910b741e31d08dcf69fe2845550d52df27009ce9a9f0c3b939176"
+}

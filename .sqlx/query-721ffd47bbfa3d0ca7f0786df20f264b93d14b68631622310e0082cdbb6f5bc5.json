@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                     SELECT 1 FROM dataset_addons da\n                     JOIN live_datasets ld ON ld.dataset_id = da.dataset_id\n                     WHERE da.addon_for = $1 AND da.profile = $2\n                   ) AS \"exists!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "721ffd47bbfa3d0ca7f0786df20f264b93d14b68631622310e0082cdbb6f5bc5"
+}

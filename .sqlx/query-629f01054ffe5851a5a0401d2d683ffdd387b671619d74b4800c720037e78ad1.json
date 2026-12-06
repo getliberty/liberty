@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The oldest pending transaction of every dataset that has one (the\n-- sweeper, `log::sweeper`): a loose index scan over `txn_pending_pkey`,\n-- one index descent per such dataset, never a scan of every pending row\n-- (audit `pg/sweeper-distinct`; test `sweeper_query_is_a_loose_index_scan`).\nWITH RECURSIVE d AS (\n  (SELECT p.dataset_id, p.hint_lsn, p.txn_id FROM public.txn_pending p\n    ORDER BY p.dataset_id, p.hint_lsn, p.txn_id LIMIT 1)\n  UNION ALL\n  SELECT n.dataset_id, n.hint_lsn, n.txn_id FROM d CROSS JOIN LATERAL (\n    SELECT p.dataset_id, p.hint_lsn, p.txn_id FROM public.txn_pending p\n     WHERE p.dataset_id > d.dataset_id\n     ORDER BY p.dataset_id, p.hint_lsn, p.txn_id LIMIT 1) AS n\n)\nSELECT d.dataset_id AS \"dataset_id!\", d.txn_id AS \"txn_id!\" FROM d\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "629f01054ffe5851a5a0401d2d683ffdd387b671619d74b4800c720037e78ad1"
+}

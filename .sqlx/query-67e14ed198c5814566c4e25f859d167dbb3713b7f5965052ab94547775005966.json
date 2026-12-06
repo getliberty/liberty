@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.seq FROM public.webhook_cursors c\n             WHERE c.dataset_id = $1\n               AND NOT EXISTS (\n                 SELECT 1 FROM public.mirror_state m WHERE m.dataset_id = c.dataset_id\n               )\n             FOR UPDATE SKIP LOCKED",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "webhook_cursors",
+            "name": "seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "67e14ed198c5814566c4e25f859d167dbb3713b7f5965052ab94547775005966"
+}

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.organization_id FROM public.organizations o\n             WHERE o.organization_id = ANY($1) AND o.organization_id = $2\n             FOR NO KEY UPDATE OF o",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "organizations",
+            "name": "organization_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "aac899b3e7a4ac2ac81c8ff4c97db71bcbabdf7a9615c271f7a42695794bddc0"
+}

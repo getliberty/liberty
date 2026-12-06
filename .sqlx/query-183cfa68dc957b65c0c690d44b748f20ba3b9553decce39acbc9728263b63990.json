@@ -1,0 +1,126 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH heads AS (\n                 SELECT DISTINCT ON (m.webhook_id) m.message_id\n                 FROM public.webhook_messages m\n                 WHERE m.status IN ('queued', 'sending', 'transientFailure')\n                 ORDER BY m.webhook_id, m.queue_seq),\n               due AS (\n                 SELECT m.message_id\n                 FROM public.webhook_messages m\n                 JOIN heads h ON h.message_id = m.message_id\n                 JOIN public.webhooks w ON w.webhook_id = m.webhook_id\n                 WHERE m.status IN ('queued', 'sending', 'transientFailure')\n                   AND m.next_attempt_at <= now()\n                   AND (m.lease_until IS NULL OR m.lease_until < now())\n                   AND w.deleted_at IS NULL AND NOT w.is_disabled\n                   AND NOT EXISTS (\n                     SELECT 1 FROM public.webhook_messages f\n                     WHERE f.webhook_id = m.webhook_id AND f.status = 'sending'\n                       AND f.lease_until >= now() AND f.message_id <> m.message_id)\n                 ORDER BY m.next_attempt_at, m.queue_seq\n                 LIMIT $1\n                 FOR UPDATE OF m SKIP LOCKED)\n               UPDATE public.webhook_messages m\n               SET status = 'sending', lease_token = $2, updated_at = now(),\n                   lease_until = now() + make_interval(secs => $3)\n               FROM due WHERE m.message_id = due.message_id\n               RETURNING m.message_id, m.webhook_id, m.dataset_name, m.document_id,\n                         m.transaction_id, m.transaction_time, m.operation, m.payload,\n                         m.failure_count",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "message_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "message_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "webhook_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "webhook_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "dataset_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "dataset_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "document_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "document_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "transaction_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "transaction_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "transaction_time",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "transaction_time"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "operation",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "operation"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "payload",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "failure_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "webhook_messages",
+            "name": "failure_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "183cfa68dc957b65c0c690d44b748f20ba3b9553decce39acbc9728263b63990"
+}

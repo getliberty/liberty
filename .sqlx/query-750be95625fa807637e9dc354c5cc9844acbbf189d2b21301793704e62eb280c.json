@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.documents WHERE dataset_id = $1 AND id = $2 AND rev = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "750be95625fa807637e9dc354c5cc9844acbbf189d2b21301793704e62eb280c"
+}

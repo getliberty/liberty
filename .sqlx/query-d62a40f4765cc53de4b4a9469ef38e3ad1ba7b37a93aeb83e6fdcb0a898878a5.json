@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.key AS \"key!\", p.value AS \"value: Json<Box<RawValue>>\"\n               FROM projects pr\n               CROSS JOIN unnest($3::text[]) WITH ORDINALITY AS k (key, ord)\n               LEFT JOIN user_preferences p\n                 ON p.user_id = $1 AND p.project_id = pr.project_id\n                 AND p.key = k.key COLLATE \"C\"\n               WHERE pr.project_id = $2\n               ORDER BY k.ord",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "value: Json<Box<RawValue>>",
+        "type_info": "Json",
+        "origin": {
+          "Table": {
+            "table": "user_preferences",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      true
+    ]
+  },
+  "hash": "d62a40f4765cc53de4b4a9469ef38e3ad1ba7b37a93aeb83e6fdcb0a898878a5"
+}

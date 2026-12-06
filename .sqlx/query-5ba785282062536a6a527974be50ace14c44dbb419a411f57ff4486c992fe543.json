@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH holders AS MATERIALIZED (\n                 SELECT m.user_id FROM public.organization_memberships m\n                 JOIN public.users u ON u.user_id = m.user_id AND u.disabled_at IS NULL\n                 WHERE m.organization_id = ANY($1) AND m.organization_id = $2 AND m.role_name = $3\n                 ORDER BY m.user_id\n                 FOR UPDATE OF m)\n               SELECT count(*) AS \"count!\" FROM holders",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5ba785282062536a6a527974be50ace14c44dbb419a411f57ff4486c992fe543"
+}

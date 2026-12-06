@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH locked AS (SELECT liberty_sql.lock_access_projects(ARRAY[$1], '{}'))\n             DELETE FROM public.memberships m USING locked\n             WHERE m.project_id = $1 AND m.user_id = $2\n             RETURNING m.user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9b57f06462327a636f5f532bde62a39fc820798b7e2f49d900c13c683e7704e8"
+}

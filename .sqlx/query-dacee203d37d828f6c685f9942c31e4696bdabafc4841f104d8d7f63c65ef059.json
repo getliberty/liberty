@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM graphql_apis g\n             WHERE g.project_id = ANY($1) AND g.project_id = $2\n               AND g.dataset_name = $3 AND g.tag = $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dacee203d37d828f6c685f9942c31e4696bdabafc4841f104d8d7f63c65ef059"
+}

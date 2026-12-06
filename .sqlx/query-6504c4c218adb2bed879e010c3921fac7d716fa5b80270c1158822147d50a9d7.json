@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.dataset_id AS \"dataset_id?\",\n                      e.enabled AS \"enabled?\",\n                      e.projection AS \"projection?\",\n                      e.status AS \"status?\"\n               FROM public.projects p\n               LEFT JOIN public.live_datasets d ON d.project_id = p.project_id AND d.name = $2\n               LEFT JOIN public.dataset_embeddings e ON e.dataset_id = d.dataset_id\n               WHERE p.project_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "enabled?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "dataset_embeddings",
+            "name": "enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "projection?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dataset_embeddings",
+            "name": "projection"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dataset_embeddings",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "6504c4c218adb2bed879e010c3921fac7d716fa5b80270c1158822147d50a9d7"
+}

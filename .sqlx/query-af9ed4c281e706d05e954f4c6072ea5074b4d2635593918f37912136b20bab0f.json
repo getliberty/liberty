@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                 SELECT 1 FROM public.mirror_state m\n                 JOIN public.live_datasets d ON d.dataset_id = m.dataset_id\n                 WHERE m.dataset_id = $1\n               ) AS \"mirrored!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mirrored!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "af9ed4c281e706d05e954f4c6072ea5074b4d2635593918f37912136b20bab0f"
+}

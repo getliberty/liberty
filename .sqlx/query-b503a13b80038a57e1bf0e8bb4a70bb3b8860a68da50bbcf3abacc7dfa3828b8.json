@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.role_name,\n                  r.title,\n                  r.grants,\n                  COALESCE(\n                    array_agg(m.user_id ORDER BY m.user_id)\n                      FILTER (WHERE m.user_id IS NOT NULL),\n                    ARRAY[]::text[]\n                  ) AS \"members!: Vec<String>\"\n           FROM public.roles r\n           LEFT JOIN public.memberships m\n             ON m.project_id = r.project_id AND m.role_name = r.role_name\n           WHERE r.project_id = $1 AND ($2::text IS NULL OR r.role_name = $2)\n           GROUP BY r.project_id, r.role_name, r.title, r.grants\n           ORDER BY r.role_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "role_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "grants",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "grants"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "members!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "b503a13b80038a57e1bf0e8bb4a70bb3b8860a68da50bbcf3abacc7dfa3828b8"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(\n             (SELECT snapshot_scanned_seq FROM public.history_retention WHERE dataset_id = $1),\n             0\n           ) AS \"seq!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a6ca5a6ede332132f34dbc3423e6e6fd6afd29786c4e3f5dc2bda8facf75371f"
+}

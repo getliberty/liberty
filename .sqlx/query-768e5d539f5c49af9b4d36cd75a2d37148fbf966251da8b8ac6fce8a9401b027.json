@@ -1,0 +1,103 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Prior squashed transactions (`seq <= $2`) in dataset $1 that touched any of\n-- the document ids ($4, published bases $3) modified by the newly expired\n-- batch, so repeated retention passes preserve `createSquashed` attribution\n-- (`authors`, `createdBy`, `createdAt`) in O(|touched docs| log W) without\n-- scanning untouched historical documents.\nWITH touched_seqs AS (\n  SELECT DISTINCT d.seq\n    FROM unnest($3::text[], $4::text[]) AS q(base, id)\n    JOIN public.txn_docs d\n      ON d.dataset_id = $1\n     AND d.base_id = q.base\n     AND d.doc_id = q.id\n     AND d.seq <= $2\n)\nSELECT s.seq AS \"seq!\", s.txn_id AS \"txn_id!\", i.committed_at AS \"committed_at!\",\n       l.author, i.doc_ids AS \"doc_ids!\", l.mutations AS \"mutations!\", l.effects AS \"effects!\"\n  FROM touched_seqs t\n  JOIN public.txn_seq s ON s.dataset_id = $1 AND s.seq = t.seq\n  JOIN public.txn_index i ON i.dataset_id = s.dataset_id AND i.txn_id = s.txn_id\n  JOIN public.txn_log l\n    ON l.dataset_id = s.dataset_id AND l.txn_id = i.txn_id AND l.committed_at = i.committed_at\n ORDER BY s.seq ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "committed_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "committed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "author",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "author"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "doc_ids!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "doc_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "mutations!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "mutations"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "effects!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_log",
+            "name": "effects"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "768e5d539f5c49af9b4d36cd75a2d37148fbf966251da8b8ac6fce8a9401b027"
+}

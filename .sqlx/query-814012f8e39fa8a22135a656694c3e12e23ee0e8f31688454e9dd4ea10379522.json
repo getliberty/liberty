@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.variant AS \"release_id!\", d.body AS \"body!\"\n             FROM public.documents d\n            WHERE d.dataset_id = $1\n              AND d.variant <> ''\n              AND d.variant <> 'drafts'\n              AND position('\"_ref\"' in d.body) > 0\n              AND (d.idx -> '_system' -> 'delete') IS DISTINCT FROM 'true'::jsonb\n              AND liberty_sql.version_strong_refs(d.dataset_id, d.body) && $2::text[]\n              AND d.variant = ANY($3::text[])\n            ORDER BY d.variant, d.id\n            LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "release_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "variant"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "body!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "body"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "814012f8e39fa8a22135a656694c3e12e23ee0e8f31688454e9dd4ea10379522"
+}

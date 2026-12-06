@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Durable sequenced writes of document $3 (published base $2) in dataset $1\n-- strictly after its latest snapshot `seq` ($4), oldest first, with each\n-- write's `apply` patch (`txn_docs_doc_seq` index scan + PK join to\n-- `txn_log`), bounded to $5 rows per document per pass.\nWITH page AS MATERIALIZED (\n  SELECT d.seq, d.txn_id, d.prev_rev, d.committed_at\n    FROM public.txn_docs d\n   WHERE d.dataset_id = $1\n     AND d.base_id = $2\n     AND d.doc_id = $3\n     AND d.seq > $4\n   ORDER BY d.seq ASC\n   LIMIT $5\n)\nSELECT p.seq AS \"seq!\", p.txn_id AS \"txn_id!\", p.prev_rev AS \"prev_rev!\",\n       (l.effects::json -> $3::text -> 'apply')::text AS \"apply!\"\n  FROM page p\n  JOIN public.txn_log l\n    ON l.dataset_id = $1\n   AND l.txn_id = p.txn_id\n   AND l.committed_at = p.committed_at\n WHERE p.seq <= (SELECT liberty_write.durable_seq_ceiling($1))\n ORDER BY p.seq ASC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "prev_rev!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "prev_rev"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "apply!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "a748a4a66485c826ee8c65be995dbc7af6b0364ed97c6e63919be369b714e5e8"
+}

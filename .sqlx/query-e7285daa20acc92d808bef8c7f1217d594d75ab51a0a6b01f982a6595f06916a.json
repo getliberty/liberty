@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT liberty_write.assert_read_committed($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "assert_read_committed",
+        "type_info": "Void",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e7285daa20acc92d808bef8c7f1217d594d75ab51a0a6b01f982a6595f06916a"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.txn_pending (dataset_id, hint_lsn, txn_id)\n         SELECT i.dataset_id, i.hint_lsn, i.txn_id\n         FROM public.txn_index i\n         WHERE i.dataset_id = $1\n           AND NOT EXISTS (\n             SELECT 1 FROM public.txn_seq s\n             WHERE s.dataset_id = i.dataset_id AND s.txn_id = i.txn_id\n           )\n           AND NOT EXISTS (\n             SELECT 1 FROM public.txn_pending p\n             WHERE p.dataset_id = i.dataset_id AND p.txn_id = i.txn_id\n           )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eaa29e6509cc2c35a00d7eea84f08035c7d15c7ba15e98924d4a37e50d441331"
+}

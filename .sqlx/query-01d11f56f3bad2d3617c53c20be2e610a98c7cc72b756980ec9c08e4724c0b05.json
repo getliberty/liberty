@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.import_jobs\n           (job_id, dataset_id, mode, chunks, documents, source_offset, prefix_sha256, shaping)\n         VALUES ($1, $2, $3, 0, 0, 0, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Bytea",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "01d11f56f3bad2d3617c53c20be2e610a98c7cc72b756980ec9c08e4724c0b05"
+}

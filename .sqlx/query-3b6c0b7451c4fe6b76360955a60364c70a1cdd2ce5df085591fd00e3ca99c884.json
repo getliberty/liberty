@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ds AS \"ds!\" FROM liberty_write.sweep_pending_flush($1) AS ds",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ds!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Float8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3b6c0b7451c4fe6b76360955a60364c70a1cdd2ce5df085591fd00e3ca99c884"
+}

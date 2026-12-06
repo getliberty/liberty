@@ -1,0 +1,118 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.robots (\n               robot_id, label, token_sha256, created_by, expires_at,\n               managed_by_kind, managed_by_id\n             )\n             VALUES ($1, $2, $3, $4, $5, $6, $7)\n             RETURNING robot_id, label, created_by, created_at, expires_at,\n                       last_used_at, managed_by_kind, managed_by_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robot_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "robot_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "created_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "last_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "managed_by_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "managed_by_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "managed_by_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "managed_by_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Bytea",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "7da39b5e8d56e410feb61f2ca8eb9bfa067ad41793c73d2b911c70b1aa722870"
+}

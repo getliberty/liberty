@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The live datasets of project $2 among the scope's projects $1, most\n-- recently committed first, at most $3 (`ManageCatalog::dataset_activity`).\n-- Each: its head (the highest sequence number, `txn_seq_pkey` backwards, and\n-- that transaction's commit time, `txn_index_pkey`), and, for the $3 kept\n-- only, its documents and its committed transactions not yet sequenced,\n-- each counted up to $4 rows in key order (`documents_pkey`,\n-- `txn_pending_pkey`: the order keeps the planner on an index scan that\n-- stops at the limit), and the commit time of the oldest of those. Every\n-- lookup is a correlated probe, never a join over a whole table.\n-- O(datasets · log n + $3 · $4).\nSELECT\n  d.name AS \"name!\",\n  d.head_seq AS \"head_seq?\",\n  d.last_commit_at AS \"last_commit_at?\",\n  (SELECT count(*) FROM (SELECT 1 FROM public.documents x\n                         WHERE x.dataset_id = d.dataset_id\n                         ORDER BY x.id LIMIT $4) c) AS \"documents!\",\n  (SELECT count(*) FROM (SELECT 1 FROM public.txn_pending t\n                         WHERE t.dataset_id = d.dataset_id\n                         ORDER BY t.hint_lsn, t.txn_id LIMIT $4) c) AS \"unsequenced!\",\n  o.committed_at AS \"oldest_unsequenced_at?\"\nFROM (\n  SELECT ld.dataset_id, ld.name, h.seq AS head_seq, h.committed_at AS last_commit_at\n  FROM public.projects p\n  JOIN public.live_datasets ld ON ld.project_id = p.project_id\n  LEFT JOIN LATERAL (\n    SELECT s.seq, i.committed_at\n    FROM (SELECT seq, txn_id FROM public.txn_seq\n          WHERE dataset_id = ld.dataset_id\n            AND seq <= (SELECT liberty_write.durable_seq_ceiling(ld.dataset_id))\n          ORDER BY seq DESC LIMIT 1) s\n    LEFT JOIN public.txn_index i ON i.dataset_id = ld.dataset_id AND i.txn_id = s.txn_id\n  ) h ON TRUE\n  WHERE p.project_id = ANY($1) AND p.project_id = $2\n  ORDER BY h.committed_at DESC NULLS LAST, ld.name\n  LIMIT $3\n) d\nLEFT JOIN LATERAL (\n  SELECT i.committed_at\n  FROM (SELECT txn_id FROM public.txn_pending\n        WHERE dataset_id = d.dataset_id ORDER BY hint_lsn, txn_id LIMIT 1) t\n  JOIN public.txn_index i ON i.dataset_id = d.dataset_id AND i.txn_id = t.txn_id\n) o ON TRUE\nORDER BY d.last_commit_at DESC NULLS LAST, d.name\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "head_seq?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_seq",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "last_commit_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "committed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "documents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "unsequenced!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "oldest_unsequenced_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_index",
+            "name": "committed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "8edc04848146aa3b43e48edc7ca5cf96906a9c6b43e5bbc57d58502697bf0fe5"
+}

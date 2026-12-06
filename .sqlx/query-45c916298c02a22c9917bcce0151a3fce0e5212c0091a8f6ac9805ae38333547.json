@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- $1 tombstone, $2 project, $3 GC grace, $4 batch size. A malformed\n-- asset ID cannot name a blob. Keep the ordered, bounded index scan.\nSELECT b.sha256\nFROM public.asset_documents d\nJOIN public.asset_blobs b\n  ON b.sha1 = CASE WHEN d.sha1_hex ~ '^[0-9a-f]{40}$'\n                   THEN pg_catalog.decode(d.sha1_hex, 'hex') END\nJOIN public.asset_claims c\n  ON c.sha256 = b.sha256 AND c.project_id = $2\nWHERE d.dataset_id = $1\n  AND NOT EXISTS (SELECT FROM liberty_sql.purge_claim_grace($2, c.last_claimed, $3::interval))\n  AND NOT EXISTS (SELECT FROM liberty_sql.live_asset_references($2, b.sha1))\nORDER BY d.type, d.id\nLIMIT $4\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "asset_blobs",
+            "name": "sha256"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Interval",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "45c916298c02a22c9917bcce0151a3fce0e5212c0091a8f6ac9805ae38333547"
+}

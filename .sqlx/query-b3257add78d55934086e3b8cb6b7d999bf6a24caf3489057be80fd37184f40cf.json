@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.webhooks w\n             SET secret_sealed = coalesce($3, w.secret_sealed),\n                 headers_sealed = coalesce($4, w.headers_sealed)\n             WHERE $1::boolean AND w.webhook_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Text",
+        "Bytea",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b3257add78d55934086e3b8cb6b7d999bf6a24caf3489057be80fd37184f40cf"
+}

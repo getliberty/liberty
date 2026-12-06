@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Deletes one expired, unreferenced claim under its blob's advisory lock\n-- (`assets::gc_release`), re-checking grace and live asset references inside\n-- the DELETE so an EPQ-concurrent claim renewal (e.g. `fork_dataset`) is never\n-- dropped. $1 project, $2 SHA-256, $3 grace interval.\nDELETE FROM public.asset_claims c\nUSING public.asset_blobs b\nWHERE c.project_id = $1\n  AND c.sha256 = $2\n  AND b.sha256 = c.sha256\n  AND c.last_claimed < statement_timestamp() - $3::interval\n  AND NOT EXISTS (SELECT FROM liberty_sql.live_asset_references($1, b.sha1))\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bytea",
+        "Interval"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "25ac8b95e4387dcd20104dc7a63c100bd4249da72136c9a2e26c5eec50b925b3"
+}

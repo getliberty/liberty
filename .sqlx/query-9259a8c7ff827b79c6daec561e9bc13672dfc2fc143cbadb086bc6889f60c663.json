@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.cors_id\n             FROM projects p\n             JOIN cors_origins c ON c.project_id = p.project_id\n             WHERE p.project_id = ANY($1) AND p.project_id = $2 AND c.cors_id = $3\n             FOR NO KEY UPDATE OF p",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cors_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "cors_origins",
+            "name": "cors_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9259a8c7ff827b79c6daec561e9bc13672dfc2fc143cbadb086bc6889f60c663"
+}

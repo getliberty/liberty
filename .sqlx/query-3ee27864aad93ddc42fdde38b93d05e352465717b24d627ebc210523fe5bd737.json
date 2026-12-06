@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO projects (project_id, organization_id, display_name, features)\n             VALUES ($1, $2, $3, $4)\n             ON CONFLICT (project_id) DO UPDATE\n             SET display_name = EXCLUDED.display_name, features = EXCLUDED.features",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3ee27864aad93ddc42fdde38b93d05e352465717b24d627ebc210523fe5bd737"
+}

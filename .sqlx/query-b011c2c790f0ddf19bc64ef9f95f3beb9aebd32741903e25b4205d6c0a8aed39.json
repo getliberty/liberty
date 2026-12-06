@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sha256 FROM asset_blobs\n             WHERE deleting_since < statement_timestamp() - $1::interval\n             ORDER BY deleting_since\n             LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "asset_blobs",
+            "name": "sha256"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Interval",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b011c2c790f0ddf19bc64ef9f95f3beb9aebd32741903e25b4205d6c0a8aed39"
+}

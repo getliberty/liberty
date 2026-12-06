@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.release_schedules\n            (dataset_id, release_id, publish_at, scheduled_by, release_rev, claimed_until, attempts)\n         VALUES ($1, $2, $3, $4, $5, NULL, 0)\n         ON CONFLICT (dataset_id, release_id) DO UPDATE\n            SET publish_at = EXCLUDED.publish_at,\n                scheduled_by = EXCLUDED.scheduled_by,\n                release_rev = EXCLUDED.release_rev,\n                claimed_until = NULL,\n                attempts = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e84f3da80feaaa67731826427a26e0d9ce946f9c5dd542e781263b7267eaff6"
+}

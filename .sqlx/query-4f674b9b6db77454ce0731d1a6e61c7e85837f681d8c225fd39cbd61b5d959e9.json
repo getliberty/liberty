@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- For each id $3 (its published id in $2) of dataset $1, the last\n-- sequenced transaction at or before log position $4 that wrote it\n-- (`history::documents_at` for `HistoryPoint::Revision`); ids not written\n-- by then are absent. One O(log n) backward index-only probe per id on\n-- `txn_docs_doc_seq` (migration 0072).\nSELECT q.id AS \"id!\", w.seq AS \"seq!\", w.txn_id AS \"txn_id!\"\n  FROM unnest($2::text[], $3::text[]) WITH ORDINALITY AS q(base, id, ord)\n CROSS JOIN LATERAL (\n       SELECT d.seq, d.txn_id\n         FROM public.txn_docs d\n        WHERE d.dataset_id = $1 AND d.base_id = q.base AND d.doc_id = q.id AND d.seq <= $4\n        ORDER BY d.seq DESC\n        LIMIT 1) w\n ORDER BY q.ord\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "4f674b9b6db77454ce0731d1a6e61c7e85837f681d8c225fd39cbd61b5d959e9"
+}

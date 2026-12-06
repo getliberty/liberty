@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.history_retention (dataset_id, snapshot_scanned_seq)\n         VALUES ($1, $2)\n         ON CONFLICT (dataset_id) DO UPDATE\n           SET snapshot_scanned_seq = GREATEST(\n             public.history_retention.snapshot_scanned_seq,\n             EXCLUDED.snapshot_scanned_seq\n           )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d1316480b42a6f2fece6dfaccefe27e4886b3d04c65e2149306d4f0c6238a956"
+}

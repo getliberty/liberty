@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n                 EXISTS(SELECT 1 FROM public.projects p WHERE p.organization_id = o.organization_id)\n                   AS \"has_projects!\",\n                 EXISTS(\n                   SELECT 1 FROM public.collaboration_stores c\n                   WHERE c.organization_id = o.organization_id\n                     AND (\n                       EXISTS(SELECT 1 FROM public.documents d WHERE d.dataset_id = c.dataset_id)\n                       OR EXISTS(SELECT 1 FROM public.txn_index t WHERE t.dataset_id = c.dataset_id)\n                       OR EXISTS(SELECT 1 FROM public.txn_pending t WHERE t.dataset_id = c.dataset_id)\n                       OR EXISTS(SELECT 1 FROM public.txn_seq t WHERE t.dataset_id = c.dataset_id)\n                       OR EXISTS(SELECT 1 FROM public.txn_docs t WHERE t.dataset_id = c.dataset_id)\n                       OR EXISTS(SELECT 1 FROM public.txn_log t WHERE t.dataset_id = c.dataset_id)\n                       OR EXISTS(SELECT 1 FROM public.history_snapshots h WHERE h.dataset_id = c.dataset_id)\n                     )\n                 ) AS \"has_collab!\"\n               FROM public.organizations o\n               WHERE o.organization_id = ANY($1) AND o.organization_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "has_projects!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "has_collab!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "d4a0bc30919401ace8b597940d11dc8596f5b4d08a25f325c2bd5c3d57e0ed84"
+}

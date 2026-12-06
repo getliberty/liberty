@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.session_id AS \"session_id!\",\n                      s.user_id AS \"user_id!\",\n                      s.created_at AS \"created_at!\",\n                      s.expires_at AS \"expires_at!\",\n                      s.email AS \"email!\",\n                      s.name AS \"name!\",\n                      m.role_name AS \"role_name?\"\n               FROM liberty_sql.live_session($1, $2) s\n               LEFT JOIN public.memberships m\n                 ON m.user_id = s.user_id\n                AND m.project_id = $3\n               WHERE s.bound_project_id IS NULL OR s.bound_project_id = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "expires_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "role_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "role_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "0cb46f1b91ac31c1de04eff9aa52b3d3653c3c06511d6513ecd74d69a8f32a13"
+}

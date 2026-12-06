@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT chunks, finished_at\n           FROM public.import_jobs\n          WHERE job_id = $1 AND dataset_id = $2\n            FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "chunks",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "import_jobs",
+            "name": "chunks"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "import_jobs",
+            "name": "finished_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "df7c839afe0474f7591bf0a18c375bd9ee45863f026ef8fc8e1fa92e889d366b"
+}

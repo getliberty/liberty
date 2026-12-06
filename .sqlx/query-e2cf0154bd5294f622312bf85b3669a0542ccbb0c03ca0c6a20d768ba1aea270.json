@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.variant AS \"variant!\", d.base_id AS \"base_id!\"\n             FROM public.documents d\n            WHERE d.dataset_id = $1\n              AND d.base_id = ANY($2::text[])\n              AND d.variant = ANY($3::text[])\n            ORDER BY d.variant, d.base_id\n            LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "variant!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "variant"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "base_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "base_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "e2cf0154bd5294f622312bf85b3669a0542ccbb0c03ca0c6a20d768ba1aea270"
+}

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT liberty_sql.prune_audit_events($2, $3) AS \"pruned!\"\n               WHERE $1::boolean",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pruned!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5a6b79db9bba6606bc1b37253cc8a0a654115b7b6b27e6798377f8d4cfa7b678"
+}

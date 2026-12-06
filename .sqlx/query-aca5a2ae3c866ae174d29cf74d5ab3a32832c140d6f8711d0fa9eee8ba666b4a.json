@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT dataset_id FROM live_datasets\n         WHERE dataset_id = $1 AND project_id = $2\n           AND NOT EXISTS (SELECT 1 FROM dataset_addons WHERE dataset_id = $1)\n         FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "live_datasets",
+            "name": "dataset_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "aca5a2ae3c866ae174d29cf74d5ab3a32832c140d6f8711d0fa9eee8ba666b4a"
+}

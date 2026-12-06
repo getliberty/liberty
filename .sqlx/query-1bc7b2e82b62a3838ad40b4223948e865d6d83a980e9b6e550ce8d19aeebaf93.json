@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.release_schedules\n            SET release_rev = $4,\n                attempts = GREATEST(attempts, $5),\n                claimed_until = 'infinity'::timestamptz\n          WHERE dataset_id = $1\n            AND release_id = $2\n            AND release_rev = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1bc7b2e82b62a3838ad40b4223948e865d6d83a980e9b6e550ce8d19aeebaf93"
+}

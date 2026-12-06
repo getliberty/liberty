@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH bumped AS (\n               UPDATE projects p SET cors_generation = p.cors_generation + 1\n               WHERE p.project_id = ANY($1) AND p.project_id = $2\n                 AND EXISTS (SELECT 1 FROM cors_origins c\n                             WHERE c.project_id = p.project_id AND c.cors_id = $3)\n               RETURNING p.project_id)\n             DELETE FROM cors_origins c USING bumped\n             WHERE c.project_id = bumped.project_id AND c.cors_id = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "df3bebf814525107fc46d6d5d91b7ef62b8296bb1ba09d0bc3cbe1b461266dd6"
+}

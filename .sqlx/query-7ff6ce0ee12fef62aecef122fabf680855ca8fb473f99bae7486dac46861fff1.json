@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.webhook_messages\n               WHERE message_id IN (\n                 SELECT message_id FROM public.webhook_messages\n                 WHERE status IN ('success', 'failure', 'canceled')\n                   AND updated_at < now() - make_interval(secs => $1)\n                 ORDER BY updated_at\n                 LIMIT $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7ff6ce0ee12fef62aecef122fabf680855ca8fb473f99bae7486dac46861fff1"
+}

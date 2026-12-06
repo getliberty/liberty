@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH lsn AS (SELECT pg_current_wal_insert_lsn() AS hint),\n         indexed AS (\n           INSERT INTO public.txn_index\n             (dataset_id, txn_id, committed_at, hint_lsn, doc_ids, prev_revs)\n           SELECT $1, $2, $3, hint, $4, $5 FROM lsn\n         )\n         INSERT INTO public.txn_pending (dataset_id, hint_lsn, txn_id)\n         SELECT $1, hint, $2 FROM lsn",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4bab555feb3bd6d4eb1dd5063364d0621737a7d9bcf77d1893ce2b1c90754060"
+}

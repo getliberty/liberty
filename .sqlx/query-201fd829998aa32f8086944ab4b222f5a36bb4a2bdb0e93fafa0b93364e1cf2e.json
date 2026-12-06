@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.roles\n             WHERE project_id = $1 AND role_name = $2 AND NOT builtin",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "201fd829998aa32f8086944ab4b222f5a36bb4a2bdb0e93fafa0b93364e1cf2e"
+}

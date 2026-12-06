@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.hi AS \"hi!\", s.stamped AS \"stamped!\"\n               FROM public.projects p\n               JOIN public.live_datasets d\n                 ON d.project_id = p.project_id AND d.dataset_id = $3\n               CROSS JOIN LATERAL liberty_write.sequence(d.dataset_id, $4) AS s\n               WHERE p.project_id = ANY($1) AND p.project_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hi!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "stamped!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "1e51e78bb8d36a08cbec821490bb6300473542f7a16eb27c4c05e3482269471f"
+}

@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH locked AS (SELECT liberty_sql.lock_access_projects(\n                 CASE WHEN $2 = 'project' THEN ARRAY[$3] ELSE '{}' END,\n                 CASE WHEN $2 = 'organization' THEN ARRAY[$3] ELSE '{}' END))\n             INSERT INTO public.robot_memberships (robot_id, resource_type, resource_id, role_names)\n             SELECT $1, $2, $3, $4::text[] FROM locked\n             ON CONFLICT (robot_id, resource_type, resource_id)\n             DO UPDATE SET role_names = EXCLUDED.role_names\n             RETURNING robot_id, resource_type, resource_id, role_names",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robot_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "robot_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "resource_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "resource_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "resource_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "resource_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "role_names",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "role_names"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b89b07b435c50def7883a91f8cf3bd77057d53a3ab6123ec5e06c5f96b689cf7"
+}

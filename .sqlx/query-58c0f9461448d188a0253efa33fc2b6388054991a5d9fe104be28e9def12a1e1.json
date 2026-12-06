@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.webhook_network_allowlist (cidr, added_by)\n             VALUES ($1::text::cidr, $2) ON CONFLICT (cidr) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "58c0f9461448d188a0253efa33fc2b6388054991a5d9fe104be28e9def12a1e1"
+}

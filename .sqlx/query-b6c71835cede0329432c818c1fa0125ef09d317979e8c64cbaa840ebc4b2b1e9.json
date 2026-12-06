@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sha1, stored_at IS NOT NULL AS \"stored!\",\n                      deleting_since IS NOT NULL AS \"deleting!\",\n                      coalesce(deleting_since < statement_timestamp() - $2::interval, false)\n                        AS \"abandoned!\"\n               FROM asset_blobs WHERE sha256 = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha1",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "asset_blobs",
+            "name": "sha1"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "stored!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "deleting!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "abandoned!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Interval"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "b6c71835cede0329432c818c1fa0125ef09d317979e8c64cbaa840ebc4b2b1e9"
+}

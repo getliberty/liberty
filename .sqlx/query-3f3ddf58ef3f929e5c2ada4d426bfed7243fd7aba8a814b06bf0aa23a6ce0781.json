@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.memberships (project_id, user_id, role_name)\n             SELECT p.project_id, $3, $4 FROM public.projects p\n             WHERE p.organization_id = ANY($1) AND p.project_id = $2\n             RETURNING user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3f3ddf58ef3f929e5c2ada4d426bfed7243fd7aba8a814b06bf0aa23a6ce0781"
+}

@@ -1,0 +1,103 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.robot_id, p.project_id, r.label, r.created_at, r.expires_at,\n                      r.last_used_at, m.role_names AS \"role_names?\"\n               FROM public.projects p\n               JOIN public.robots r\n                 ON r.managed_by_kind = 'project' AND r.managed_by_id = p.project_id\n               LEFT JOIN public.robot_memberships m\n                 ON m.robot_id = r.robot_id AND m.resource_type = 'project'\n                AND m.resource_id = p.project_id\n               WHERE p.project_id = ANY($1) AND p.project_id = $2\n                 AND r.robot_id > COALESCE($3::text, '')\n               ORDER BY r.robot_id LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robot_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "robot_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "last_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "role_names?",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "role_names"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "612c43951712c181f5a9758c50db15123a6fb119633ca8265d0efddf7254f08c"
+}

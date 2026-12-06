@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cutoff AS \"cutoff!\",\n                      (EXTRACT(EPOCH FROM cutoff) * 1000000)::bigint AS \"micros!\"\n               FROM (SELECT date_trunc('day', now() AT TIME ZONE 'UTC'\n                              - make_interval(days => $2::integer)) AT TIME ZONE 'UTC' AS cutoff\n                     WHERE $1::boolean) c",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cutoff!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "ecb82b5e307f90de45024742c3b7d8af81b6f176738ea0f877a9a99c65b5c226"
+}

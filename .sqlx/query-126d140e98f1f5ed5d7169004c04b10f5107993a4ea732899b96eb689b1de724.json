@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH locked AS (SELECT liberty_sql.lock_robot_access_projects(ARRAY[$1]))\n             DELETE FROM public.robots r USING locked\n             WHERE r.robot_id = $1 RETURNING r.robot_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "robot_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "robot_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "126d140e98f1f5ed5d7169004c04b10f5107993a4ea732899b96eb689b1de724"
+}

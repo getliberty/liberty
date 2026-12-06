@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO public.history_retention (dataset_id, pruned_through_seq, pruned_before)\n         VALUES ($1, $2, $3)\n         ON CONFLICT (dataset_id) DO UPDATE\n           SET pruned_through_seq = GREATEST(public.history_retention.pruned_through_seq, EXCLUDED.pruned_through_seq),\n               pruned_before = coalesce(\n                 GREATEST(public.history_retention.pruned_before, EXCLUDED.pruned_before),\n                 EXCLUDED.pruned_before\n               )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5297f56b1e920490712703a10f445213d7930c9cdedb151709a36e50e5d9ca58"
+}

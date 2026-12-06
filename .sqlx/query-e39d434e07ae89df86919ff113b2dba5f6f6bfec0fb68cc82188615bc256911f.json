@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (EXTRACT(EPOCH FROM g.created_at) * 1000000)::bigint AS \"micros!\"\n               FROM graphql_apis g\n               JOIN live_datasets d ON d.project_id = g.project_id AND d.name = g.dataset_name\n               WHERE g.project_id = ANY($1) AND g.project_id = $2\n                 AND g.dataset_name = $3 AND g.tag = $4\n               FOR UPDATE OF g",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e39d434e07ae89df86919ff113b2dba5f6f6bfec0fb68cc82188615bc256911f"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH target AS (\n           SELECT t.dataset_id, pg_current_wal_insert_lsn() AS hint\n           FROM public.projects p\n           JOIN public.live_datasets t ON t.project_id = p.project_id AND t.dataset_id = $3\n           WHERE p.project_id = ANY($1) AND p.project_id = $2\n         ),\n         indexed AS (\n           INSERT INTO public.txn_index\n             (dataset_id, txn_id, committed_at, hint_lsn, doc_ids, prev_revs)\n           SELECT target.dataset_id, $4, $5, target.hint, $6, $7 FROM target\n         )\n         INSERT INTO public.txn_pending (dataset_id, hint_lsn, txn_id)\n         SELECT target.dataset_id, target.hint, $4 FROM target",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text",
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7d0bc36e38221fa2a7c5ae922a698de78ddbfe236f1a81ae23d32f333aeffc5"
+}

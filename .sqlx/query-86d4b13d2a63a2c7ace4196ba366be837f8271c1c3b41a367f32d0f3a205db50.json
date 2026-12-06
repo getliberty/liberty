@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.label, m.role_names\n                     FROM public.robot_memberships m\n                     JOIN public.robots r USING (robot_id)\n                     WHERE m.resource_type = 'project' AND m.resource_id = $1\n                       AND m.robot_id = $2 AND (r.expires_at IS NULL OR r.expires_at > $3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "robots",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "role_names",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "robot_memberships",
+            "name": "role_names"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "86d4b13d2a63a2c7ace4196ba366be837f8271c1c3b41a367f32d0f3a205db50"
+}

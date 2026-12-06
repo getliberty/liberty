@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.collaboration_stores\n             SET deleted_at = now()\n             WHERE dataset_id = $1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e5563dcc9b8750143641504d6c345b8f10eafc72b1676cf89c24f2ace6c2524b"
+}

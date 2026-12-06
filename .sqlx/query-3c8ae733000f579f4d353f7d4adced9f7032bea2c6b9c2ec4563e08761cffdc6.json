@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH active_user AS (\n             SELECT user_id\n             FROM public.users\n             WHERE user_id = $1 AND disabled_at IS NULL\n           )\n           SELECT 'instance_admin' AS \"kind!\",\n                  '' AS \"resource_id!\",\n                  ARRAY[]::text[] AS \"role_names!\"\n           FROM public.instance_admins ia\n           JOIN active_user u ON u.user_id = ia.principal_id\n           WHERE ia.principal_kind = 'user'\n           UNION ALL\n           SELECT 'organization', om.organization_id, ARRAY[om.role_name]\n           FROM public.organization_memberships om\n           JOIN active_user u ON u.user_id = om.user_id\n           UNION ALL\n           SELECT 'project', m.project_id, ARRAY[m.role_name]\n           FROM public.memberships m\n           JOIN active_user u ON u.user_id = m.user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "resource_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "role_names!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3c8ae733000f579f4d353f7d4adced9f7032bea2c6b9c2ec4563e08761cffdc6"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.txn_docs d\n              USING unnest($2::text[], $3::bigint[], $4::text[]) AS k(base_id, seq, doc_id)\n              WHERE d.dataset_id = $1\n                AND d.base_id = k.base_id\n                AND d.seq = k.seq\n                AND d.doc_id = k.doc_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "Int8Array",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c3d0c225d5cda6f1002b8b1179696d4e6f850c2a668efa9e2cbb4f8a81bc12ba"
+}

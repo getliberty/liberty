@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.txn_index\n         SET doc_ids = doc_ids || $3, prev_revs = prev_revs || $4\n         WHERE dataset_id = $1 AND txn_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9b71fc7f6396a9b89a8f172e3fcc9892f66e81e31bfcb1d6c6123a72a31b7797"
+}

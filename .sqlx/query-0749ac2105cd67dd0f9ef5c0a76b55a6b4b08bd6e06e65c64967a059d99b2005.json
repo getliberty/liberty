@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.txn_log\n         SET mutations = left(mutations, length(mutations) - 1) || ',' || $4 || ']',\n             effects = left(effects, length(effects) - 1) || ',' || $5 || '}'\n         WHERE dataset_id = $1 AND txn_id = $2 AND committed_at = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0749ac2105cd67dd0f9ef5c0a76b55a6b4b08bd6e06e65c64967a059d99b2005"
+}

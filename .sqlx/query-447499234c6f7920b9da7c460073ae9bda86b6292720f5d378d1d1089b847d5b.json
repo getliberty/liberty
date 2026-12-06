@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO user_preferences (user_id, project_id, key, value)\n           SELECT $1, $2, entry.key, entry.value::json\n           FROM unnest($3::text[], $4::text[]) AS entry (key, value)\n           ON CONFLICT (user_id, project_id, key)\n           DO UPDATE SET value = EXCLUDED.value, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "447499234c6f7920b9da7c460073ae9bda86b6292720f5d378d1d1089b847d5b"
+}

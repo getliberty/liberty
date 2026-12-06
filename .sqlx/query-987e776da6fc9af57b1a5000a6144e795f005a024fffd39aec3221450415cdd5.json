@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM public.instance_admin_invitations\n               WHERE lower(email) = lower($1::text COLLATE \"C\") RETURNING invite_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invite_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "instance_admin_invitations",
+            "name": "invite_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "987e776da6fc9af57b1a5000a6144e795f005a024fffd39aec3221450415cdd5"
+}

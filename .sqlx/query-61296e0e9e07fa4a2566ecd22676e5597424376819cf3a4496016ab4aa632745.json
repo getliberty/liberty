@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cidr::text AS \"cidr!\" FROM public.webhook_network_allowlist ORDER BY cidr",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cidr!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "61296e0e9e07fa4a2566ecd22676e5597424376819cf3a4496016ab4aa632745"
+}

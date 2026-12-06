@@ -1,0 +1,91 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- One bounded batch of writes of one document family (dataset $1, base_id $2)\n-- strictly older than log position $3, newest first (`history::events`, EB1):\n-- pure backward index-only range scan on `txn_docs_pkey` (`seq DESC, doc_id DESC`,\n-- zero sort node), O(log W + $4). Multi-row same-`seq` chunks are reversed back\n-- to canonical `doc_id ASC` in `read.rs::feed_batch`.\nSELECT d.seq AS \"seq!\", d.txn_id AS \"txn_id!\", d.committed_at AS \"committed_at!\",\n       d.author, d.doc_id AS \"doc_id!\", d.prev_rev AS \"prev_rev!\"\n  FROM public.txn_docs d\n WHERE d.dataset_id = $1 AND d.base_id = $2 AND d.seq < $3\n ORDER BY d.seq DESC, d.doc_id DESC\n LIMIT $4\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "txn_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "committed_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "committed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "author",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "author"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "doc_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "doc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "prev_rev!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "txn_docs",
+            "name": "prev_rev"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "9e4528edab51bf13b473531d530cda42102fb1ec201aea942b11fd73107fa73a"
+}

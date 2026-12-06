@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.sha256, b.sha1, b.size, b.probe AS \"probe: Json<Box<RawValue>>\",\n                      c.last_claimed\n               FROM asset_blobs b\n               JOIN asset_claims c ON c.sha256 = b.sha256 AND c.project_id = $1\n               WHERE b.sha1 = $2 AND b.stored_at IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "asset_blobs",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "sha1",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "asset_blobs",
+            "name": "sha1"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "size",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "asset_blobs",
+            "name": "size"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "probe: Json<Box<RawValue>>",
+        "type_info": "Json",
+        "origin": {
+          "Table": {
+            "table": "asset_blobs",
+            "name": "probe"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "last_claimed",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "asset_claims",
+            "name": "last_claimed"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "3a1021c742dc66661c60fe9c39c7752a63fd2e9d337ad2a4fece33a614bd3077"
+}

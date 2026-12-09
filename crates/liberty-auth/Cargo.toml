@@ -1,0 +1,65 @@
+[package]
+name = "liberty-auth"
+description = "Project tokens, dev login, identity, roles, grants and access."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+argon2.workspace = true
+base64.workspace = true
+governor.workspace = true
+hex.workspace = true
+# `Credentials::from_headers`: the one `Authorization` parser (decision 2026-12-14-one-authorization-parser).
+http.workspace = true
+jsonwebtoken.workspace = true
+oauth2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+liberty-core = { path = "../liberty-core", features = ["quick-cache"] }
+liberty-groq = { path = "../liberty-groq" }
+liberty-store = { path = "../liberty-store" }
+percent-encoding.workspace = true
+quick_cache.workspace = true
+rand.workspace = true
+sha2.workspace = true
+strum.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+zeroize.workspace = true
+
+ring = { workspace = true, optional = true }
+
+[features]
+testing = ["dep:ring"]
+
+[dev-dependencies]
+liberty-auth = { path = ".", features = ["testing"] }
+criterion.workspace = true
+liberty-testkit = { path = "../liberty-testkit" }
+# `#[sqlx::test]`: the token adapter over the store's real table.
+sqlx.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[bench]]
+name = "credentials"
+harness = false
+
+[[bench]]
+name = "password"
+harness = false
+
+[[bench]]
+name = "grant_plans"
+harness = false
+
+
+[lints]
+workspace = true

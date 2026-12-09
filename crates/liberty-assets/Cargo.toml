@@ -1,0 +1,56 @@
+[package]
+name = "liberty-assets"
+description = "The asset service: blob storage, asset catalog and documents, uploads, CDN serving, transform cache and blob GC."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes = { workspace = true }
+futures-util = { workspace = true }
+headers = { workspace = true }
+hex = { workspace = true }
+http = { workspace = true }
+http-body-util = { workspace = true }
+hyper-rustls = { workspace = true }
+# `client-proxy`: the S3 client tunnels through a configured HTTP proxy.
+hyper-util = { workspace = true, features = ["client-proxy"] }
+mime = { workspace = true }
+object_store = { workspace = true }
+liberty-auth = { path = "../liberty-auth" }
+liberty-core = { path = "../liberty-core" }
+liberty-image = { path = "../liberty-image" }
+liberty-mutate = { path = "../liberty-mutate" }
+liberty-store = { path = "../liberty-store" }
+liberty-value = { path = "../liberty-value" }
+liberty-wire = { path = "../liberty-wire" }
+percent-encoding = { workspace = true }
+quick_cache = { workspace = true }
+rustls = { workspace = true }
+rustls-pki-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha1 = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+# `Service`: the S3 transport picks a direct or a tunnelled TCP connector.
+tower = { workspace = true }
+tracing = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true }
+webpki-roots = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+sqlx = { workspace = true }
+tempfile = { workspace = true }
+time = { workspace = true }
+tracing-subscriber = { workspace = true }
+# `test-util`: paused time for the GC sweep loop test.
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

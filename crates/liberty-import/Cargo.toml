@@ -1,0 +1,39 @@
+[package]
+name = "liberty-import"
+description = "Imports a `sanity dataset export` archive into a Liberty dataset as a bounded stream, keeping ids, timestamps and asset ids."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+flate2.workspace = true
+futures-util.workspace = true
+liberty-assets = { path = "../liberty-assets" }
+liberty-core = { path = "../liberty-core" }
+liberty-mutate = { path = "../liberty-mutate" }
+liberty-store = { path = "../liberty-store" }
+liberty-value = { path = "../liberty-value" }
+liberty-wire = { path = "../liberty-wire" }
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tar.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+sqlx.workspace = true
+stats_alloc.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "archive_check"
+harness = false

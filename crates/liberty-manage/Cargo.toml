@@ -1,0 +1,66 @@
+[package]
+name = "liberty-manage"
+description = "Liberty's management plane: the typed command catalog every front end (Sanity's HTTP API, the liberty CLI, MCP) is generated from, permissions and tenancy targets."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# `LocalCli` and `CallContext::local_cli`: the local operator, who holds
+# every grant. Only liberty-server (the `liberty` CLI) may enable it in
+# product code; tidy's `gated-feature` rule refuses any other crate.
+local-cli = []
+# `Authenticated::for_tests`: a principal without the resolver. Only this
+# crate's own tests may enable it (tidy `gated-feature`).
+testing = []
+
+[dependencies]
+aes-gcm.workspace = true
+base64.workspace = true
+bytes.workspace = true
+foldhash.workspace = true
+futures-util.workspace = true
+http.workspace = true
+ipnet.workspace = true
+liberty-auth = { path = "../liberty-auth" }
+liberty-core = { path = "../liberty-core", features = ["schemars"] }
+liberty-graphql = { path = "../liberty-graphql" }
+liberty-groq = { path = "../liberty-groq" }
+liberty-mutate = { path = "../liberty-mutate" }
+liberty-store = { path = "../liberty-store" }
+liberty-wire = { path = "../liberty-wire" }
+rand.workspace = true
+ring.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+# The transaction of one management call (`ManageTx`), the store's own.
+sqlx.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+# The system resolver of webhook URLs at creation (`webhook::SystemResolver`).
+tokio.workspace = true
+url.workspace = true
+uuid.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+# This crate's own tests build contexts of every kind; dependents do not.
+liberty-manage = { path = ".", features = ["local-cli", "testing"] }
+proptest.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+
+[[bench]]
+name = "cors"
+harness = false
+
+[lints]
+workspace = true

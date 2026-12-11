@@ -1,0 +1,98 @@
+---
+source: crates/liberty-api/src/error/tests.rs
+expression: bodies
+---
+[
+  {
+    "error": {
+      "type": "mutationError",
+      "description": "Mutation failed: The document with the ID \"abc123\" was not found",
+      "items": [
+        {
+          "error": {
+            "type": "documentNotFoundError",
+            "description": "The document with the ID \"abc123\" was not found",
+            "id": "abc123"
+          },
+          "index": 2
+        }
+      ]
+    }
+  },
+  {
+    "error": {
+      "type": "documentNotFoundError",
+      "description": "The document with the ID \"abc123\" was not found",
+      "id": "abc123"
+    }
+  },
+  {
+    "error": {
+      "type": "mutationError",
+      "description": "Mutation failed: Document by ID \"abc123\" already exists",
+      "items": [
+        {
+          "error": {
+            "type": "documentAlreadyExistsError",
+            "description": "Document by ID \"abc123\" already exists",
+            "id": "abc123"
+          },
+          "index": 2
+        }
+      ]
+    }
+  },
+  {
+    "error": {
+      "type": "documentAlreadyExistsError",
+      "description": "Document by ID \"abc123\" already exists",
+      "id": "abc123"
+    }
+  },
+  {
+    "error": {
+      "type": "mutationError",
+      "description": "Mutation failed: Document \"abc123\" has unexpected revision ID (\"r1\"), expected \"wrong-revision\"",
+      "items": [
+        {
+          "error": {
+            "type": "documentRevisionIDDoesNotMatchError",
+            "description": "Document \"abc123\" has unexpected revision ID (\"r1\"), expected \"wrong-revision\"",
+            "currentRevisionID": "r1",
+            "expectedRevisionID": "wrong-revision"
+          },
+          "index": 2
+        }
+      ]
+    }
+  },
+  {
+    "error": {
+      "type": "documentRevisionIDDoesNotMatchError",
+      "description": "Document \"abc123\" has unexpected revision ID (\"r1\"), expected \"wrong-revision\"",
+      "currentRevisionID": "r1",
+      "expectedRevisionID": "wrong-revision"
+    }
+  },
+  {
+    "error": {
+      "type": "mutationError",
+      "description": "Mutation failed: Document \"a\": bad patch",
+      "items": [
+        {
+          "error": {
+            "type": "mutationError",
+            "description": "Document \"a\": bad patch"
+          },
+          "index": 2
+        }
+      ]
+    }
+  },
+  {
+    "error": {
+      "type": "mutationError",
+      "description": "Document \"a\": bad patch"
+    }
+  }
+]

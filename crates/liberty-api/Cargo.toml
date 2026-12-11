@@ -1,0 +1,95 @@
+[package]
+name = "liberty-api"
+description = "HTTP routers per endpoint family, typed extractors and Sanity error mapping."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+autobenches = false
+
+[features]
+# Expose the exact transport framer to the Criterion benchmark.
+testing = []
+
+[dependencies]
+axum = { workspace = true, features = ["ws"] }
+form_urlencoded.workspace = true
+futures-util.workspace = true
+governor.workspace = true
+headers.workspace = true
+http.workspace = true
+ipnet.workspace = true
+liberty-assets = { path = "../liberty-assets" }
+liberty-auth = { path = "../liberty-auth" }
+liberty-core = { path = "../liberty-core", features = ["quick-cache"] }
+liberty-graphql = { path = "../liberty-graphql" }
+liberty-groq = { path = "../liberty-groq" }
+liberty-image = { path = "../liberty-image" }
+liberty-listen = { path = "../liberty-listen" }
+liberty-manage = { path = "../liberty-manage" }
+liberty-mutate = { path = "../liberty-mutate" }
+liberty-store = { path = "../liberty-store" }
+liberty-value = { path = "../liberty-value" }
+liberty-wire = { path = "../liberty-wire" }
+percent-encoding.workspace = true
+quick_cache.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tower.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+tower-http = { workspace = true, features = ["cors", "compression-gzip", "limit", "timeout"] }
+tracing.workspace = true
+
+[dev-dependencies]
+liberty-auth = { path = "../liberty-auth", features = ["testing"] }
+criterion.workspace = true
+dhat.workspace = true
+h2.workspace = true
+http-body-util.workspace = true
+image.workspace = true
+insta.workspace = true
+liberty-mendoza = { path = "../liberty-mendoza" }
+liberty-testkit = { path = "../liberty-testkit" }
+proptest.workspace = true
+sqlx.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tokio-tungstenite.workspace = true
+tracing-subscriber.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[[test]]
+name = "parse_budget"
+path = "benches/parse/budget.rs"
+
+[[test]]
+name = "graphql_shape_budget"
+path = "benches/graphql_shape_budget.rs"
+
+[[bench]]
+name = "tenant"
+harness = false
+
+[[bench]]
+name = "graphql_shape"
+path = "benches/graphql_shape_bench.rs"
+harness = false
+
+[[bench]]
+name = "listen_fanout"
+required-features = ["testing"]
+harness = false
+
+[lints]
+workspace = true

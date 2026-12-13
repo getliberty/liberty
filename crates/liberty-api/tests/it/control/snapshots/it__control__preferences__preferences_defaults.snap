@@ -1,0 +1,20 @@
+---
+source: crates/liberty-api/tests/it/control/preferences.rs
+expression: defaults.json()
+---
+{
+  "data": [
+    {
+      "key": "studio.timeZone",
+      "activeValue": null,
+      "activeLevel": "default",
+      "canEdit": true
+    },
+    {
+      "key": "studio.paneLayout",
+      "activeValue": null,
+      "activeLevel": "default",
+      "canEdit": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+---
+source: crates/liberty-api/tests/it/data/doc.rs
+expression: response.json()
+---
+{
+  "error": {
+    "type": "httpUnknownQueryStringParameters",
+    "description": "Unknown query parameters \"perspective\", \"foo\"",
+    "names": [
+      "perspective",
+      "foo"
+    ]
+  }
+}

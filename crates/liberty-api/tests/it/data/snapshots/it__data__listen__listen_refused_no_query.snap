@@ -1,0 +1,13 @@
+---
+source: crates/liberty-api/tests/it/data/listen.rs
+expression: data
+---
+{
+  "error": {
+    "type": "queryParseError",
+    "description": "no query",
+    "query": "",
+    "start": 0,
+    "end": 0
+  }
+}

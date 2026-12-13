@@ -1,0 +1,11 @@
+---
+source: crates/liberty-api/tests/it/data/query.rs
+expression: over.json()
+---
+{
+  "error": {
+    "type": "httpInvalidRequestBody",
+    "description": "Failed to buffer the request body: length limit exceeded",
+    "bodyTruncated": true
+  }
+}

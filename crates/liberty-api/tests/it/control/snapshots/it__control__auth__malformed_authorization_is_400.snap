@@ -1,0 +1,8 @@
+---
+source: crates/liberty-api/tests/it/control/auth.rs
+expression: response.json()
+---
+{
+  "statusCode": 400,
+  "message": "Invalid authorization header - please double-check token"
+}

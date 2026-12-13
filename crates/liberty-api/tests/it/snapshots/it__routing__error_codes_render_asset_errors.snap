@@ -1,0 +1,56 @@
+---
+source: crates/liberty-api/tests/it/routing.rs
+expression: rendered
+---
+[
+  {
+    "status": 400,
+    "body": {
+      "statusCode": 400,
+      "error": "Bad Request",
+      "message": "Request body is empty"
+    }
+  },
+  {
+    "status": 400,
+    "body": {
+      "statusCode": 400,
+      "error": "Bad Request",
+      "message": "Unsupported image type"
+    }
+  },
+  {
+    "status": 403,
+    "body": {
+      "error": {
+        "type": "insufficientPermissionsError",
+        "description": "Insufficient permissions for this asset"
+      }
+    }
+  },
+  {
+    "status": 409,
+    "body": {
+      "error": {
+        "type": "assetHashCollisionError",
+        "description": "An asset with this SHA-1 and different content exists"
+      }
+    }
+  },
+  {
+    "status": 413,
+    "body": {
+      "statusCode": 413,
+      "error": "Payload Too Large",
+      "message": "Upload is larger than the limit of 1024 bytes"
+    }
+  },
+  {
+    "status": 422,
+    "body": {
+      "statusCode": 422,
+      "error": "Unprocessable Entity",
+      "message": "Invalid image, could not process"
+    }
+  }
+]

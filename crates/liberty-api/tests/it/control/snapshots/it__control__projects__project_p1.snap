@@ -1,0 +1,38 @@
+---
+source: crates/liberty-api/tests/it/control/projects.rs
+expression: one.json()
+---
+{
+  "id": "p1",
+  "displayName": "Project One",
+  "studioHost": null,
+  "isBlocked": false,
+  "isDisabled": false,
+  "isDisabledByUser": false,
+  "metadata": {},
+  "activityFeedEnabled": false,
+  "createdAt": "2026-01-02T03:04:05Z",
+  "updatedAt": "2026-01-02T03:04:05Z",
+  "organizationId": "default",
+  "members": [
+    {
+      "id": "u-dev",
+      "createdAt": "2026-01-02T03:04:05Z",
+      "updatedAt": "2026-01-02T03:04:05Z",
+      "isCurrentUser": true,
+      "isRobot": false,
+      "role": "administrator",
+      "roles": [
+        {
+          "name": "administrator",
+          "title": "Administrator"
+        }
+      ]
+    }
+  ],
+  "features": [
+    "studioComments",
+    "privateDataset"
+  ],
+  "pendingInvites": 0
+}

@@ -1,0 +1,13 @@
+---
+source: crates/liberty-api/tests/it/control/auth.rs
+expression: enabled.json()
+---
+{
+  "providers": [
+    {
+      "name": "liberty-dev",
+      "title": "Liberty dev login",
+      "url": "http://p1.localhost/v2026-11-24/auth/login/liberty-dev"
+    }
+  ]
+}

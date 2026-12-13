@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/control/auth.rs
+expression: response.json()
+---
+{
+  "statusCode": 401,
+  "error": "Unauthorized",
+  "message": "Session not found",
+  "errorCode": "SIO-401-ANF"
+}

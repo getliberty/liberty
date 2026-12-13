@@ -1,0 +1,13 @@
+---
+source: crates/liberty-api/tests/it/data/doc.rs
+expression: old.json()
+---
+{
+  "error": {
+    "type": "httpUnknownQueryStringParameters",
+    "description": "Unknown query parameter \"includeAllVersions\"",
+    "names": [
+      "includeAllVersions"
+    ]
+  }
+}

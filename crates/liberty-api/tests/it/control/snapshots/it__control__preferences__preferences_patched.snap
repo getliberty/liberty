@@ -1,0 +1,40 @@
+---
+source: crates/liberty-api/tests/it/control/preferences.rs
+expression: patched.json()
+---
+{
+  "data": [
+    {
+      "key": "studio.recent",
+      "activeValue": [
+        {
+          "ref": "c"
+        },
+        {
+          "ref": "b",
+          "data": {
+            "n": 1
+          }
+        }
+      ],
+      "activeLevel": "user@project",
+      "canEdit": true
+    },
+    {
+      "key": "studio.recent",
+      "activeValue": [
+        {
+          "ref": "c"
+        },
+        {
+          "ref": "b",
+          "data": {
+            "n": 1
+          }
+        }
+      ],
+      "activeLevel": "user@project",
+      "canEdit": true
+    }
+  ]
+}

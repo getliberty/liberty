@@ -1,0 +1,16 @@
+---
+source: crates/liberty-api/tests/it/control/projects.rs
+expression: by_project.json()
+---
+[
+  {
+    "name": "d1",
+    "aclMode": "public",
+    "createdAt": "2026-01-02T03:04:05Z",
+    "createdByUserId": "u-dev",
+    "addonFor": null,
+    "datasetProfile": "content",
+    "features": [],
+    "tags": []
+  }
+]

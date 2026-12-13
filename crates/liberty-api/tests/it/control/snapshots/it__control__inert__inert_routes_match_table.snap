@@ -1,0 +1,158 @@
+---
+source: crates/liberty-api/tests/it/control/inert.rs
+expression: answers
+---
+[
+  {
+    "request": "GET /v2025-02-19/intake/telemetry-status",
+    "status": 200,
+    "body": {
+      "status": "denied"
+    }
+  },
+  {
+    "request": "POST /v2025-02-19/intake/batch",
+    "status": 204,
+    "body": null
+  },
+  {
+    "request": "POST /v2025-02-19/intake/tracing",
+    "status": 204,
+    "body": null
+  },
+  {
+    "request": "POST /v2025-02-19/intake/feedback",
+    "status": 204,
+    "body": null
+  },
+  {
+    "request": "GET /v2025-02-19/journey/announcements",
+    "status": 200,
+    "body": []
+  },
+  {
+    "request": "GET /v2025-02-19/journey/trial",
+    "status": 200,
+    "body": null
+  },
+  {
+    "request": "GET /v2025-02-19/help",
+    "status": 200,
+    "body": {}
+  },
+  {
+    "request": "GET /v2025-02-19/projects/p1/user-applications",
+    "status": 200,
+    "body": []
+  },
+  {
+    "request": "GET /v2025-02-19/projects/p1/user-applications/app1/config/live-manifest",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Not Found"
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/projects/p1/new-content-release-allowed",
+    "status": 200,
+    "body": {}
+  },
+  {
+    "request": "GET /v2025-02-19/subscriptions/project/p1",
+    "status": 200,
+    "body": {}
+  },
+  {
+    "request": "GET /v2025-02-19/geoip/country",
+    "status": 200,
+    "body": {}
+  },
+  {
+    "request": "GET /v2025-02-19/schedules/p1/d1",
+    "status": 200,
+    "body": {
+      "schedules": []
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/projects/p1/datasets/d1/settings/indexing",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Not Found"
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/projects/p1/datasets/d1/embeddings-index/settings",
+    "status": 200,
+    "body": {
+      "enabled": false
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/descriptors/abc",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Not Found"
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/media-libraries/ml1/assets",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Media Library not found"
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/canvases/c1/query",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Canvas not found"
+    }
+  },
+  {
+    "request": "POST /v2025-02-19/dashboards/d1/mutate",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Dashboard not found"
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/knowledge-bases/k1/doc/a",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Knowledge base not found"
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/agent/bundles",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Not Found"
+    }
+  },
+  {
+    "request": "GET /v2025-02-19/assist/tasks",
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Not Found"
+    }
+  }
+]

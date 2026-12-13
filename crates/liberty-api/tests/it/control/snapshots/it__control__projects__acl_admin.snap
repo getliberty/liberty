@@ -1,0 +1,16 @@
+---
+source: crates/liberty-api/tests/it/control/projects.rs
+expression: acl.json()
+---
+[
+  {
+    "filter": "_id in path(\"**\")",
+    "permissions": [
+      "read",
+      "create",
+      "update",
+      "history",
+      "editHistory"
+    ]
+  }
+]

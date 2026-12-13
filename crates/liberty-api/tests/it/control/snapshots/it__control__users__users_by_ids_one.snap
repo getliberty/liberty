@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/control/users.rs
+expression: one.json()
+---
+{
+  "id": "u-dev",
+  "sanityUserId": "u-dev",
+  "displayName": "Dev User",
+  "email": "dev@example.test"
+}

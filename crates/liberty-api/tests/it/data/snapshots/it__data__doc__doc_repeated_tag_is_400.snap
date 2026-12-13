@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/data/doc.rs
+expression: response.json()
+---
+{
+  "error": {
+    "type": "validationError",
+    "description": "tag can only occur once"
+  }
+}

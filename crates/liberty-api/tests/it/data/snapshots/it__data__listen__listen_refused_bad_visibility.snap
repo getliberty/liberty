@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/data/listen.rs
+expression: data
+---
+{
+  "error": {
+    "type": "validationError",
+    "description": "visibility must be one of [\"transaction\", \"query\"], got \"soon\""
+  }
+}

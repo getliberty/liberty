@@ -1,0 +1,15 @@
+---
+source: crates/liberty-api/tests/it/control/preferences.rs
+expression: set
+---
+{
+  "key": "studio.timeZone",
+  "value": {
+    "tz": "Europe/Amsterdam"
+  },
+  "activeValue": {
+    "tz": "Europe/Amsterdam"
+  },
+  "activeLevel": "user@project",
+  "canEdit": true
+}

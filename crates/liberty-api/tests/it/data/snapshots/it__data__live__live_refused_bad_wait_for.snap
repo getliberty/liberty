@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/data/live.rs
+expression: data
+---
+{
+  "error": {
+    "type": "validationError",
+    "description": "waitFor must be one of [\"function\"], got \"now\""
+  }
+}

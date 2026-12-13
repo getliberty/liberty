@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/data/doc.rs
+expression: response.json()
+---
+{
+  "error": {
+    "type": "validationError",
+    "description": "Too many document ids: 3, at most 2 per request"
+  }
+}

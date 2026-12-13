@@ -1,0 +1,18 @@
+---
+source: crates/liberty-api/tests/it/control/users.rs
+expression: project.json()
+---
+{
+  "id": "u-dev",
+  "sanityUserId": "u-dev",
+  "name": "Dev User",
+  "email": "dev@example.test",
+  "provider": "liberty-dev",
+  "role": "administrator",
+  "roles": [
+    {
+      "name": "administrator",
+      "title": "Administrator"
+    }
+  ]
+}

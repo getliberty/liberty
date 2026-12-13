@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/data/query.rs
+expression: old.json()
+---
+{
+  "error": {
+    "type": "validationError",
+    "description": "Complex perspectives are not supported for this version"
+  }
+}

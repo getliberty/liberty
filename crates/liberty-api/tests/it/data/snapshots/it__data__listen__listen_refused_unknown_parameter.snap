@@ -1,0 +1,13 @@
+---
+source: crates/liberty-api/tests/it/data/listen.rs
+expression: data
+---
+{
+  "error": {
+    "type": "httpUnknownQueryStringParameters",
+    "description": "Unknown query parameter \"foo\"",
+    "names": [
+      "foo"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/data/doc.rs
+expression: bare.json()
+---
+{
+  "error": {
+    "type": "validationError",
+    "description": "excludeContent needs a value (`true` or `false`)"
+  }
+}

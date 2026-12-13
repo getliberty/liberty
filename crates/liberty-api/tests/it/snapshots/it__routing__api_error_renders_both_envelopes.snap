@@ -1,0 +1,70 @@
+---
+source: crates/liberty-api/tests/it/routing.rs
+expression: rendered
+---
+[
+  {
+    "status": 400,
+    "body": {
+      "error": {
+        "type": "httpInvalidRequestBody",
+        "description": "Invalid JSON body",
+        "bodyTruncated": false
+      }
+    }
+  },
+  {
+    "status": 400,
+    "body": {
+      "error": {
+        "type": "httpInvalidQueryParamsError",
+        "description": "$a: not JSON"
+      }
+    }
+  },
+  {
+    "status": 400,
+    "body": {
+      "error": {
+        "type": "httpUnknownQueryStringParameters",
+        "description": "Unknown query parameter \"drafts\"",
+        "names": [
+          "drafts"
+        ]
+      }
+    }
+  },
+  {
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Dataset not found",
+      "message": "Dataset \"x\" not found for project ID \"p\""
+    }
+  },
+  {
+    "status": 404,
+    "body": {
+      "statusCode": 404,
+      "error": "Not Found",
+      "message": "Project not found",
+      "errorCode": "SIO-404-PNF"
+    }
+  },
+  {
+    "status": 400,
+    "body": {
+      "statusCode": 400,
+      "message": "Invalid authorization header - please double-check token"
+    }
+  },
+  {
+    "status": 401,
+    "body": {
+      "statusCode": 401,
+      "error": "Unauthorized",
+      "message": "Session not found",
+      "errorCode": "SIO-401-ANF"
+    }
+  }
+]

@@ -1,0 +1,9 @@
+---
+source: crates/liberty-api/tests/it/data/query.rs
+expression: response.json()
+---
+{
+  "statusCode": 404,
+  "error": "Dataset not found",
+  "message": "Dataset \"nope\" not found for project ID \"p1\""
+}

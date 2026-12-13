@@ -1,0 +1,10 @@
+---
+source: crates/liberty-api/tests/it/data/query.rs
+expression: response.json()
+---
+{
+  "error": {
+    "type": "httpInvalidQueryParamsError",
+    "description": "Unable to parse value of \"$beer=Headroom\". Please quote string values (expected value at line 1 column 1)."
+  }
+}

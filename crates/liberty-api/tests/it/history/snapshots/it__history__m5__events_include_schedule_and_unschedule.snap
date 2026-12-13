@@ -1,0 +1,61 @@
+---
+source: crates/liberty-api/tests/it/history/m5.rs
+expression: stable(ver_events)
+---
+{
+  "events": {
+    "versions.r1.a": [
+      {
+        "timestamp": "<timestamp>",
+        "author": "u2",
+        "type": "publishDocumentVersion",
+        "documentId": "a",
+        "revisionId": "t6",
+        "versionId": "versions.r1.a",
+        "releaseId": "r1",
+        "publishCause": "release.schedule"
+      },
+      {
+        "timestamp": "<timestamp>",
+        "author": "u2",
+        "type": "scheduleDocumentVersion",
+        "documentId": "a",
+        "releaseId": "r1",
+        "versionId": "versions.r1.a",
+        "versionRevisionId": "t2",
+        "state": "published",
+        "publishAt": "2030-06-02T12:00:00.000000Z"
+      },
+      {
+        "timestamp": "<timestamp>",
+        "author": "u2",
+        "type": "unscheduleDocumentVersion",
+        "documentId": "a",
+        "releaseId": "r1",
+        "versionId": "versions.r1.a",
+        "versionRevisionId": "t2"
+      },
+      {
+        "timestamp": "<timestamp>",
+        "author": "u1",
+        "type": "scheduleDocumentVersion",
+        "documentId": "a",
+        "releaseId": "r1",
+        "versionId": "versions.r1.a",
+        "versionRevisionId": "t2",
+        "state": "unscheduled",
+        "publishAt": "2030-06-01T12:00:00.000000Z"
+      },
+      {
+        "timestamp": "<timestamp>",
+        "author": "u1",
+        "type": "createDocumentVersion",
+        "documentId": "a",
+        "versionId": "versions.r1.a",
+        "versionRevisionId": "t2",
+        "releaseId": "r1"
+      }
+    ]
+  },
+  "nextCursor": ""
+}

@@ -1,0 +1,11 @@
+---
+source: crates/liberty-api/tests/it/data/query.rs
+expression: invalid.json()
+---
+{
+  "error": {
+    "type": "httpInvalidRequestBody",
+    "description": "EOF while parsing a value at line 1 column 10",
+    "bodyTruncated": false
+  }
+}

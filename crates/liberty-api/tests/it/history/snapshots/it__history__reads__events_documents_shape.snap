@@ -1,0 +1,21 @@
+---
+source: crates/liberty-api/tests/it/history/reads.rs
+expression: stable(published)
+---
+{
+  "events": {
+    "a": [
+      {
+        "timestamp": "<timestamp>",
+        "author": "admin",
+        "type": "publishDocumentVersion",
+        "documentId": "a",
+        "revisionId": "tx3",
+        "versionId": "drafts.a",
+        "versionRevisionId": "tx2",
+        "publishCause": "document.publish"
+      }
+    ]
+  },
+  "nextCursor": ""
+}

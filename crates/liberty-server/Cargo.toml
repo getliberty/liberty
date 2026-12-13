@@ -1,0 +1,88 @@
+[package]
+name = "liberty-server"
+description = "The Liberty server and operator CLI binary."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "liberty"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+clap.workspace = true
+futures-util.workspace = true
+http.workspace = true
+http-body-util.workspace = true
+hyper.workspace = true
+hyper-rustls.workspace = true
+hyper-util.workspace = true
+lettre.workspace = true
+mail-builder.workspace = true
+mimalloc.workspace = true
+opentelemetry.workspace = true
+opentelemetry-appender-tracing.workspace = true
+opentelemetry-http.workspace = true
+opentelemetry-otlp.workspace = true
+opentelemetry_sdk.workspace = true
+percent-encoding.workspace = true
+smallvec.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+time.workspace = true
+ureq.workspace = true
+url.workspace = true
+liberty-api = { path = "../liberty-api" }
+liberty-assets = { path = "../liberty-assets" }
+liberty-auth = { path = "../liberty-auth" }
+liberty-core = { path = "../liberty-core" }
+liberty-groq = { path = "../liberty-groq" }
+liberty-import = { path = "../liberty-import" }
+liberty-listen = { path = "../liberty-listen" }
+liberty-manage = { path = "../liberty-manage", features = ["local-cli"] }
+liberty-mcp = { path = "../liberty-mcp" }
+liberty-otel = { path = "../liberty-otel" }
+liberty-store = { path = "../liberty-store" }
+liberty-value = { path = "../liberty-value" }
+liberty-wire = { path = "../liberty-wire" }
+rlimit.workspace = true
+rustix.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+webpki-roots.workspace = true
+x509-parser.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+sysctl.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+proptest.workspace = true
+ring.workspace = true
+liberty-auth = { path = "../liberty-auth", features = ["testing"] }
+jsonwebtoken.workspace = true
+liberty-testkit = { path = "../liberty-testkit" }
+opentelemetry-proto.workspace = true
+opentelemetry_sdk = { workspace = true, features = ["testing"] } # in-memory exporters
+prost.workspace = true
+sqlx.workspace = true
+tempfile.workspace = true
+tracing-opentelemetry.workspace = true
+
+[lints]
+workspace = true

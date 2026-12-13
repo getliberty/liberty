@@ -1,0 +1,24 @@
+[package]
+name = "liberty-otel"
+description = "The OpenTelemetry adapters for the API's ports: the tuned span layer and W3C trace propagation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+liberty-api = { path = "../liberty-api" }
+http.workspace = true
+opentelemetry-http.workspace = true
+opentelemetry.workspace = true
+opentelemetry_sdk.workspace = true
+tracing-opentelemetry.workspace = true
+tracing-subscriber.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+opentelemetry_sdk = { workspace = true, features = ["testing"] } # in-memory exporter
+
+[lints]
+workspace = true

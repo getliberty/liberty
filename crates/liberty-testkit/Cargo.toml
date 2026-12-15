@@ -1,0 +1,31 @@
+[package]
+name = "liberty-testkit"
+description = "Test harness: spawn a server, seed projects, load fixtures. Dev-only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+http.workspace = true
+http-body-util.workspace = true
+hyper-util.workspace = true
+liberty-api = { path = "../liberty-api" }
+liberty-assets = { path = "../liberty-assets" }
+liberty-auth = { path = "../liberty-auth" }
+liberty-core = { path = "../liberty-core" }
+liberty-manage = { path = "../liberty-manage" }
+liberty-store = { path = "../liberty-store" }
+rcgen = { workspace = true, features = ["pem"] }
+rustls.workspace = true
+rustls-pki-types.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

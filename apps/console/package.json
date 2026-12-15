@@ -1,0 +1,42 @@
+{
+  "name": "@getliberty/console",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "pnpm typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate": "cargo xtask console-schema --output codegen/openapi.json && pnpm generate:client",
+    "generate:client": "pnpm --dir codegen exec openapi-ts && tsr generate",
+    "check": "pnpm generate:client && biome ci && pnpm --dir codegen exec tsc && pnpm test && pnpm build",
+    "emails:build": "node emails/compile.mjs",
+    "emails:preview": "pnpm emails:build --preview"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "lucide-react": "1.93.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "valibot": "1.6.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@react-email/render": "2.3.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/router-cli": "1.168.2",
+    "@tanstack/router-plugin": "1.170.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "happy-dom": "21.0.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

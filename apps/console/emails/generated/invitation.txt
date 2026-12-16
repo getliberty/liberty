@@ -1,0 +1,16 @@
+Liberty
+
+Project invitation
+
+You are invited to join project {{project}} on Liberty.
+
+Sign in with your existing local account for this email address.
+
+Enter this invitation code before {{expires}} (UTC)
+
+{{code}}
+
+Open invitation
+{{link}}
+
+Keep the code private. Ignore this email if you did not expect it.

@@ -1,0 +1,10 @@
+Liberty
+
+{{title}}
+
+{{detail}}
+
+Open Console
+{{link}}
+
+You received this message because this address is configured for Liberty operational alerts.

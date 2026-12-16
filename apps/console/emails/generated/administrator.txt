@@ -1,0 +1,16 @@
+Liberty
+
+Administrator invitation
+
+Accepting grants instance administrator access, including user management, operational data and the ability to invite other administrators.
+
+Only continue if you trust this instance. Sign in with your existing account or select “Create a new administrator account” and choose a password.
+
+Enter this invitation code before {{expires}} (UTC)
+
+{{code}}
+
+Open invitation
+{{link}}
+
+Keep the code private. Ignore this email if you did not expect it.

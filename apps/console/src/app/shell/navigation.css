@@ -1,0 +1,60 @@
+@reference "../theme.css";
+
+@layer utilities {
+  .nav-logo {
+    overflow: hidden;
+    width: 136px;
+    transition:
+      width 160ms ease-out,
+      translate 160ms ease-out;
+  }
+  .nav-sections {
+    transition:
+      margin-left 180ms ease-out,
+      padding-left 180ms ease-out;
+  }
+  aside[data-compact="true"] {
+    .nav-logo {
+      width: 28px;
+      translate: -6px;
+    }
+    nav {
+      overflow-x: hidden;
+      :is(a, button) {
+        position: relative;
+        padding-inline: 10px;
+        gap: 0;
+      }
+      :is(a, button) > .truncate {
+        @apply sr-only;
+      }
+      .nav-lock {
+        @apply absolute right-0 bottom-0 size-3 rounded-sm bg-sidebar;
+      }
+      .nav-project {
+        padding: 0;
+        & > * {
+          display: none;
+        }
+        &::before {
+          content: "";
+          @apply h-px w-full bg-sidebar-border;
+        }
+      }
+      .nav-sections {
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+    }
+  }
+  .reveal {
+    animation: reveal 150ms ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 2px;
+    }
+  }
+}

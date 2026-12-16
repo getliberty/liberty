@@ -1,0 +1,8 @@
+@import "tailwindcss" source("..");
+@import "../../../../docs/brand/brand.css";
+@import "../../../../docs/brand/fonts/fonts.css";
+@import "../ui/styles/tokens.css";
+@import "../ui/styles/base.css";
+
+/* The resolved theme is always on <html>; before the app runs, `light-dark()` follows the system. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

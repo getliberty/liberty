@@ -1,0 +1,47 @@
+@reference "../../app/theme.css";
+
+@layer utilities {
+  .stacked-table {
+    container: records / inline-size;
+  }
+  @container records (width < 36rem) {
+    .stacked-table > table,
+    .stacked-table > table > tbody {
+      display: block;
+    }
+    .stacked-table > table > thead {
+      @apply sr-only;
+    }
+    .stacked-table > table > tbody > tr {
+      @apply grid gap-1.5 px-4 py-3;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stacked-table > table > tbody > tr > td {
+      @apply flex items-center justify-between gap-3 p-0 text-[0.8125rem] whitespace-normal wrap-anywhere;
+    }
+    .stacked-table > table > tbody > tr > td:is([colspan], :first-child) {
+      display: block;
+    }
+    .stacked-table > table > tbody > tr > td:last-child {
+      width: auto;
+      > div:only-child {
+        flex-wrap: wrap;
+      }
+    }
+    .stacked-table td:first-child {
+      @apply pl-0;
+    }
+    .stacked-table td:last-child {
+      @apply pr-0;
+    }
+    .stacked-table tr:has(> .row-indicator) > td:first-child {
+      @apply pr-6;
+    }
+    .stacked-table .row-indicator {
+      @apply absolute top-5 right-4 w-4;
+    }
+    .stacked-table .mobile-label {
+      @apply block shrink-0;
+    }
+  }
+}

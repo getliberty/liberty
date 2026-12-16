@@ -1,0 +1,57 @@
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  html {
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+    letter-spacing: -0.01em;
+    font-kerning: normal;
+  }
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  :where(main [id], main :focus-visible) {
+    scroll-margin-top: 5rem;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  code,
+  kbd,
+  samp {
+    letter-spacing: normal;
+    @apply font-mono text-[0.92em];
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
+}
+
+@layer utilities {
+  /* An identifier: monospace, figures aligned, wraps anywhere rather than overflow a cell. */
+  .ident {
+    letter-spacing: normal;
+    @apply font-mono text-[0.8125rem] tabular-nums wrap-anywhere;
+  }
+  /* A link inside text. */
+  .text-link {
+    @apply font-medium text-primary underline decoration-primary/30 underline-offset-3 hover:decoration-primary;
+  }
+}
+
+/* Unlayered, so it outranks every layered utility: reduced motion stops all motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}

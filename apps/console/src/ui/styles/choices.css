@@ -1,0 +1,27 @@
+@reference "../../app/theme.css";
+
+@layer components {
+  .choices {
+    @apply inline-flex min-w-min items-stretch rounded-lg border border-border bg-muted/40 p-0.5;
+    > :is(button, label) {
+      @apply min-w-9 flex-1 cursor-pointer rounded-md px-2 py-1 text-center text-xs font-medium text-muted-foreground hover:text-foreground;
+      transition:
+        background-color 140ms ease-out,
+        box-shadow 140ms ease-out,
+        color 100ms ease-out;
+      &:is([aria-pressed="true"], :has(:checked)) {
+        @apply bg-card text-foreground shadow-raised;
+      }
+      &:is(:focus-visible, :has(:focus-visible)) {
+        @apply outline-2 outline-ring;
+        z-index: 1;
+      }
+      &:active {
+        background-color: var(--accent);
+      }
+    }
+    > button {
+      flex-basis: auto;
+    }
+  }
+}

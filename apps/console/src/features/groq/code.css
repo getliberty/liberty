@@ -1,0 +1,86 @@
+.source-editor {
+  position: relative;
+  overflow: hidden;
+  height: calc(var(--pane) - 2.75rem);
+  --gutter: 3rem;
+  &:focus-within {
+    box-shadow: inset 2px 0 var(--brand);
+  }
+  &[data-language="json"] {
+    height: 8rem;
+    border-top: var(--line);
+  }
+}
+.groq-workspace pre,
+.source-editor textarea,
+.source-lines {
+  font: 0.8125rem / 1.5rem var(--font-mono);
+  /* Keep the native caret and painted source aligned on touch keyboards. */
+  @media (pointer: coarse) {
+    font-size: 1rem;
+  }
+  letter-spacing: normal;
+  font-variant-ligatures: none;
+  tab-size: 2;
+  white-space: pre;
+}
+.source-layer {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  padding-top: 0.375rem;
+  left: var(--gutter);
+  pre {
+    transform: translateX(var(--scroll-x, 0));
+  }
+}
+.source-lines {
+  position: absolute;
+  z-index: 1;
+  right: 100%;
+  width: var(--gutter);
+  text-align: right;
+  background: var(--card);
+  color: var(--muted-foreground);
+  padding-right: 1rem;
+  font-size: 0.6875rem;
+}
+.source-editor textarea {
+  position: absolute;
+  left: var(--gutter);
+  width: calc(100% - var(--gutter));
+  height: 100%;
+  padding: 0.375rem 1rem 1rem 0;
+  resize: none;
+  outline: none;
+  color: transparent;
+  caret-color: var(--foreground);
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+}
+@media (forced-colors: active) {
+  .source-layer {
+    display: none;
+  }
+  .source-editor textarea {
+    color: CanvasText;
+  }
+}
+.groq-workspace {
+  [data-token="keyword"],
+  [data-token="key"],
+  [data-token="call"] {
+    color: var(--brand);
+  }
+  [data-token="param"],
+  [data-token="number"] {
+    color: var(--warning);
+  }
+  [data-token="string"] {
+    color: var(--success);
+  }
+  [data-token="comment"] {
+    color: var(--muted-foreground);
+  }
+}

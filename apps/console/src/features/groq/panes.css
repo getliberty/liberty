@@ -1,0 +1,54 @@
+.groq-panes {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--query-width) minmax(0, 1fr);
+}
+.pane-divider {
+  border: none;
+  height: 100%;
+  overflow: visible;
+  position: absolute;
+  inset-block: 0;
+  left: var(--query-width);
+  translate: -50% 0;
+  width: 10px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  display: grid;
+  place-items: center;
+  outline: none;
+  &::before,
+  &::after {
+    content: "";
+    grid-area: 1 / 1;
+    border-radius: 2px;
+    background: var(--border);
+    width: 1px;
+    height: 100%;
+    transition: background-color 120ms;
+  }
+  &::after {
+    height: 28px;
+    width: 3px;
+    background: var(--input);
+  }
+  &:is(:hover, :focus-visible, :active) {
+    &::before,
+    &::after {
+      background: var(--brand);
+    }
+    &::before {
+      width: 2px;
+    }
+  }
+}
+@container (max-width: 43rem) {
+  .groq-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pane-divider {
+    display: none;
+  }
+}

@@ -1,0 +1,114 @@
+@reference "../../app/theme.css";
+
+@layer components {
+  .telemetry-panel {
+    @apply overflow-hidden rounded-xl border bg-card tabular-nums;
+  }
+  .capacity-gauge {
+    @apply grid cursor-pointer grid-rows-[auto_1fr_auto_auto] gap-1.5 bg-card px-3 py-4 text-left transition-colors @xs:px-4 @4xl:px-5;
+    outline-offset: -2px;
+    &:hover {
+      @apply bg-accent;
+    }
+    &[aria-expanded="true"] {
+      @apply bg-brand-subtle/50;
+      box-shadow: inset 0 2px var(--color-brand);
+      svg {
+        @apply text-brand;
+        rotate: 180deg;
+      }
+    }
+  }
+  .capacity-track {
+    @apply my-1 h-1 overflow-hidden rounded-full bg-border;
+    span {
+      @apply block h-full origin-left rounded-full bg-current transition-transform duration-300;
+    }
+  }
+  .history {
+    @apply grid gap-4 border-t px-4 py-4 text-xs text-muted-foreground @4xl:px-5;
+  }
+  .history-plot {
+    @apply relative mr-1 my-1 ml-12 h-28 border-b text-brand @3xl:h-32;
+    .history-scale {
+      @apply absolute -left-12 -inset-y-2 flex w-10 flex-col justify-between text-right text-2xs text-muted-foreground;
+    }
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0 calc(25% - 1px),
+      var(--border) calc(25% - 1px) 25%
+    );
+    svg,
+    input {
+      @apply absolute inset-0 size-full;
+    }
+    input {
+      @apply cursor-crosshair opacity-0;
+    }
+    &:has(:focus-visible) {
+      @apply outline-2 outline-offset-4 outline-ring;
+    }
+    & > span {
+      @apply pointer-events-none absolute inset-y-0 w-px bg-brand/40;
+      i {
+        @apply absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-brand ring-2 ring-card;
+      }
+    }
+  }
+}
+
+@layer components {
+  .history-tip {
+    @apply absolute top-0 left-2 hidden rounded-lg border bg-popover px-3 py-2 text-muted-foreground whitespace-nowrap shadow-popover @sm:block;
+    &[data-flip="true"] {
+      @apply right-2 left-auto;
+    }
+    &[data-high="true"] {
+      @apply top-auto bottom-0;
+    }
+    strong {
+      @apply mt-0.5 block text-sm font-medium text-popover-foreground;
+    }
+  }
+  .history-picker,
+  .history-caption {
+    @apply flex flex-wrap items-center justify-between gap-2 px-4 py-3 @4xl:px-5;
+  }
+  .history-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) auto;
+    flex-wrap: nowrap;
+  }
+  .history-caption {
+    @apply border-t bg-muted/30 text-xs text-muted-foreground;
+  }
+  .history-notice {
+    @apply border-t px-4 py-6 text-sm text-muted-foreground wrap-anywhere @4xl:px-5;
+  }
+  .history-period {
+    @apply ml-12 flex flex-wrap justify-between gap-x-2 text-2xs;
+  }
+  .history[data-retained="true"] .history-period {
+    @apply ml-16;
+  }
+  .history[data-retained="true"] .history-plot {
+    @apply ml-16 h-40;
+    .history-scale {
+      @apply -left-16 w-14;
+    }
+  }
+}
+@layer components {
+  .memory-breakdown {
+    @apply grid gap-2 border-t px-4 py-3 text-xs text-muted-foreground @4xl:px-5;
+    dl {
+      @apply grid gap-x-4 gap-y-3 @xs:grid-cols-2 @3xl:grid-cols-4;
+    }
+    dd {
+      @apply mt-1 text-[0.8125rem] font-medium text-foreground;
+    }
+    p {
+      @apply leading-relaxed;
+    }
+  }
+}

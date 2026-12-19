@@ -1,0 +1,20 @@
+[package]
+name = "storage-spike"
+description = "Risk spike: GROQ-shaped queries on PostgreSQL 18 at 1M documents against the go/no-go numbers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+hdrhistogram.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

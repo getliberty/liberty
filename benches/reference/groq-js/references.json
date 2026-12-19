@@ -1,0 +1,31 @@
+{
+  "query": "count(*[references($ids)])",
+  "lists": [
+    {
+      "name": "one",
+      "authors": 1,
+      "copies": 1,
+      "digest": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+      "name": "eight",
+      "authors": 8,
+      "copies": 1,
+      "digest": "b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9"
+    },
+    {
+      "name": "large",
+      "authors": 1024,
+      "copies": 1,
+      "digest": "bfa0ec8bdf2946547879d50a68687ea32e2fa628db187357415858b633d194d9"
+    },
+    {
+      "name": "repeated",
+      "authors": 1,
+      "copies": 1024,
+      "digest": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    }
+  ],
+  "shared": "count(*[references(*[_type == \"author\" && n < 4000]._id)])",
+  "shared_digest": "1bc3201a9f24a2fe48f634f90d406aaf6cbf5e36e292870ecba98d74b065ee1b"
+}

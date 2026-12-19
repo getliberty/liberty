@@ -1,0 +1,267 @@
+{
+  "config": {
+    "projects": [
+      {
+        "name": "chromium"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "comments/inline.spec.ts",
+      "file": "comments/inline.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Inline comments:",
+          "file": "comments/inline.spec.ts",
+          "line": 78,
+          "column": 6,
+          "specs": [
+            {
+              "title": "should create and resolve inline comment",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "37ddb675a4369bc2d80e-17c9ce92bcc7b05ecb3e",
+              "file": "comments/inline.spec.ts",
+              "line": 79,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "desk/document.spec.ts",
+      "file": "desk/document.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [
+        {
+          "title": "opens a document",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a1",
+          "file": "desk/document.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "retries until green",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a2",
+          "file": "desk/document.spec.ts",
+          "line": 20,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "Nested",
+          "file": "desk/document.spec.ts",
+          "line": 30,
+          "column": 6,
+          "specs": [],
+          "suites": [
+            {
+              "title": "Deeper",
+              "file": "desk/document.spec.ts",
+              "line": 31,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "is skipped",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "not on this platform"
+                        }
+                      ],
+                      "expectedStatus": "skipped",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "a3",
+                  "file": "desk/document.spec.ts",
+                  "line": 32,
+                  "column": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "pte/known.spec.ts",
+      "file": "pte/known.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [
+        {
+          "title": "known bug",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [
+                {
+                  "type": "issue",
+                  "description": "https://github.com/sanity-io/sanity/issues/15261"
+                },
+                {
+                  "type": "fail"
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "b5",
+          "file": "pte/known.spec.ts",
+          "line": 5,
+          "column": 3
+        },
+        {
+          "title": "known bug, fixed now",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "saving races the navigation"
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "b10",
+          "file": "pte/known.spec.ts",
+          "line": 10,
+          "column": 3
+        }
+      ],
+      "suites": [
+        {
+          "title": "Serial",
+          "file": "pte/known.spec.ts",
+          "line": 20,
+          "column": 6,
+          "specs": [
+            {
+              "title": "first fails",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b21",
+              "file": "pte/known.spec.ts",
+              "line": 21,
+              "column": 3
+            },
+            {
+              "title": "never runs",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b30",
+              "file": "pte/known.spec.ts",
+              "line": 30,
+              "column": 3
+            }
+          ],
+          "suites": []
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "expected": 0,
+    "skipped": 4,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,8 @@
+//! The crate's one error type.
+
+/// Everything that can go wrong in `liberty-{name}`.
+#[derive(Debug, thiserror::Error)]
+pub enum Error {}
+
+/// `Result` with this crate's [`Error`].
+pub type Result<T> = std::result::Result<T, Error>;

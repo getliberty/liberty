@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="nextest-run" tests="4" skipped="0" failures="1" errors="0" uuid="d817c859-318c-46aa-9fb9-052a969801ca" timestamp="2026-12-02T15:00:35.490+01:00" time="0.021">
+    <testsuite name="liberty-core" tests="3" skipped="0" errors="0" failures="1">
+        <testcase name="id::tests::parses_document_id" classname="liberty-core" timestamp="2026-12-02T15:00:35.491+01:00" time="0.010"/>
+        <testcase name="rev::tests::rejects_empty_rev" classname="liberty-core" timestamp="2026-12-02T15:00:35.491+01:00" time="0.011">
+            <failure message="thread &apos;rev::tests::rejects_empty_rev&apos; panicked at crates/liberty-core/src/rev.rs:42:9" type="test failure with exit code 101">thread &apos;rev::tests::rejects_empty_rev&apos; panicked at crates/liberty-core/src/rev.rs:42:9:
+assertion failed: Rev::parse(&quot;&quot;).is_err()</failure>
+            <system-out></system-out>
+            <system-err>note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace</system-err>
+        </testcase>
+        <testcase name="rev::tests::retried" classname="liberty-core" timestamp="2026-12-02T15:00:35.491+01:00" time="0.020">
+            <flakyFailure message="thread &apos;rev::tests::retried&apos; panicked" type="test failure with exit code 101" timestamp="2026-12-02T15:00:35.491+01:00" time="0.010">thread &apos;rev::tests::retried&apos; panicked</flakyFailure>
+        </testcase>
+    </testsuite>
+    <testsuite name="xtask::bin/xtask" tests="1" skipped="0" errors="0" failures="0">
+        <testcase name="cli::tests::parses" classname="xtask::bin/xtask" timestamp="2026-12-02T15:00:35.491+01:00" time="0.001"/>
+    </testsuite>
+</testsuites>

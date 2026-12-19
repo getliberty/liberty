@@ -1,0 +1,17 @@
+//! FIXME(scaffold): one sentence: what `liberty-{name}` is.
+//!
+//! # Architecture
+//! FIXME(scaffold): what it owns, what it deliberately does not do, entry points.
+//!
+//! ## Invariants
+//! - none yet (review)
+//!
+//! ## API boundary
+//! Public: `Error`, `Result`. Everything else is `pub(crate)`.
+//!
+//! ## Testing
+//! Narrowest loop: `cargo nextest run -p liberty-{name} -E 'test(<name>)'`.
+
+mod error;
+
+pub use error::{Error, Result};

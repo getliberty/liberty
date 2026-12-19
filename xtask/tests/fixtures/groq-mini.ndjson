@@ -1,0 +1,7 @@
+{"_id":"inline","_type":"dataset","name":"inline","documents":[{"_id":"a","_type":"doc","n":1}],"url":"file://inline.yml"}
+{"_id":"external","_type":"dataset","name":"external","url":"file://{FIXTURE_DIR}/groq-mini-docs.ndjson"}
+{"_id":"t-valid","_type":"test","name":"count","filename":"function/count.yml","query":"count(*)","result":1,"valid":true,"params":null,"dataset":{"_ref":"inline","_type":"reference"},"features":[]}
+{"_id":"t-invalid","_type":"test","name":"broken","filename":"syntax/broken.yml","query":"*[","result":null,"valid":false,"params":null,"dataset":{"_ref":"inline","_type":"reference"},"features":[]}
+{"_id":"t-legacy","_type":"test","name":"old","filename":"legacy/old.yml","query":"1 < null","result":false,"valid":true,"params":null,"version":"0.1","dataset":{"_ref":"inline","_type":"reference"},"features":[]}
+{"_id":"t-modern","_type":"test","name":"external ids","filename":"expr/external.yml","query":"*._id","result":["x","y"],"valid":true,"params":{"p":1},"version":">= 1.0","dataset":{"_ref":"external","_type":"reference"},"features":[]}
+{"_id":"t-future","_type":"test","name":"future","filename":"expr/future.yml","query":"1","result":1,"valid":true,"params":null,"version":">= 9.0","dataset":{"_ref":"inline","_type":"reference"},"features":[]}

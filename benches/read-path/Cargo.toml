@@ -1,0 +1,34 @@
+[package]
+name = "read-path"
+description = "Read-path p99 workloads at 1M documents, through HTTP and PgSource (M1 task R6)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bench-support = { path = "../bench-support" }
+bytes.workspace = true
+clap.workspace = true
+hdrhistogram.workspace = true
+http.workspace = true
+http-body-util.workspace = true
+hyper-util.workspace = true
+liberty-auth = { path = "../../crates/liberty-auth" }
+liberty-core = { path = "../../crates/liberty-core" }
+liberty-groq = { path = "../../crates/liberty-groq" }
+liberty-store = { path = "../../crates/liberty-store" }
+liberty-testkit = { path = "../../crates/liberty-testkit" }
+percent-encoding.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+stats_alloc.workspace = true
+storage-spike = { path = "../storage-spike" }
+time.workspace = true
+tokio.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,36 @@
+# The pinned upstream suites (`xtask::upstream::SuiteLock`): exactly the
+# suites of `xtask::suites::ALL`. `source` says how a pin is fetched; a
+# release asset's sha256 is recorded by `cargo xtask upstream bump`.
+
+[suites.groq-suite]
+repo = "sanity-io/groq-test-suite"
+rev = "v1.0.5"
+# The GROQ version the suite's cases are judged against.
+groq_version = "1.2.0"
+source = { kind = "github-release-asset", name = "suite.ndjson", sha256 = "895b105184c699e024f5242324f16c7cc24b90481f0779957970791501fbd46b" }
+
+[suites.studio-e2e]
+repo = "sanity-io/sanity"
+rev = "bfcd78886fa8fe51f15c980a8d0d9e536b993eb9"
+source = { kind = "git-rev" }
+
+# `@sanity/image-url` at the version the pinned Studio resolves (2.2.0, tag
+# `v2.2.0`): the URLs its own tests expect, parsed by `liberty-image`.
+[suites.image-url]
+repo = "sanity-io/image-url"
+rev = "1c4486a226836092563ac573b0560db7d7fb2756"
+source = { kind = "git-rev" }
+
+# `@sanity/client` 8.17.0. Each suite owns
+# its checkout: `client-unit` replays the requests its mocked tests send
+# (contract stage), `client-integration` runs its live integration tests
+# against Liberty. Bump both together: they read the same release.
+[suites.client-unit]
+repo = "sanity-io/client"
+rev = "58296fe1ed2bdbf716e0398be2f9cf642fe1183c"
+source = { kind = "git-rev" }
+
+[suites.client-integration]
+repo = "sanity-io/client"
+rev = "58296fe1ed2bdbf716e0398be2f9cf642fe1183c"
+source = { kind = "git-rev" }

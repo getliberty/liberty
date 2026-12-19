@@ -1,0 +1,36 @@
+[package]
+name = "write-path"
+description = "Decision harness for the write path (D* vs single writer A) and the document storage layout (M2 task G1, write-path design §9/§12/§13)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bench-support = { path = "../bench-support" }
+clap.workspace = true
+futures-util.workspace = true
+hdrhistogram.workspace = true
+liberty-core = { path = "../../crates/liberty-core" }
+liberty-groq = { path = "../../crates/liberty-groq" }
+liberty-mendoza = { path = "../../crates/liberty-mendoza" }
+liberty-mutate = { path = "../../crates/liberty-mutate" }
+liberty-store = { path = "../../crates/liberty-store" }
+liberty-value = { path = "../../crates/liberty-value" }
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+toml.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

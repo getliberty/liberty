@@ -1,0 +1,15 @@
+[package]
+name = "assets-http"
+description = "HTTP load workloads of the asset CDN and upload (M4 workloads H1-H4), against imgproxy as the reference."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+hdrhistogram.workspace = true
+
+[lints]
+workspace = true

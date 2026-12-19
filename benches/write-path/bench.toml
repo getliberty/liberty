@@ -1,0 +1,75 @@
+# The dedicated PostgreSQL servers of the write-path decision bench (M2 task
+# G1b), defined once: the container (`--server bench`, `compose.yaml`, compose
+# project `liberty-bench`) and the native host cluster (`--server native`,
+# G1b's certifying server). `write-path --server <s> server up|down` creates
+# and removes them; never the shared dev container. Server settings for both
+# are in `postgres.conf` next to this file.
+
+[postgres]
+# Pinned by digest (PG_VERSION 18.7-1.pgdg13+5): the certifying numbers
+# name this exact server build.
+image = "postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+# Host port. Not in deploy/dev/devenv.toml: that file is parsed with
+# `deny_unknown_fields` by xtask::devenv (owned elsewhere); moving this table
+# there is proposed in the G1a report.
+port = 55433
+user = "bench"
+password = "bench"
+database = "bench"
+# Fixed resources, so a run is reproducible on the same host.
+cpus = "6"
+memory = "8g"
+
+# When a run is quiet enough to certify (WPD §12 condition 1, performance.md
+# busy-machine rule). Checked by `preflight` and before/after every
+# repetition with `--certify`; a run that misses them is discarded. During
+# the run, foreign host processes are sampled once a second
+# (`bench_support::foreign`, its own limit) and must stay quiet too.
+[quiet]
+# 1-minute load average before a run (WPD §12.1).
+max_load_before = 1.0
+# 1-minute load average at the end of a run (owner ruling for G1b: 1.5; it
+# includes the run's own client and server, so it is looser than before).
+max_load_after = 1.5
+# Summed CPU% of every container outside `liberty-bench` (they run inside
+# the Docker VM, which the per-process sampler cannot see into).
+max_foreign_cpu_percent = 5.0
+
+# The native cluster (coordinator ruling for G1b: the container's fsync failed
+# the storage gate). `server up` runs `initdb` into `data_dir` with
+# `postgres.conf` included, then this cluster's port, socket and the host's
+# durable `wal_sync_method` (fsync_writethrough on macOS); `pg_ctl` starts and
+# stops it. Role, password and database are `[postgres]`'s.
+[native]
+# PostgreSQL 18's binaries (initdb, pg_ctl, postgres, psql, createdb,
+# pg_test_fsync). Missing: `brew install postgresql@18`, or point this at them.
+pg_bin = "/opt/homebrew/opt/postgresql@18/bin"
+# Its own port: not the dev server's nor the container's.
+port = 55434
+# Relative to the workspace root; removed by `server down` (only when it holds
+# the marker file `server up` wrote).
+data_dir = "target/write-path-pg"
+# Clients connect over this Unix socket (WPD §12 condition 3). Short and
+# absolute: macOS caps a socket path at 103 bytes.
+socket_dir = "/tmp/liberty-write-path-pg"
+
+# The storage gate (harness thresholds). The server's flush is `pg_test_fsync` (one 8 kB
+# write) with the server's `wal_sync_method` on its data disk; the host's is
+# the OS's durable flush (fsync_writethrough on macOS, fdatasync on Linux).
+# `--certify` refuses outside these bounds.
+[fsync]
+# Upper bound, ms per flush: slower and fsync, not the design, decides.
+max_server_flush_ms = 10.0
+# Containers only: the server's flush over the host's durable flush, at most.
+max_ratio_to_host = 2.0
+# Durability sanity floor, ms per flush, for every server: 5 µs. A
+# power-loss-protected NVMe drive acknowledges a durable flush in 20-40 µs,
+# so real durable hardware is never refused; below 5 µs the write cannot have
+# left the host (a page-cache write with the flush ignored or faked).
+min_flush_ms = 0.005
+# Containers only: the server's flush over the host's durable flush, at
+# least; far below it, the flush stopped at the VM's cache. A native server's
+# disk is the host's (one measurement), so no ratio applies to it.
+min_ratio_to_host = 0.25
+# The end-of-run measurement over the start's (either way), at most.
+max_drift_ratio = 1.5

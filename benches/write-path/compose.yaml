@@ -1,0 +1,32 @@
+# The dedicated PostgreSQL 18 server of the write-path decision bench.
+# Never the shared dev container: its own compose project, port and volume.
+# `cargo run -p write-path --release -- server up|down` runs this file with
+# every value below taken from bench.toml (the one definition); by hand, every
+# variable must be set, `docker compose` refuses otherwise. `down` removes
+# only this project's container and volume (no `--remove-orphans`).
+name: liberty-bench
+
+services:
+  postgres:
+    image: ${LIBERTY_BENCH_PG_IMAGE:?set by `write-path server up` from bench.toml}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    environment:
+      POSTGRES_USER: ${LIBERTY_BENCH_PG_USER:?set by `write-path server up` from bench.toml}
+      POSTGRES_PASSWORD: ${LIBERTY_BENCH_PG_PASSWORD:?set by `write-path server up` from bench.toml}
+      POSTGRES_DB: ${LIBERTY_BENCH_PG_DATABASE:?set by `write-path server up` from bench.toml}
+    ports:
+      - "127.0.0.1:${LIBERTY_BENCH_PG_PORT:?set by `write-path server up` from bench.toml}:5432"
+    volumes:
+      - bench-data:/var/lib/postgresql
+      - ./postgres.conf:/etc/postgresql/postgresql.conf:ro
+    cpus: ${LIBERTY_BENCH_PG_CPUS:?set by `write-path server up` from bench.toml}
+    mem_limit: ${LIBERTY_BENCH_PG_MEMORY:?set by `write-path server up` from bench.toml}
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  bench-data:

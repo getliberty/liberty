@@ -1,0 +1,1549 @@
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > all the params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > async cannot noWrite#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > can apply generics to type returned document value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > can cannot apply generics to async request since it returns _id only#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > can create new document with id#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > can create new document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > can instruct existing document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: GENERATE > providing both documentId & targetDocument should not compile#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > all the params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > async cannot noWrite#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > can apply generics to type returned document value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > can cannot apply generics to async request since it returns _id only#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > can create new document with id#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > can create new document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > can patch existing document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PATCH > providing both documentId & targetDocument should not compile#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PROMPT > all the params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PROMPT > can ask for json#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PROMPT > can use instruction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: PROMPT > requires documentId for field and document params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSFORM > all the params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSFORM > async cannot noWrite#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSFORM > can apply generics to type returned document value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSFORM > can cannot apply generics to async request since it returns _id only#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSFORM > can create new document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSFORM > can transform existing document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSLATE > all the params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSLATE > async cannot noWrite#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSLATE > can apply generics to type returned document value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSLATE > can cannot apply generics to async request since it returns _id only#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSLATE > can create new document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/agentActions.test.ts::AGENT ACTION: TRANSLATE > can tanslate existing document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 1 > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 2025-03-25 > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: X > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: undefined > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 1 > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 2025-03-25 > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: X > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: undefined > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 1 > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 2025-03-25 > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: X > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.node.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: undefined > uploads images using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > executes transaction using resource path when commit() is called#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > fetch: perspective#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 1 > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 1 > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 1 > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 1 > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 1 > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 1 > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 2025-03-25 > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 2025-03-25 > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 2025-03-25 > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 2025-03-25 > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 2025-03-25 > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: 2025-03-25 > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: X > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: X > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: X > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: X > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: X > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: X > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: undefined > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: undefined > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: undefined > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: undefined > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: undefined > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: canvas:theResourceId > API Version: undefined > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 1 > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 1 > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 1 > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 1 > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 1 > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 1 > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 2025-03-25 > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 2025-03-25 > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 2025-03-25 > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 2025-03-25 > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 2025-03-25 > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: 2025-03-25 > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: X > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: X > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: X > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: X > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: X > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: X > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: undefined > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: undefined > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: undefined > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: undefined > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: undefined > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dashboard:theResourceId > API Version: undefined > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: 1 > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "unpassable: query-perspective-list"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: 1 > mutate: patch#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: 1 > mutate: transaction#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: 2025-03-25 > mutate: patch#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: 2025-03-25 > mutate: transaction#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: X > mutate: patch#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: X > mutate: transaction#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: undefined > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "unpassable: query-perspective-list"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: undefined > mutate: patch#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: dataset:myProjectId.myDatasetName > API Version: undefined > mutate: transaction#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 1 > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 1 > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 1 > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 1 > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 1 > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 1 > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 2025-03-25 > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 2025-03-25 > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 2025-03-25 > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 2025-03-25 > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 2025-03-25 > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: 2025-03-25 > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: X > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: X > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: X > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: X > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: X > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: X > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: undefined > Perspective: foo,bar > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: undefined > Perspective: raw > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: undefined > Perspective: undefined > fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: undefined > mutate: create#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: undefined > mutate: patch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/config.test.ts::base client > resource client > resource variants > Resource: media-library:theResourceId > API Version: undefined > mutate: transaction#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/data.documents.test.ts::fetching documents > can query for single document using resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/data.mutations.test.ts::mutations > action() accepts optional parameters#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.mutations.test.ts::mutations > action() handles undefined optional parameters gracefully#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.mutations.test.ts::mutations > action() performs multiple operations#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.mutations.test.ts::mutations > action() performs single operation#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.mutations.test.ts::mutations > action() performs variant definition operations#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.mutations.test.ts::mutations > action() performs variant document operations in a content release#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.mutations.test.ts::mutations > action() performs variant document operations#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can create version of a document with publishedId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can create version of a document with releaseId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can create version using baseId and releaseId with ifBaseRevisionId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can create version using baseId and releaseId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can create version using baseId with additional options#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can create version using only document._id#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can create version with additional options#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > can derive publishedId from a draft document ID#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > creates draft version when baseId is provided but releaseId is missing#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > handles errors when creating versions using baseId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/data.requests.test.ts::createVersion() > handles errors when creating versions#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/http.node.test.ts::listeners connect to listen resource configured endpoint, emits events#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.node.test.ts::mediaLibrary (node) > assets.upload() with metadata options#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.test.ts::mediaLibrary > can delete media library assets using mutations#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.test.ts::mediaLibrary > fetch() works with resource config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.test.ts::mediaLibrary > video.getPlaybackInfo with GDR asset identifier#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.test.ts::mediaLibrary > video.getPlaybackInfo with partial transformation options#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.test.ts::mediaLibrary > video.getPlaybackInfo with signed/secured response#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.test.ts::mediaLibrary > video.getPlaybackInfo with string asset identifier#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/mediaLibrary.test.ts::mediaLibrary > video.getPlaybackInfo with transformation options#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/client/patch.test.ts::patch ops > commit() returns promise#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/patch.test.ts::patch ops > executes patch when commit() is called#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/patch.test.ts::patch ops > executes patch with auto generate key option if specified commit()#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/patch.test.ts::patch ops > executes patch with given token override commit() is called#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/patch.test.ts::patch ops > executes patch with request tag when commit() is called with tag#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/patch.test.ts::patch ops > patch can be created without client and passed to mutate()#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/patch.test.ts::patch ops > returns patched document by default#0"
+status = "fail"
+reason = "unpassable: patch-missing-document"
+
+[[case]]
+id = "client-unit:test/client/projects.test.ts::PROJECTS > does not retry a request with a body and no method (sent as POST)#0"
+status = "fail"
+reason = "unpassable: project-post"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::discardVersion() > can discard a release version of a document#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::discardVersion() > can discard draft version of a document with publishedId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::discardVersion() > can discard version with purge option set to true#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::discardVersion() > handles errors when discarding versions#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > can replace version using document with _id and publishedId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > can replace version using only document with _id#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > can replace version with draft document and publishedId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > can replace version with matching document, publishedId and releaseId#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > can use document with existing _id#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > can use publishedId to generate draft ID with no document._id#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > combines publishedId and releaseId to create version ID#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::replaceVersion() > handles network errors gracefully#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::unpublishVersion() > can unpublish a release version of a document#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::unpublishVersion() > can unpublish a version with additional options#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/client/urls.test.ts::unpublishVersion() > throws when data request fails#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > applies the request tag prefix on every write and on fetch#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > applies the request tag prefix on every write and on fetch#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > applies the request tag prefix on every write and on fetch#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > applies the request tag prefix on every write and on fetch#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > applies the request tag prefix on every write and on fetch#4"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > cancels a fetch with an abort controller signal#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > cancels a write with an abort controller signal#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > creates comments with an explicit id, threadId and context#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > creates comments with resource query parameters and write options#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > creates field and inline selection comments#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > creates field and inline selection comments#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > creates field and inline selection comments#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > creates field and inline selection comments#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > creates replies with parentCommentId#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > falls back to a POST for a query too large for the URL#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > fetches comment documents with a GROQ query and params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > fetches comments with a projection#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > forwards the transaction id on every write#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > forwards the transaction id on every write#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > forwards the transaction id on every write#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > forwards the transaction id on every write#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > forwards token and header request options#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > forwards token and header request options#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > honors the timeout request option#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > maps update, delete, and reaction requests#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > maps update, delete, and reaction requests#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > maps update, delete, and reaction requests#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > maps update, delete, and reaction requests#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > moves params into the body when falling back to a POST#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > rejects when a write response carries no comment document#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > rejects when a write response carries no comment document#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > rejects when a write response carries only replies#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > resolves delete with no document ids when nothing matched#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > returns the comment when a status change cascades to replies (comment first)#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > returns the comment when a status change cascades to replies (reply first)#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > returns the deleted comment and reply ids#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > sends a query that still fits in the URL as a GET#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > sends the client version on writes but not on queries#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > sends the client version on writes but not on queries#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > supports the observable comments namespace#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > supports the observable comments namespace#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > supports the observable comments namespace#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > supports the observable comments namespace#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > supports the observable comments namespace#4"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > supports the observable comments namespace#5"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > updates and clears the anchor of an existing comment#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > updates and clears the anchor of an existing comment#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > updates and clears the anchor of an existing comment#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > updates and clears the anchor of an existing comment#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > updates and clears the anchor of an existing comment#4"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > updates and clears the anchor of an existing comment#5"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > updates the message of an existing comment#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > uses an explicit resource over projectId/dataset and stays on the global API host#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/collaborationCommentsClient.test.ts::collaboration.comments > uses resource query parameters#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > a failed signed-URL PUT rejects and never syncs#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > a refused sync rejects with the staged upload id, so the sync can be retried#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > a refused sync rejects with the staged upload id, so the sync can be retried#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > createFileSource adds the source without the file, uploads it, and returns both#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > createFileSource adds the source without the file, uploads it, and returns both#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > createFileSource adds the source without the file, uploads it, and returns both#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > createFileSource deletes the source again when the upload fails#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > createFileSource deletes the source again when the upload fails#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > createFileSource deletes the source again when the upload fails#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > uploadFile stages the upload, PUTs the bytes to the signed URL, and syncs with it#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context file uploads > uploadFile stages the upload, PUTs the bytes to the signed URL, and syncs with it#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > build and jobs use the configured knowledge base#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > build and jobs use the configured knowledge base#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > knowledgeBases and mcpEndpoints call the routes the old methods called#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > knowledgeBases and mcpEndpoints call the routes the old methods called#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > knowledgeBases and mcpEndpoints call the routes the old methods called#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > knowledgeBases and mcpEndpoints call the routes the old methods called#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > knowledgeBases and mcpEndpoints call the routes the old methods called#4"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context namespaces kept for Sanity CLI 8.27 and earlier > mcpEndpoints.list reads the endpoint documents with GROQ, as before#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > isContextApiError rejects errors without a Context API error body#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > rejects with the API error#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > requestBytes resolves with the bytes, unparsed even when they are JSON#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > sends the header parameters the spec declares#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > sends the method, the encoded path parameters, the query and the JSON body#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > sends the method, the encoded path parameters, the query and the JSON body#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > surfaces the experimental API warning unless it is ignored#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > surfaces the experimental API warning unless it is ignored#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > takes the knowledge base from params over the configured resource#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > takes the organization from context.organizationId#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextClient.test.ts::context.request > the observable client sends the same request#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextStore.test.ts::context GROQ reads > fetches conversation documents with a GROQ query and params#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextStore.test.ts::context GROQ reads > listen opens an EventSource scoped to the organization and emits mutation events#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/contextStore.test.ts::context GROQ reads > switches to POST past the GET size limit, keeping the organization in the path#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackFailure > posts an empty failure when given nothing#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackFailure > posts the failure fields as given#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackFailure > reports an Error by its message and stack frames#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackFailure > reports an Error without a stack by its message alone#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackFailure > the observable client emits undefined and completes#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > encodes the callback id into a single path segment#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > needs no project, dataset, token or stack#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > posts the result as the JSON body and resolves with undefined#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > rejects when the callback is unknown#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > sends a boolean as a JSON value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > sends a number as a JSON value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > sends a string as a JSON value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > sends no result as a JSON value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > sends null as a JSON value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.callbackSuccess > the observable client emits undefined and completes#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > a per-call organizationId overrides the client config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > encodes the function and execution ids into single path segments#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > rejects when the execution is not found#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > rejects when the response carries no stopped execution#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > resolves with the stopped execution, including its stopTimestamp#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > scopes to the organization when `organizationId` is configured#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > sends the project scope headers by default#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/durables.test.ts::client.functions.durables.stopExecution > the observable client emits the stopped execution and completes#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > a per-call organizationId overrides the client config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > a per-call stackId overrides the client config#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > adds `sync=true` and resolves with the return value#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > defaults the payload to an empty object when no event is given#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > does not call the blueprints service#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > does not require a dataset#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > is available on the observable client#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > leaves `sync` off the wire when async is requested explicitly#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > organization scope does not require a projectId#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > posts the event payload to the function within the stack#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > resolves to undefined when the function returns nothing (204)#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > scopes to the organization when `organizationId` is configured#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > sends the project scope headers the services require#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/functions/invoke.test.ts::client.functions.invoke > surfaces a function error as a rejection#0"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/live.test.ts::.live.events() > uses non-project hostname for /check/cors when useProjectHostname is false#0"
+status = "fail"
+reason = "unpassable: live-events-global"
+
+[[case]]
+id = "client-unit:test/live.test.ts::.live.events() > works with global API endpoints#1"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/live.test.ts::.live.events() > works with global API endpoints#2"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/live.test.ts::.live.events() > works with global API endpoints#3"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-unit:test/warnings.test.ts::Client config warnings > warns about `baseId` only when `createVersion()` is given a document#0"
+status = "fail"
+reason = "unpassable: document-actions"
+
+[[case]]
+id = "client-unit:test/warnings.test.ts::Client config warnings > warns about `baseId` only when `createVersion()` is given a document#1"
+status = "fail"
+reason = "unpassable: document-actions"

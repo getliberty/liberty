@@ -1,0 +1,129 @@
+[[case]]
+id = 'studio-e2e:desk/inspectors.spec.ts::sanity/structure: document inspectors > open "Review changes" inspector'
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = 'studio-e2e:desk/inspectors.spec.ts::sanity/structure: document inspectors > open "Validation" inspector'
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:desk/inspectors.spec.ts::sanity/structure: document inspectors > open and close custom inspector"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:inputs/date.spec.ts::date input shows validation on entering date in the text field"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:inputs/datetime.spec.ts::datetime input shows validation on entering date in the textfield"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:inputs/reference.spec.ts::_strengthenOnPublish and _weak properties are removed when the reference and document are published"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:inputs/reference.spec.ts::_strengthenOnPublish and _weak properties exist when adding reference to a draft document"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:inputs/reference.spec.ts::only _strengthenOnPublish (not _weak) properties exist when adding reference to a document in a release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:pte/FullScreenBackwardsSelect.spec.ts::Portable Text Input - Fullscreen Backwards Select"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:pte/NavigateAwayAfterTyping.spec.ts::Portable Text Input - navigating away after typing > saves text typed into a new block when navigating to another document right away"
+status = "skip"
+reason = "upstream expects failure (test.fail): https://github.com/sanity-io/sanity/issues/15261"
+
+[[case]]
+id = "studio-e2e:releases/revert/revertASAP.spec.ts::Revert ASAP > publish ASAP release, when reverted, should be ASAP release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/revert/revertASAP.spec.ts::Revert ASAP > schedule ASAP release, unschedule, publish. When reverted, should be ASAP release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/revert/revertASAP.spec.ts::Revert ASAP > schedule ASAP release, wait for it to be published. When reverted, should be ASAP release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/revert/revertSchedule.spec.ts::Revert Scheduled > publish Scheduled release, when reverted, should be ASAP release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/revert/revertSchedule.spec.ts::Revert Scheduled > schedule Scheduled release, wait for it to be published. When reverted, should be ASAP release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/revert/revertUndecided.spec.ts::Revert Undecided > publish Undecided release, when reverted, should be ASAP release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/revert/revertUndecided.spec.ts::Revert Undecided > schedule Undecided release, wait for it to be published. When reverted, should be ASAP release"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/unarchive/unarchiveASAP.spec.ts::Unarchive ASAP > Initially ASAP release type should be ASAP type"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/unarchive/unarchiveASAP.spec.ts::Unarchive ASAP > Initially ASAP when set to a scheduled time, then archived and unarchived should be Scheduled release type"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/unarchive/unarchiveScheduled.spec.ts::Unarchive Scheduled > Initially scheduled release should be scheduled release type when unarchived"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/unarchive/unarchiveUndecided.spec.ts::Unarchive Undecided > Initially Undecided release type should be ASAP type"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:releases/unarchive/unarchiveUndecided.spec.ts::Unarchive Undecided > Initially Undecided when set to a scheduled time, then archived and unarchived should be Scheduled release type"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:tree-editing/TreeEditingBasicInteraction.spec.ts::basic - main document action"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:tree-editing/TreeEditingBasicInteraction.spec.ts::basic - open and close"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:tree-editing/TreeEditingNavigation.spec.ts::navigation - breadcrumb"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"
+
+[[case]]
+id = "studio-e2e:tree-editing/TreeEditingNavigation.spec.ts::navigation - tree sidebar"
+status = "skip"
+reason = "skipped upstream (test.skip or test.fixme, no reason given)"

@@ -1,0 +1,398 @@
+{
+  "probe": "cdn-focal-point",
+  "settles": "image-url `builder > all params 1`, `skips hotspot/crop if focal point specified 1`; image CDN fixture `fp-out-of-range` (docs/research/image-cdn-fixtures.md)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: upload the patterned 400x200 JPEG",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2021-06-07/assets/images/<dataset>",
+        "upload": {
+          "file": "focal-400x200.jpg",
+          "contentType": "image/jpeg"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "document": {
+            "_createdAt": "<time>",
+            "_id": "image-<asset:1>-400x200-jpg",
+            "_rev": "<rev:1>",
+            "_type": "sanity.imageAsset",
+            "_updatedAt": "<time>",
+            "assetId": "<asset:1>",
+            "extension": "jpg",
+            "metadata": {
+              "_type": "sanity.imageMetadata",
+              "blurHash": "MHHV9~2t|eFxwzqTWBjtaejthXfjfQfjfQ",
+              "dimensions": {
+                "_type": "sanity.imageDimensions",
+                "aspectRatio": 2,
+                "height": 200,
+                "width": 400
+              },
+              "hasAlpha": false,
+              "isOpaque": true,
+              "lqip": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAKABQDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABgcA/8QAJBAAAQIEBQUAAAAAAAAAAAAAAQACBQYhIwMRIlGhEhMxMpH/xAAXAQADAQAAAAAAAAAAAAAAAAAEBQYH/8QAHREAAgIBBQAAAAAAAAAAAAAAAAQBBgMCBRESIf/aAAwDAQACEQMRAD8AGQ6STS3wlEOkk0t8KgQ9jOr1b52SiGsZp0t+IZzec5P16ws+E5wJKPbFsrKxtaAxuQApsskOqwMxPBqGOwM9YP/Z",
+              "palette": {
+                "_type": "sanity.imagePalette",
+                "darkMuted": {
+                  "_type": "sanity.imagePaletteSwatch",
+                  "background": "#29474f",
+                  "foreground": "#fff",
+                  "population": 0.6,
+                  "title": "#fff"
+                },
+                "darkVibrant": {
+                  "_type": "sanity.imagePaletteSwatch",
+                  "background": "#7c3013",
+                  "foreground": "#fff",
+                  "population": 3,
+                  "title": "#fff"
+                },
+                "dominant": {
+                  "_type": "sanity.imagePaletteSwatch",
+                  "background": "#178bf2",
+                  "foreground": "#fff",
+                  "population": 3.58,
+                  "title": "#fff"
+                },
+                "lightMuted": {
+                  "_type": "sanity.imagePaletteSwatch",
+                  "background": "#e0dfdd",
+                  "foreground": "#000",
+                  "population": 3.37,
+                  "title": "#000"
+                },
+                "lightVibrant": {
+                  "_type": "sanity.imagePaletteSwatch",
+                  "background": "#88a8ef",
+                  "foreground": "#000",
+                  "population": 3.48,
+                  "title": "#fff"
+                },
+                "muted": {
+                  "_type": "sanity.imagePaletteSwatch",
+                  "background": "#50a99a",
+                  "foreground": "#fff",
+                  "population": 0.71,
+                  "title": "#fff"
+                },
+                "vibrant": {
+                  "_type": "sanity.imagePaletteSwatch",
+                  "background": "#178bf2",
+                  "foreground": "#fff",
+                  "population": 3.58,
+                  "title": "#fff"
+                }
+              },
+              "thumbHash": "4AcKNJqAh4dweHiIh3dwgAj4hw=="
+            },
+            "mimeType": "image/jpeg",
+            "originalFilename": "<asset:1>-400x200.jpg",
+            "path": "images/<projectId>/<dataset>/<asset:1>-400x200.jpg",
+            "sha1hash": "<asset:1>",
+            "size": 22363,
+            "uploadId": "<upload:1>",
+            "url": "https://cdn.sanity.io/images/<projectId>/<dataset>/<asset:1>-400x200.jpg"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "fp-x=10&fp-y=20: out of range, as image-url emits it",
+        "method": "GET",
+        "host": "cdn",
+        "path": "/images/<projectId>/<dataset>/<asset:1>-400x200.jpg",
+        "query": [
+          [
+            "fp-x",
+            "10"
+          ],
+          [
+            "fp-y",
+            "20"
+          ],
+          [
+            "w",
+            "100"
+          ],
+          [
+            "h",
+            "80"
+          ]
+        ],
+        "anonymous": true
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": "Bad Request",
+          "message": "Parameter \"fp-x\" must be between 0 and 1",
+          "statusCode": 400
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "fp-x=1&fp-y=1: the clamped value",
+        "method": "GET",
+        "host": "cdn",
+        "path": "/images/<projectId>/<dataset>/<asset:1>-400x200.jpg",
+        "query": [
+          [
+            "fp-x",
+            "1"
+          ],
+          [
+            "fp-y",
+            "1"
+          ],
+          [
+            "w",
+            "100"
+          ],
+          [
+            "h",
+            "80"
+          ]
+        ],
+        "anonymous": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "format": "image",
+        "body": {
+          "width": 100,
+          "height": 50,
+          "bytes": 1995,
+          "sha256": "bafe54b4c673fae8fe595eb0e5a862a41c8aa99bda9bc6950b7cff3b4c20cbdc"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "no focal point",
+        "method": "GET",
+        "host": "cdn",
+        "path": "/images/<projectId>/<dataset>/<asset:1>-400x200.jpg",
+        "query": [
+          [
+            "w",
+            "100"
+          ],
+          [
+            "h",
+            "80"
+          ]
+        ],
+        "anonymous": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "format": "image",
+        "body": {
+          "width": 100,
+          "height": 50,
+          "bytes": 1817,
+          "sha256": "72757c1bcc42f01d9483200fc414488cf8941083f528ce9fee06950fc9cd4d4c"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "out of range with fit=crop&crop=focalpoint, where the focal point moves the crop",
+        "method": "GET",
+        "host": "cdn",
+        "path": "/images/<projectId>/<dataset>/<asset:1>-400x200.jpg",
+        "query": [
+          [
+            "fp-x",
+            "10"
+          ],
+          [
+            "fp-y",
+            "20"
+          ],
+          [
+            "w",
+            "100"
+          ],
+          [
+            "h",
+            "80"
+          ],
+          [
+            "fit",
+            "crop"
+          ],
+          [
+            "crop",
+            "focalpoint"
+          ]
+        ],
+        "anonymous": true
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": "Bad Request",
+          "message": "Parameter \"fp-x\" must be between 0 and 1",
+          "statusCode": 400
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "fp 1,1 with fit=crop&crop=focalpoint",
+        "method": "GET",
+        "host": "cdn",
+        "path": "/images/<projectId>/<dataset>/<asset:1>-400x200.jpg",
+        "query": [
+          [
+            "fp-x",
+            "1"
+          ],
+          [
+            "fp-y",
+            "1"
+          ],
+          [
+            "w",
+            "100"
+          ],
+          [
+            "h",
+            "80"
+          ],
+          [
+            "fit",
+            "crop"
+          ],
+          [
+            "crop",
+            "focalpoint"
+          ]
+        ],
+        "anonymous": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "format": "image",
+        "body": {
+          "width": 100,
+          "height": 80,
+          "bytes": 1822,
+          "sha256": "f84449f71c1db322981f47ff404830e5119ebd8f0c6e773645a20b9b1164c3aa"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "fp 0.5,0.5 (the centre) with fit=crop&crop=focalpoint",
+        "method": "GET",
+        "host": "cdn",
+        "path": "/images/<projectId>/<dataset>/<asset:1>-400x200.jpg",
+        "query": [
+          [
+            "fp-x",
+            "0.5"
+          ],
+          [
+            "fp-y",
+            "0.5"
+          ],
+          [
+            "w",
+            "100"
+          ],
+          [
+            "h",
+            "80"
+          ],
+          [
+            "fit",
+            "crop"
+          ],
+          [
+            "crop",
+            "focalpoint"
+          ]
+        ],
+        "anonymous": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "format": "image",
+        "body": {
+          "width": 100,
+          "height": 80,
+          "bytes": 1911,
+          "sha256": "10accee1172b6dbba2aa51dc6f8e61eed7605c12471b52be730ff5068966b59d"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "teardown",
+        "note": "delete the asset (the scratch dataset goes too)",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "delete": {
+                "id": "image-<asset:1>-400x200-jpg"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "image-<asset:1>-400x200-jpg",
+              "operation": "delete"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    }
+  ]
+}

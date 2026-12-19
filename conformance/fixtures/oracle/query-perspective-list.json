@@ -1,0 +1,1918 @@
+{
+  "probe": "query-perspective-list",
+  "settles": "client-unit resource client `Perspective: foo,bar > fetch` (2)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path, perspective foo,bar, v1",
+        "method": "GET",
+        "host": "global",
+        "path": "/v1/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "foo,bar"
+          ]
+        ]
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Perspectives are not supported for this version",
+            "type": "validationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path, perspective foo,bar, v2021-03-25",
+        "method": "GET",
+        "host": "global",
+        "path": "/v2021-03-25/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "foo,bar"
+          ]
+        ]
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Complex perspectives are not supported for this version",
+            "type": "validationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path, perspective foo,bar, v2025-02-19",
+        "method": "GET",
+        "host": "global",
+        "path": "/v2025-02-19/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "foo,bar"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "result": [
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.administrator",
+              "_originalId": "_.groups.administrator",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<user:1>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.blueprints-deployer",
+              "_originalId": "_.groups.blueprints-deployer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.create-session",
+              "_originalId": "_.groups.create-session",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.public",
+              "_originalId": "_.groups.public",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"*\")",
+                  "permissions": [
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.read",
+              "_originalId": "_.groups.read",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.contributor",
+              "_originalId": "_.groups.sanity.contributor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_type == \"sanity.imageAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_type == \"sanity.fileAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.developer",
+              "_originalId": "_.groups.sanity.developer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<userId>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.editor",
+              "_originalId": "_.groups.sanity.editor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.viewer",
+              "_originalId": "_.groups.sanity.viewer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.write",
+              "_originalId": "_.groups.write",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.retention._maximum_project",
+              "_originalId": "_.retention._maximum_project",
+              "_rev": "<rev:2>",
+              "_type": "system.retention",
+              "_updatedAt": "<time>",
+              "days": 90,
+              "maximum": true,
+              "preferShorter": true
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path, perspective foo,bar, vX",
+        "method": "GET",
+        "host": "global",
+        "path": "/vX/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "foo,bar"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "result": [
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.administrator",
+              "_originalId": "_.groups.administrator",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<user:1>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.blueprints-deployer",
+              "_originalId": "_.groups.blueprints-deployer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.create-session",
+              "_originalId": "_.groups.create-session",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.public",
+              "_originalId": "_.groups.public",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"*\")",
+                  "permissions": [
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.read",
+              "_originalId": "_.groups.read",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.contributor",
+              "_originalId": "_.groups.sanity.contributor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_type == \"sanity.imageAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_type == \"sanity.fileAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.developer",
+              "_originalId": "_.groups.sanity.developer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<userId>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.editor",
+              "_originalId": "_.groups.sanity.editor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.viewer",
+              "_originalId": "_.groups.sanity.viewer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.write",
+              "_originalId": "_.groups.write",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.retention._maximum_project",
+              "_originalId": "_.retention._maximum_project",
+              "_rev": "<rev:2>",
+              "_type": "system.retention",
+              "_updatedAt": "<time>",
+              "days": 90,
+              "maximum": true,
+              "preferShorter": true
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "one unknown name",
+        "method": "GET",
+        "host": "global",
+        "path": "/v2025-02-19/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "foo"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "result": [
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.administrator",
+              "_originalId": "_.groups.administrator",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<user:1>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.blueprints-deployer",
+              "_originalId": "_.groups.blueprints-deployer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.create-session",
+              "_originalId": "_.groups.create-session",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.public",
+              "_originalId": "_.groups.public",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"*\")",
+                  "permissions": [
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.read",
+              "_originalId": "_.groups.read",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.contributor",
+              "_originalId": "_.groups.sanity.contributor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_type == \"sanity.imageAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_type == \"sanity.fileAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.developer",
+              "_originalId": "_.groups.sanity.developer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<userId>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.editor",
+              "_originalId": "_.groups.sanity.editor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.viewer",
+              "_originalId": "_.groups.sanity.viewer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.write",
+              "_originalId": "_.groups.write",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.retention._maximum_project",
+              "_originalId": "_.retention._maximum_project",
+              "_rev": "<rev:2>",
+              "_type": "system.retention",
+              "_updatedAt": "<time>",
+              "days": 90,
+              "maximum": true,
+              "preferShorter": true
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a known and an unknown name",
+        "method": "GET",
+        "host": "global",
+        "path": "/v2025-02-19/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "drafts,foo"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "result": [
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.administrator",
+              "_originalId": "_.groups.administrator",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<user:1>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.blueprints-deployer",
+              "_originalId": "_.groups.blueprints-deployer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.create-session",
+              "_originalId": "_.groups.create-session",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.public",
+              "_originalId": "_.groups.public",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"*\")",
+                  "permissions": [
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.read",
+              "_originalId": "_.groups.read",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.contributor",
+              "_originalId": "_.groups.sanity.contributor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_type == \"sanity.imageAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_type == \"sanity.fileAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.developer",
+              "_originalId": "_.groups.sanity.developer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<userId>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.editor",
+              "_originalId": "_.groups.sanity.editor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.viewer",
+              "_originalId": "_.groups.sanity.viewer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.write",
+              "_originalId": "_.groups.write",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.retention._maximum_project",
+              "_originalId": "_.retention._maximum_project",
+              "_rev": "<rev:2>",
+              "_type": "system.retention",
+              "_updatedAt": "<time>",
+              "days": 90,
+              "maximum": true,
+              "preferShorter": true
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "two known names",
+        "method": "GET",
+        "host": "global",
+        "path": "/v2025-02-19/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "published,drafts"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "result": [
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.administrator",
+              "_originalId": "_.groups.administrator",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<user:1>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.blueprints-deployer",
+              "_originalId": "_.groups.blueprints-deployer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.create-session",
+              "_originalId": "_.groups.create-session",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.public",
+              "_originalId": "_.groups.public",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"*\")",
+                  "permissions": [
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.read",
+              "_originalId": "_.groups.read",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.contributor",
+              "_originalId": "_.groups.sanity.contributor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_type == \"sanity.imageAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_type == \"sanity.fileAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.developer",
+              "_originalId": "_.groups.sanity.developer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<userId>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.editor",
+              "_originalId": "_.groups.sanity.editor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.viewer",
+              "_originalId": "_.groups.sanity.viewer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.write",
+              "_originalId": "_.groups.write",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.retention._maximum_project",
+              "_originalId": "_.retention._maximum_project",
+              "_rev": "<rev:2>",
+              "_type": "system.retention",
+              "_updatedAt": "<time>",
+              "days": 90,
+              "maximum": true,
+              "preferShorter": true
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a missing release and drafts",
+        "method": "GET",
+        "host": "global",
+        "path": "/v2025-02-19/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "rOracle,drafts"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "result": [
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.administrator",
+              "_originalId": "_.groups.administrator",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<user:1>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.blueprints-deployer",
+              "_originalId": "_.groups.blueprints-deployer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.create-session",
+              "_originalId": "_.groups.create-session",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.public",
+              "_originalId": "_.groups.public",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"*\")",
+                  "permissions": [
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.read",
+              "_originalId": "_.groups.read",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.contributor",
+              "_originalId": "_.groups.sanity.contributor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_type == \"sanity.imageAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_type == \"sanity.fileAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.developer",
+              "_originalId": "_.groups.sanity.developer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<userId>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.editor",
+              "_originalId": "_.groups.sanity.editor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.viewer",
+              "_originalId": "_.groups.sanity.viewer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.write",
+              "_originalId": "_.groups.write",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.retention._maximum_project",
+              "_originalId": "_.retention._maximum_project",
+              "_rev": "<rev:2>",
+              "_type": "system.retention",
+              "_updatedAt": "<time>",
+              "days": 90,
+              "maximum": true,
+              "preferShorter": true
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "previewDrafts, v1",
+        "method": "GET",
+        "host": "global",
+        "path": "/v1/projects/<projectId>/datasets/<dataset>/query",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "returnQuery",
+            "false"
+          ],
+          [
+            "perspective",
+            "previewDrafts"
+          ]
+        ]
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Perspectives are not supported for this version",
+            "type": "validationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "data path, perspective foo,bar",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/query/<dataset>",
+        "query": [
+          [
+            "query",
+            "*"
+          ],
+          [
+            "perspective",
+            "foo,bar"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "query": "*",
+          "result": [
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.administrator",
+              "_originalId": "_.groups.administrator",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<user:1>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.blueprints-deployer",
+              "_originalId": "_.groups.blueprints-deployer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.create-session",
+              "_originalId": "_.groups.create-session",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.public",
+              "_originalId": "_.groups.public",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"*\")",
+                  "permissions": [
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.read",
+              "_originalId": "_.groups.read",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.contributor",
+              "_originalId": "_.groups.sanity.contributor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_type == \"sanity.imageAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_type == \"sanity.fileAsset\"",
+                  "permissions": [
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.developer",
+              "_originalId": "_.groups.sanity.developer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": [
+                "<userId>"
+              ]
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.editor",
+              "_originalId": "_.groups.sanity.editor",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read",
+                    "update",
+                    "create"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.sanity.viewer",
+              "_originalId": "_.groups.sanity.viewer",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [
+                {
+                  "filter": "_id in path(\"**\")",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                },
+                {
+                  "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                  "permissions": [
+                    "history",
+                    "read"
+                  ]
+                }
+              ],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.groups.write",
+              "_originalId": "_.groups.write",
+              "_rev": "<rev:1>",
+              "_type": "system.group",
+              "_updatedAt": "<time>",
+              "grants": [],
+              "members": []
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "_.retention._maximum_project",
+              "_originalId": "_.retention._maximum_project",
+              "_rev": "<rev:2>",
+              "_type": "system.retention",
+              "_updatedAt": "<time>",
+              "days": 90,
+              "maximum": true,
+              "preferShorter": true
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    }
+  ]
+}

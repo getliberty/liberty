@@ -1,0 +1,309 @@
+{
+  "probe": "publish-timestamps",
+  "settles": "OQ-24 (`_createdAt`/`_updatedAt` on publish and on version create)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published t1 and refPublished, one transaction",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "t1",
+                "_type": "post",
+                "title": "t1"
+              }
+            },
+            {
+              "create": {
+                "_id": "refPublished",
+                "_type": "post",
+                "title": "refPublished"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "t1",
+              "operation": "create"
+            },
+            {
+              "id": "refPublished",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "t1 as stored (also a pause: timestamps have whole seconds)",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/t1"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "t1",
+              "_rev": "<txn:1>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "t1"
+            }
+          ],
+          "omitted": []
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "refPublished as stored (a pause)",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/refPublished"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "refPublished",
+              "_rev": "<txn:1>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "refPublished"
+            }
+          ],
+          "omitted": []
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "before the draft: the comparisons on published documents only",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/query/<dataset>",
+        "query": [
+          [
+            "query",
+            "{\"draftLaterThanPublished\": dateTime(*[_id == \"refDraft\"][0]._createdAt) > dateTime(*[_id == \"refPublished\"][0]._createdAt),\"createdAtIsPublished\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refPublished\"][0]._createdAt,\"createdAtIsDraft\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refDraft\"][0]._createdAt,\"updatedAtIsDraft\": *[_id == \"t1\"][0]._updatedAt == *[_id == \"refDraft\"][0]._updatedAt,\"updatedAtAfterDraft\": dateTime(*[_id == \"t1\"][0]._updatedAt) > dateTime(*[_id == \"refDraft\"][0]._updatedAt),\"versionCreatedAtIsPublished\": *[_id == \"versions.rT.t1\"][0]._createdAt == *[_id == \"t1\"][0]._createdAt,\"versionUpdatedAtAfterPublished\": dateTime(*[_id == \"versions.rT.t1\"][0]._updatedAt) > dateTime(*[_id == \"t1\"][0]._updatedAt)}"
+          ],
+          [
+            "perspective",
+            "raw"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "query": "{\"draftLaterThanPublished\": dateTime(*[_id == \"refDraft\"][0]._createdAt) > dateTime(*[_id == \"refPublished\"][0]._createdAt),\"createdAtIsPublished\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refPublished\"][0]._createdAt,\"createdAtIsDraft\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refDraft\"][0]._createdAt,\"updatedAtIsDraft\": *[_id == \"t1\"][0]._updatedAt == *[_id == \"refDraft\"][0]._updatedAt,\"updatedAtAfterDraft\": dateTime(*[_id == \"t1\"][0]._updatedAt) > dateTime(*[_id == \"refDraft\"][0]._updatedAt),\"versionCreatedAtIsPublished\": *[_id == \"versions.rT.t1\"][0]._createdAt == *[_id == \"t1\"][0]._createdAt,\"versionUpdatedAtAfterPublished\": dateTime(*[_id == \"versions.rT.t1\"][0]._updatedAt) > dateTime(*[_id == \"t1\"][0]._updatedAt)}",
+          "result": {
+            "createdAtIsDraft": false,
+            "createdAtIsPublished": true,
+            "draftLaterThanPublished": null,
+            "updatedAtAfterDraft": null,
+            "updatedAtIsDraft": false,
+            "versionCreatedAtIsPublished": false,
+            "versionUpdatedAtAfterPublished": null
+          },
+          "syncTags": [
+            "<syncTag:1>",
+            "<syncTag:2>",
+            "<syncTag:3>",
+            "<syncTag:4>"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: drafts.t1 and refDraft, one transaction, later",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "drafts.t1",
+                "_type": "post",
+                "title": "drafts.t1"
+              }
+            },
+            {
+              "create": {
+                "_id": "refDraft",
+                "_type": "post",
+                "title": "refDraft"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "drafts.t1",
+              "operation": "create"
+            },
+            {
+              "id": "refDraft",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:2>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "publish drafts.t1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.publish",
+              "draftId": "drafts.t1",
+              "publishedId": "t1"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:3>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a release version from the published t1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.version.create",
+              "publishedId": "t1",
+              "baseId": "t1",
+              "versionId": "versions.rT.t1"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:4>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "after: whose _createdAt and _updatedAt t1 and its version carry (draftLaterThanPublished must be true)",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/query/<dataset>",
+        "query": [
+          [
+            "query",
+            "{\"draftLaterThanPublished\": dateTime(*[_id == \"refDraft\"][0]._createdAt) > dateTime(*[_id == \"refPublished\"][0]._createdAt),\"createdAtIsPublished\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refPublished\"][0]._createdAt,\"createdAtIsDraft\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refDraft\"][0]._createdAt,\"updatedAtIsDraft\": *[_id == \"t1\"][0]._updatedAt == *[_id == \"refDraft\"][0]._updatedAt,\"updatedAtAfterDraft\": dateTime(*[_id == \"t1\"][0]._updatedAt) > dateTime(*[_id == \"refDraft\"][0]._updatedAt),\"versionCreatedAtIsPublished\": *[_id == \"versions.rT.t1\"][0]._createdAt == *[_id == \"t1\"][0]._createdAt,\"versionUpdatedAtAfterPublished\": dateTime(*[_id == \"versions.rT.t1\"][0]._updatedAt) > dateTime(*[_id == \"t1\"][0]._updatedAt)}"
+          ],
+          [
+            "perspective",
+            "raw"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "query": "{\"draftLaterThanPublished\": dateTime(*[_id == \"refDraft\"][0]._createdAt) > dateTime(*[_id == \"refPublished\"][0]._createdAt),\"createdAtIsPublished\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refPublished\"][0]._createdAt,\"createdAtIsDraft\": *[_id == \"t1\"][0]._createdAt == *[_id == \"refDraft\"][0]._createdAt,\"updatedAtIsDraft\": *[_id == \"t1\"][0]._updatedAt == *[_id == \"refDraft\"][0]._updatedAt,\"updatedAtAfterDraft\": dateTime(*[_id == \"t1\"][0]._updatedAt) > dateTime(*[_id == \"refDraft\"][0]._updatedAt),\"versionCreatedAtIsPublished\": *[_id == \"versions.rT.t1\"][0]._createdAt == *[_id == \"t1\"][0]._createdAt,\"versionUpdatedAtAfterPublished\": dateTime(*[_id == \"versions.rT.t1\"][0]._updatedAt) > dateTime(*[_id == \"t1\"][0]._updatedAt)}",
+          "result": {
+            "createdAtIsDraft": false,
+            "createdAtIsPublished": true,
+            "draftLaterThanPublished": true,
+            "updatedAtAfterDraft": true,
+            "updatedAtIsDraft": false,
+            "versionCreatedAtIsPublished": true,
+            "versionUpdatedAtAfterPublished": true
+          },
+          "syncTags": [
+            "<syncTag:4>",
+            "<syncTag:1>",
+            "<syncTag:2>",
+            "<syncTag:3>"
+          ]
+        }
+      }
+    }
+  ]
+}

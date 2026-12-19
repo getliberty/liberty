@@ -1,0 +1,710 @@
+{
+  "probe": "history-reads",
+  "settles": "OQ-11 (comma-separated ids), OQ-12 (excludeMutations default and form), OQ-15 (NDJSON content types), OQ-34 (a time before creation)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: h1, revision <txn:1>",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "h1",
+                "_type": "post",
+                "title": "one"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "h1",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: h2, revision <txn:2>",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "h2",
+                "_type": "post",
+                "title": "two"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "h2",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:2>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: h1 edited, revision <txn:3>",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "h1",
+                "set": {
+                  "title": "uno"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "h1",
+              "operation": "update"
+            }
+          ],
+          "transactionId": "<txn:3>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "two ids, lastRevision",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/documents/h1,h2",
+        "query": [
+          [
+            "lastRevision",
+            "true"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "h1",
+              "_rev": "<txn:3>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "uno"
+            },
+            {
+              "_createdAt": "<time>",
+              "_id": "h2",
+              "_rev": "<txn:2>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "one id at its first revision",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/documents/h1",
+        "query": [
+          [
+            "revision",
+            "<txn:1>"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "h1",
+              "_rev": "<txn:1>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "one"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "two ids at a revision of one of them",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/documents/h1,h2",
+        "query": [
+          [
+            "revision",
+            "<txn:1>"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "h1",
+              "_rev": "<txn:1>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "one"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a time before the document existed",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/documents/h1",
+        "query": [
+          [
+            "time",
+            "2000-01-01T00:00:00Z"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": []
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "transactions of one id, default parameters",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/transactions/h1"
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "This API requires excludeContent to be true",
+            "type": "permissionDeniedError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "transactions without content and mutations",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/transactions/h1",
+        "query": [
+          [
+            "excludeContent",
+            "true"
+          ],
+          [
+            "excludeMutations",
+            "true"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/x-ndjson",
+        "format": "ndjson",
+        "body": [
+          {
+            "author": "<userId>",
+            "documentIDs": [
+              "h1"
+            ],
+            "id": "<txn:1>",
+            "sequenceNumber": "0",
+            "timestamp": "<time>"
+          },
+          {
+            "author": "<userId>",
+            "documentIDs": [
+              "h1"
+            ],
+            "id": "<txn:3>",
+            "sequenceNumber": "0",
+            "timestamp": "<time>"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "two ids, mendoza effects, newest first, limit 2",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/transactions/h1,h2",
+        "query": [
+          [
+            "excludeContent",
+            "true"
+          ],
+          [
+            "effectFormat",
+            "mendoza"
+          ],
+          [
+            "reverse",
+            "true"
+          ],
+          [
+            "limit",
+            "2"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/x-ndjson",
+        "format": "ndjson",
+        "body": [
+          {
+            "author": "<userId>",
+            "documentIDs": [
+              "h1"
+            ],
+            "effects": {
+              "h1": {
+                "apply": [
+                  11,
+                  3,
+                  23,
+                  0,
+                  18,
+                  22,
+                  "4",
+                  23,
+                  19,
+                  20,
+                  15,
+                  17,
+                  "uno",
+                  "title"
+                ],
+                "revert": [
+                  10,
+                  0,
+                  14,
+                  "_updatedAt",
+                  17,
+                  "one",
+                  "title"
+                ]
+              }
+            },
+            "id": "<txn:3>",
+            "mutations": [
+              {
+                "patch": {
+                  "id": "h1",
+                  "unsetIsEmpty": false
+                }
+              }
+            ],
+            "sequenceNumber": "0",
+            "timestamp": "<time>"
+          },
+          {
+            "author": "<userId>",
+            "documentIDs": [
+              "h2"
+            ],
+            "effects": {
+              "h2": {
+                "apply": [
+                  0,
+                  {
+                    "_createdAt": "<time>",
+                    "_id": "h2",
+                    "_type": "post",
+                    "_updatedAt": "<time>",
+                    "title": "two"
+                  }
+                ],
+                "revert": []
+              }
+            },
+            "id": "<txn:2>",
+            "mutations": [
+              {
+                "create": {
+                  "_id": "h2"
+                }
+              }
+            ],
+            "sequenceNumber": "0",
+            "timestamp": "<time>"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the whole log from an empty fromTransaction",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/history/<dataset>/transactions",
+        "query": [
+          [
+            "fromTransaction",
+            ""
+          ],
+          [
+            "excludeContent",
+            "true"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/x-ndjson",
+        "format": "empty",
+        "body": null
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "export (content type)",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/export/<dataset>"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/x-ndjson",
+        "format": "ndjson",
+        "body": [
+          {
+            "_createdAt": "<time>",
+            "_id": "_.retention._maximum_project",
+            "_rev": "<rev:1>",
+            "_type": "system.retention",
+            "_updatedAt": "<time>",
+            "days": 90,
+            "maximum": true,
+            "preferShorter": true
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.create-session",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.sanity.developer",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [
+              {
+                "filter": "_id in path(\"**\")",
+                "permissions": [
+                  "history",
+                  "read",
+                  "update",
+                  "create"
+                ]
+              },
+              {
+                "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                "permissions": [
+                  "history",
+                  "read",
+                  "update",
+                  "create"
+                ]
+              }
+            ],
+            "members": [
+              "<userId>"
+            ]
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.sanity.editor",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [
+              {
+                "filter": "_id in path(\"**\")",
+                "permissions": [
+                  "history",
+                  "read",
+                  "update",
+                  "create"
+                ]
+              },
+              {
+                "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                "permissions": [
+                  "history",
+                  "read",
+                  "update",
+                  "create"
+                ]
+              }
+            ],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.sanity.viewer",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [
+              {
+                "filter": "_id in path(\"**\")",
+                "permissions": [
+                  "history",
+                  "read"
+                ]
+              },
+              {
+                "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                "permissions": [
+                  "history",
+                  "read"
+                ]
+              }
+            ],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.public",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [
+              {
+                "filter": "_id in path(\"*\")",
+                "permissions": [
+                  "read"
+                ]
+              }
+            ],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.write",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.read",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.administrator",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [
+              {
+                "filter": "_id in path(\"**\")",
+                "permissions": [
+                  "history",
+                  "read",
+                  "update",
+                  "create"
+                ]
+              },
+              {
+                "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                "permissions": [
+                  "history",
+                  "read",
+                  "update",
+                  "create"
+                ]
+              }
+            ],
+            "members": [
+              "<user:1>"
+            ]
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "h1",
+            "_rev": "<txn:3>",
+            "_type": "post",
+            "_updatedAt": "<time>",
+            "title": "uno"
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.blueprints-deployer",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "_.groups.sanity.contributor",
+            "_rev": "<rev:2>",
+            "_type": "system.group",
+            "_updatedAt": "<time>",
+            "grants": [
+              {
+                "filter": "_type == \"sanity.imageAsset\"",
+                "permissions": [
+                  "create"
+                ]
+              },
+              {
+                "filter": "_type == \"sanity.fileAsset\"",
+                "permissions": [
+                  "create"
+                ]
+              },
+              {
+                "filter": "_id in path(\"**\")",
+                "permissions": [
+                  "history",
+                  "read"
+                ]
+              },
+              {
+                "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+                "permissions": [
+                  "history",
+                  "read",
+                  "update",
+                  "create"
+                ]
+              }
+            ],
+            "members": []
+          },
+          {
+            "_createdAt": "<time>",
+            "_id": "h2",
+            "_rev": "<txn:2>",
+            "_type": "post",
+            "_updatedAt": "<time>",
+            "title": "two"
+          }
+        ]
+      }
+    }
+  ]
+}

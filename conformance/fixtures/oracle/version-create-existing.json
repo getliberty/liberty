@@ -1,0 +1,335 @@
+{
+  "probe": "version-create-existing",
+  "settles": "client-unit `createVersion()` with an existing base and release; OQ-28 (`_system` of versions)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published baseDoc123; its revision is <txn:1>",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "baseDoc123",
+                "_type": "post",
+                "title": "baseDoc123"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "baseDoc123",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: release release456",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.release.create",
+              "releaseId": "release456",
+              "metadata": {
+                "title": "release456",
+                "releaseType": "asap"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:2>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "from baseId with a wrong ifBaseRevisionId",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.version.create",
+              "publishedId": "targetDoc123",
+              "baseId": "baseDoc123",
+              "versionId": "versions.release456.targetDoc123",
+              "ifBaseRevisionId": "rev456"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "currentRevisionID": "<txn:1>",
+            "description": "Document \"baseDoc123\" has unexpected revision ID (\"<txn:1>\"), expected \"rev456\"",
+            "expectedRevisionID": "rev456",
+            "type": "documentRevisionIDDoesNotMatchError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "from baseId with the right ifBaseRevisionId",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.version.create",
+              "publishedId": "targetDoc123",
+              "baseId": "baseDoc123",
+              "versionId": "versions.release456.targetDoc123",
+              "ifBaseRevisionId": "<txn:1>"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:3>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "draft from baseId",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.version.create",
+              "publishedId": "targetDoc123",
+              "baseId": "baseDoc123",
+              "versionId": "drafts.targetDoc123"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:4>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "draft from baseId again: the draft exists",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.version.create",
+              "publishedId": "targetDoc123",
+              "baseId": "baseDoc123",
+              "versionId": "drafts.targetDoc123"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: Document by ID \"drafts.targetDoc123\" already exists",
+            "items": [
+              {
+                "error": {
+                  "description": "Document by ID \"drafts.targetDoc123\" already exists",
+                  "id": "drafts.targetDoc123",
+                  "type": "documentAlreadyExistsError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "release version from a document, release exists",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.version.create",
+              "publishedId": "pub123",
+              "document": {
+                "_type": "post",
+                "title": "Release version",
+                "_id": "versions.release456.pub123"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:5>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the release version as stored",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/versions.release456.targetDoc123"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "versions.release456.targetDoc123",
+              "_rev": "<txn:3>",
+              "_system": {
+                "base": {
+                  "id": "baseDoc123",
+                  "rev": "<txn:1>"
+                }
+              },
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "baseDoc123"
+            }
+          ],
+          "omitted": []
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the draft as stored",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/drafts.targetDoc123"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "drafts.targetDoc123",
+              "_rev": "<txn:4>",
+              "_system": {
+                "base": {
+                  "id": "baseDoc123",
+                  "rev": "<txn:1>"
+                }
+              },
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "baseDoc123"
+            }
+          ],
+          "omitted": []
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "document _id does not match publishedId",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.version.create",
+              "publishedId": "pub123",
+              "document": {
+                "_id": "versions.release456.other",
+                "_type": "post"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"document._id\" must be of the form \"drafts.{publishedId}\" or \"versions.{bundleId}.{publishedId}\"",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,689 @@
+{
+  "probe": "document-actions",
+  "settles": "client-unit `mutations > action()` single, multiple, optional, undefined (4); OQ-8, OQ-9",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body with transactionId, skip flag and dryRun, v1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v1/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.create",
+              "publishedId": "post1",
+              "attributes": {
+                "_id": "post1",
+                "_type": "post"
+              },
+              "ifExists": "fail"
+            }
+          ],
+          "transactionId": "txn1",
+          "skipCrossDatasetReferenceValidation": true,
+          "dryRun": true
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "type": "httpNotFound"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body with transactionId, skip flag and dryRun, v2025-02-19",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.create",
+              "publishedId": "post1",
+              "attributes": {
+                "_id": "post1",
+                "_type": "post"
+              },
+              "ifExists": "fail"
+            }
+          ],
+          "transactionId": "txn1",
+          "skipCrossDatasetReferenceValidation": true,
+          "dryRun": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"attributes._id\" must be prefixed with either \"drafts.\" or \"versions.{bundleId}\"",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body of seven actions on an empty dataset, v1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v1/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.create",
+              "publishedId": "post1",
+              "attributes": {
+                "_id": "post1",
+                "_type": "post"
+              },
+              "ifExists": "fail"
+            },
+            {
+              "actionType": "sanity.action.document.replaceDraft",
+              "publishedId": "post2",
+              "attributes": {
+                "_id": "post2",
+                "_type": "post"
+              }
+            },
+            {
+              "actionType": "sanity.action.document.edit",
+              "draftId": "drafts.post3",
+              "publishedId": "post3",
+              "patch": {
+                "set": {
+                  "count": 1
+                }
+              }
+            },
+            {
+              "actionType": "sanity.action.document.delete",
+              "publishedId": "post4",
+              "includeDrafts": [
+                "drafts.post4"
+              ],
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.discard",
+              "draftId": "drafts.post5",
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.publish",
+              "draftId": "drafts.post6",
+              "ifDraftRevisionId": "rev7",
+              "publishedId": "post6",
+              "ifPublishedRevisionId": "rev6"
+            },
+            {
+              "actionType": "sanity.action.document.unpublish",
+              "draftId": "drafts.post7",
+              "publishedId": "post7"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "type": "httpNotFound"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body of seven actions on an empty dataset, v2025-02-19",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.create",
+              "publishedId": "post1",
+              "attributes": {
+                "_id": "post1",
+                "_type": "post"
+              },
+              "ifExists": "fail"
+            },
+            {
+              "actionType": "sanity.action.document.replaceDraft",
+              "publishedId": "post2",
+              "attributes": {
+                "_id": "post2",
+                "_type": "post"
+              }
+            },
+            {
+              "actionType": "sanity.action.document.edit",
+              "draftId": "drafts.post3",
+              "publishedId": "post3",
+              "patch": {
+                "set": {
+                  "count": 1
+                }
+              }
+            },
+            {
+              "actionType": "sanity.action.document.delete",
+              "publishedId": "post4",
+              "includeDrafts": [
+                "drafts.post4"
+              ],
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.discard",
+              "draftId": "drafts.post5",
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.publish",
+              "draftId": "drafts.post6",
+              "ifDraftRevisionId": "rev7",
+              "publishedId": "post6",
+              "ifPublishedRevisionId": "rev6"
+            },
+            {
+              "actionType": "sanity.action.document.unpublish",
+              "draftId": "drafts.post7",
+              "publishedId": "post7"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"attributes._id\" must be prefixed with either \"drafts.\" or \"versions.{bundleId}\"",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone on a missing document: \"sanity.action.document.replaceDraft\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.replaceDraft",
+              "publishedId": "post2",
+              "attributes": {
+                "_id": "post2",
+                "_type": "post"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"attributes._id\" must be prefixed with either \"drafts.\" or \"versions.{bundleId}\"",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone on a missing document: \"sanity.action.document.edit\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.edit",
+              "draftId": "drafts.post3",
+              "publishedId": "post3",
+              "patch": {
+                "set": {
+                  "count": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"post3\" was not found",
+            "id": "post3",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone on a missing document: \"sanity.action.document.delete\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.delete",
+              "publishedId": "post4",
+              "includeDrafts": [
+                "drafts.post4"
+              ],
+              "purge": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {}
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone on a missing document: \"sanity.action.document.discard\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.discard",
+              "draftId": "drafts.post5",
+              "purge": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"drafts.post5\" was not found",
+            "id": "drafts.post5",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone on a missing document: \"sanity.action.document.publish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.publish",
+              "draftId": "drafts.post6",
+              "ifDraftRevisionId": "rev7",
+              "publishedId": "post6",
+              "ifPublishedRevisionId": "rev6"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"drafts.post6\" was not found",
+            "id": "drafts.post6",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone on a missing document: \"sanity.action.document.unpublish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.unpublish",
+              "draftId": "drafts.post7",
+              "publishedId": "post7"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"post7\" was not found",
+            "id": "post7",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body of one create, v1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v1/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.create",
+              "publishedId": "post1",
+              "attributes": {
+                "_id": "post1",
+                "_type": "post"
+              },
+              "ifExists": "fail"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "type": "httpNotFound"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the same create again: ifExists fail on an existing document",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.create",
+              "publishedId": "post1",
+              "attributes": {
+                "_id": "post1",
+                "_type": "post"
+              },
+              "ifExists": "fail"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"attributes._id\" must be prefixed with either \"drafts.\" or \"versions.{bundleId}\"",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "an unknown query parameter (OQ-9)",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "query": [
+          [
+            "oracleUnknown",
+            "1"
+          ]
+        ],
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.discard",
+              "draftId": "drafts.post9"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Unknown query parameter \"oracleUnknown\"",
+            "names": [
+              "oracleUnknown"
+            ],
+            "type": "httpUnknownQueryStringParameters"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published post8",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "post8",
+                "_type": "post",
+                "title": "post8"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "post8",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "edit with draftId, published document exists (OQ-8)",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.edit",
+              "draftId": "drafts.post8",
+              "publishedId": "post8",
+              "patch": {
+                "set": {
+                  "count": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:2>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "edit with versionId instead of draftId (OQ-8)",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.edit",
+              "versionId": "drafts.post8",
+              "publishedId": "post8",
+              "patch": {
+                "set": {
+                  "count": 2
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:3>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "edit with both draftId and versionId (OQ-8)",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.edit",
+              "draftId": "drafts.post8",
+              "versionId": "drafts.post8",
+              "publishedId": "post8",
+              "patch": {
+                "set": {
+                  "count": 3
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: only one of \"versionId\" and \"draftId\" can be set",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "publish with a wrong ifDraftRevisionId",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.publish",
+              "draftId": "drafts.post8",
+              "publishedId": "post8",
+              "ifDraftRevisionId": "wrong-revision"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "currentRevisionID": "<txn:3>",
+            "description": "Document \"drafts.post8\" has unexpected revision ID (\"<txn:3>\"), expected \"wrong-revision\"",
+            "expectedRevisionID": "wrong-revision",
+            "type": "documentRevisionIDDoesNotMatchError"
+          }
+        }
+      }
+    }
+  ]
+}

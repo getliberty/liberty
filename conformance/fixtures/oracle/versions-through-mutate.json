@@ -1,0 +1,298 @@
+{
+  "probe": "versions-through-mutate",
+  "settles": "OQ-25 (mutate create of a version without its release), OQ-28 (server-written `_system`)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a version of a release that does not exist",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "versions.rMissing.doc1",
+                "_type": "post",
+                "title": "versions.rMissing.doc1"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "document": {
+                "_createdAt": "<time>",
+                "_id": "versions.rMissing.doc1",
+                "_rev": "<txn:1>",
+                "_type": "post",
+                "_updatedAt": "<time>",
+                "title": "versions.rMissing.doc1"
+              },
+              "id": "versions.rMissing.doc1",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: release rOracle",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.release.create",
+              "releaseId": "rOracle",
+              "metadata": {
+                "title": "rOracle",
+                "releaseType": "asap"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:2>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a version of an existing release",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "versions.rOracle.doc1",
+                "_type": "post",
+                "title": "versions.rOracle.doc1"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "document": {
+                "_createdAt": "<time>",
+                "_id": "versions.rOracle.doc1",
+                "_rev": "<txn:3>",
+                "_type": "post",
+                "_updatedAt": "<time>",
+                "title": "versions.rOracle.doc1"
+              },
+              "id": "versions.rOracle.doc1",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:3>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a draft",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "drafts.doc2",
+                "_type": "post",
+                "title": "drafts.doc2"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "document": {
+                "_createdAt": "<time>",
+                "_id": "drafts.doc2",
+                "_rev": "<txn:4>",
+                "_type": "post",
+                "_updatedAt": "<time>",
+                "title": "drafts.doc2"
+              },
+              "id": "drafts.doc2",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:4>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the version as stored",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/versions.rOracle.doc1"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "versions.rOracle.doc1",
+              "_rev": "<txn:3>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "versions.rOracle.doc1"
+            }
+          ],
+          "omitted": []
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the draft as stored",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/drafts.doc2"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [
+            {
+              "_createdAt": "<time>",
+              "_id": "drafts.doc2",
+              "_rev": "<txn:4>",
+              "_type": "post",
+              "_updatedAt": "<time>",
+              "title": "drafts.doc2"
+            }
+          ],
+          "omitted": []
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the versions with their _system, raw perspective",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/query/<dataset>",
+        "query": [
+          [
+            "query",
+            "*[_id in path(\"versions.**\")]{_id, _system}"
+          ],
+          [
+            "perspective",
+            "raw"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "ms": "<ms>",
+          "query": "*[_id in path(\"versions.**\")]{_id, _system}",
+          "result": [
+            {
+              "_id": "versions.rMissing.doc1",
+              "_system": null
+            },
+            {
+              "_id": "versions.rOracle.doc1",
+              "_system": null
+            }
+          ],
+          "syncTags": [
+            "<syncTag:1>"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[[case]]
+id = "client-integration:test/integration/agentActions.integration.test.ts::a prompt action returns a string response"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-integration:test/integration/mediaLibrary.integration.test.ts::assets.upload() uploads to the Media Library, and the asset can be read back and deleted"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "client-integration:test/integration/mediaLibrary.integration.test.ts::mediaLibrary.video.getPlaybackInfo() returns playback info for a video asset"
+status = "fail"
+reason = "milestone: Later"

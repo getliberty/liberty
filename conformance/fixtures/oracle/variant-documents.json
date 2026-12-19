@@ -1,0 +1,1264 @@
+{
+  "probe": "variant-documents",
+  "settles": "client-unit `action() performs variant document operations` (and `in a content release`); OQ-33, OQ-28",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body, drafts, v1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v1/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post1",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "document": {
+                "_type": "post",
+                "title": "Norwegian variant"
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post2",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "baseId": "post2",
+              "ifBaseRevisionId": "rev2"
+            },
+            {
+              "actionType": "sanity.action.document.variant.edit",
+              "publishedId": "post3",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "patch": {
+                "set": {
+                  "title": "Updated variant"
+                }
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.delete",
+              "publishedId": "post4",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.variant.publish",
+              "publishedId": "post5",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "ifVersionRevisionId": "rev5",
+              "ifPublishedVariantRevisionId": "rev5-published"
+            },
+            {
+              "actionType": "sanity.action.document.variant.unpublish",
+              "publishedId": "post6",
+              "variantId": "nb-NO",
+              "bundleId": "drafts"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "type": "httpNotFound"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body, release456, v1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v1/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post1",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "document": {
+                "_type": "post",
+                "title": "Norwegian variant"
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post2",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "baseId": "post2",
+              "ifBaseRevisionId": "rev2"
+            },
+            {
+              "actionType": "sanity.action.document.variant.edit",
+              "publishedId": "post3",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "patch": {
+                "set": {
+                  "title": "Updated variant"
+                }
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.delete",
+              "publishedId": "post4",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.variant.publish",
+              "publishedId": "post5",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "ifVersionRevisionId": "rev5",
+              "ifPublishedVariantRevisionId": "rev5-published"
+            },
+            {
+              "actionType": "sanity.action.document.variant.unpublish",
+              "publishedId": "post6",
+              "variantId": "nb-NO",
+              "bundleId": "release456"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "type": "httpNotFound"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body, drafts, v2025-08-18",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post1",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "document": {
+                "_type": "post",
+                "title": "Norwegian variant"
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post2",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "baseId": "post2",
+              "ifBaseRevisionId": "rev2"
+            },
+            {
+              "actionType": "sanity.action.document.variant.edit",
+              "publishedId": "post3",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "patch": {
+                "set": {
+                  "title": "Updated variant"
+                }
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.delete",
+              "publishedId": "post4",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.variant.publish",
+              "publishedId": "post5",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "ifVersionRevisionId": "rev5",
+              "ifPublishedVariantRevisionId": "rev5-published"
+            },
+            {
+              "actionType": "sanity.action.document.variant.unpublish",
+              "publishedId": "post6",
+              "variantId": "nb-NO",
+              "bundleId": "drafts"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 5: \"bundleId\" cannot be \"drafts\" — nothing to stage there; omit \"bundleId\" to unpublish the variant directly",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and documents missing: \"sanity.action.document.variant.create\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post1",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "document": {
+                "_type": "post",
+                "title": "Norwegian variant"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: Document \"versions.jR90g0P41XUtrMMK.post1\" references non-existent document \"_.variants.nb-NO\"",
+            "items": [
+              {
+                "error": {
+                  "description": "Document \"versions.jR90g0P41XUtrMMK.post1\" references non-existent document \"_.variants.nb-NO\"",
+                  "id": "versions.jR90g0P41XUtrMMK.post1",
+                  "referenceID": "_.variants.nb-NO",
+                  "type": "documentReferenceDoesNotExistError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and documents missing: \"sanity.action.document.variant.create\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post2",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "baseId": "post2",
+              "ifBaseRevisionId": "rev2"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"post2\" was not found",
+            "id": "post2",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and documents missing: \"sanity.action.document.variant.edit\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.edit",
+              "publishedId": "post3",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "patch": {
+                "set": {
+                  "title": "Updated variant"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"post3\" was not found",
+            "id": "post3",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and documents missing: \"sanity.action.document.variant.delete\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.delete",
+              "publishedId": "post4",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "purge": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"versions.jR90g0P41XUtrMMK.post4\" was not found",
+            "id": "versions.jR90g0P41XUtrMMK.post4",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and documents missing: \"sanity.action.document.variant.publish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.publish",
+              "publishedId": "post5",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "ifVersionRevisionId": "rev5",
+              "ifPublishedVariantRevisionId": "rev5-published"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"versions.jR90g0P41XUtrMMK.post5\" was not found",
+            "id": "versions.jR90g0P41XUtrMMK.post5",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and documents missing: \"sanity.action.document.variant.unpublish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.unpublish",
+              "publishedId": "post6",
+              "variantId": "nb-NO",
+              "bundleId": "drafts"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"bundleId\" cannot be \"drafts\" — nothing to stage there; omit \"bundleId\" to unpublish the variant directly",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: variant nb-NO",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.variant.definition.create",
+              "variantId": "nb-NO",
+              "conditions": {
+                "locale": "nb-NO"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "variant definition count exceeds the limit of 0",
+            "type": "variantDefinitionLimitExceededError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant exists, documents missing: \"sanity.action.document.variant.create\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post1",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "document": {
+                "_type": "post",
+                "title": "Norwegian variant"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: Document \"versions.jR90g0P41XUtrMMK.post1\" references non-existent document \"_.variants.nb-NO\"",
+            "items": [
+              {
+                "error": {
+                  "description": "Document \"versions.jR90g0P41XUtrMMK.post1\" references non-existent document \"_.variants.nb-NO\"",
+                  "id": "versions.jR90g0P41XUtrMMK.post1",
+                  "referenceID": "_.variants.nb-NO",
+                  "type": "documentReferenceDoesNotExistError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant exists, documents missing: \"sanity.action.document.variant.create\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post2",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "baseId": "post2",
+              "ifBaseRevisionId": "rev2"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"post2\" was not found",
+            "id": "post2",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant exists, documents missing: \"sanity.action.document.variant.edit\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.edit",
+              "publishedId": "post3",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "patch": {
+                "set": {
+                  "title": "Updated variant"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"post3\" was not found",
+            "id": "post3",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant exists, documents missing: \"sanity.action.document.variant.delete\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.delete",
+              "publishedId": "post4",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "purge": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"versions.jR90g0P41XUtrMMK.post4\" was not found",
+            "id": "versions.jR90g0P41XUtrMMK.post4",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant exists, documents missing: \"sanity.action.document.variant.publish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.publish",
+              "publishedId": "post5",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "ifVersionRevisionId": "rev5",
+              "ifPublishedVariantRevisionId": "rev5-published"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"versions.jR90g0P41XUtrMMK.post5\" was not found",
+            "id": "versions.jR90g0P41XUtrMMK.post5",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant exists, documents missing: \"sanity.action.document.variant.unpublish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.unpublish",
+              "publishedId": "post6",
+              "variantId": "nb-NO",
+              "bundleId": "drafts"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"bundleId\" cannot be \"drafts\" — nothing to stage there; omit \"bundleId\" to unpublish the variant directly",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published post1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "post1",
+                "_type": "post",
+                "title": "post1"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "post1",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published post2",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "post2",
+                "_type": "post",
+                "title": "post2"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "post2",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:2>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published post3",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "post3",
+                "_type": "post",
+                "title": "post3"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "post3",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:3>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published post4",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "post4",
+                "_type": "post",
+                "title": "post4"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "post4",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:4>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published post5",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "post5",
+                "_type": "post",
+                "title": "post5"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "post5",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:5>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: published post6",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "post6",
+                "_type": "post",
+                "title": "post6"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "post6",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:6>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and published documents exist: \"sanity.action.document.variant.create\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post1",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "document": {
+                "_type": "post",
+                "title": "Norwegian variant"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: Document \"versions.jR90g0P41XUtrMMK.post1\" references non-existent document \"_.variants.nb-NO\"",
+            "items": [
+              {
+                "error": {
+                  "description": "Document \"versions.jR90g0P41XUtrMMK.post1\" references non-existent document \"_.variants.nb-NO\"",
+                  "id": "versions.jR90g0P41XUtrMMK.post1",
+                  "referenceID": "_.variants.nb-NO",
+                  "type": "documentReferenceDoesNotExistError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and published documents exist: \"sanity.action.document.variant.create\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post2",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "baseId": "post2",
+              "ifBaseRevisionId": "rev2"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "currentRevisionID": "<txn:2>",
+            "description": "Document \"post2\" has unexpected revision ID (\"<txn:2>\"), expected \"rev2\"",
+            "expectedRevisionID": "rev2",
+            "type": "documentRevisionIDDoesNotMatchError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and published documents exist: \"sanity.action.document.variant.edit\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.edit",
+              "publishedId": "post3",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "patch": {
+                "set": {
+                  "title": "Updated variant"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: Document \"versions.jR90g0P41XUtrMMK.post3\" references non-existent document \"_.variants.nb-NO\"",
+            "items": [
+              {
+                "error": {
+                  "description": "Document \"versions.jR90g0P41XUtrMMK.post3\" references non-existent document \"_.variants.nb-NO\"",
+                  "id": "versions.jR90g0P41XUtrMMK.post3",
+                  "referenceID": "_.variants.nb-NO",
+                  "type": "documentReferenceDoesNotExistError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and published documents exist: \"sanity.action.document.variant.delete\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.delete",
+              "publishedId": "post4",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "purge": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"versions.jR90g0P41XUtrMMK.post4\" was not found",
+            "id": "versions.jR90g0P41XUtrMMK.post4",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and published documents exist: \"sanity.action.document.variant.publish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.publish",
+              "publishedId": "post5",
+              "variantId": "nb-NO",
+              "bundleId": "drafts",
+              "ifVersionRevisionId": "rev5",
+              "ifPublishedVariantRevisionId": "rev5-published"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "The document with the ID \"versions.jR90g0P41XUtrMMK.post5\" was not found",
+            "id": "versions.jR90g0P41XUtrMMK.post5",
+            "type": "documentNotFoundError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "alone, variant and published documents exist: \"sanity.action.document.variant.unpublish\"",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.unpublish",
+              "publishedId": "post6",
+              "variantId": "nb-NO",
+              "bundleId": "drafts"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "action index 0: \"bundleId\" cannot be \"drafts\" — nothing to stage there; omit \"bundleId\" to unpublish the variant directly",
+            "type": "httpBadRequest"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "setup",
+        "note": "setup: release release456",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.release.create",
+              "releaseId": "release456",
+              "metadata": {
+                "title": "release456",
+                "releaseType": "asap"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "transactionId": "<txn:7>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "client body, release456 exists",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-08-18/data/actions/<dataset>",
+        "body": {
+          "actions": [
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post1",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "document": {
+                "_type": "post",
+                "title": "Norwegian variant"
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.create",
+              "publishedId": "post2",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "baseId": "post2",
+              "ifBaseRevisionId": "rev2"
+            },
+            {
+              "actionType": "sanity.action.document.variant.edit",
+              "publishedId": "post3",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "patch": {
+                "set": {
+                  "title": "Updated variant"
+                }
+              }
+            },
+            {
+              "actionType": "sanity.action.document.variant.delete",
+              "publishedId": "post4",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "purge": true
+            },
+            {
+              "actionType": "sanity.action.document.variant.publish",
+              "publishedId": "post5",
+              "variantId": "nb-NO",
+              "bundleId": "release456",
+              "ifVersionRevisionId": "rev5",
+              "ifPublishedVariantRevisionId": "rev5-published"
+            },
+            {
+              "actionType": "sanity.action.document.variant.unpublish",
+              "publishedId": "post6",
+              "variantId": "nb-NO",
+              "bundleId": "release456"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "currentRevisionID": "<txn:2>",
+            "description": "Document \"post2\" has unexpected revision ID (\"<txn:2>\"), expected \"rev2\"",
+            "expectedRevisionID": "rev2",
+            "type": "documentRevisionIDDoesNotMatchError"
+          }
+        }
+      }
+    }
+  ]
+}

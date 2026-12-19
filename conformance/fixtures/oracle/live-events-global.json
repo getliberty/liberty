@@ -1,0 +1,43 @@
+{
+  "probe": "live-events-global",
+  "settles": "client-unit `.live.events() > uses non-project hostname … useProjectHostname is false`",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "no token, no project id (as the client sends it)",
+        "method": "GET",
+        "host": "global",
+        "path": "/vX/data/live/events/global",
+        "anonymous": true,
+        "accept": "text/event-stream"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "format": "json",
+        "body": {
+          "message": "Missing project ID header"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "with the token, for comparison",
+        "method": "GET",
+        "host": "global",
+        "path": "/vX/data/live/events/global",
+        "accept": "text/event-stream"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "format": "json",
+        "body": {
+          "message": "Missing project ID header"
+        }
+      }
+    }
+  ]
+}

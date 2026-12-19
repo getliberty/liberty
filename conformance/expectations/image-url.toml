@@ -1,0 +1,34 @@
+[[case]]
+id = "image-url:builder.test.ts::builder > all params 1"
+status = "fail"
+reason = "unpassable: cdn-focal-point"
+
+[[case]]
+id = "image-url:builder.test.ts::builder > skips hotspot/crop if focal point specified 1"
+status = "fail"
+reason = "unpassable: cdn-focal-point"
+
+[[case]]
+id = "image-url:fromClient.test.ts::can get canvas base url from client config"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "image-url:fromClient.test.ts::can get media library base url from legacy client config"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "image-url:fromClient.test.ts::can get media library base url from modern client config"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "image-url:fromClient.test.ts::resource takes precedence over ~experimental_resource when both are present"
+status = "fail"
+reason = "milestone: Later"
+
+[[case]]
+id = "image-url:fromClient.test.ts::withClient swaps to media library client and preserves options"
+status = "fail"
+reason = "milestone: Later"

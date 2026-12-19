@@ -1,0 +1,418 @@
+{
+  "probe": "listen-eval-context",
+  "settles": "2026-12-18-one-evaluation-context (identity() and sanity::* in listener filters)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "listen filter: identity()",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/listen/<dataset>",
+        "query": [
+          [
+            "query",
+            "*[_id == \"s-id\" || (_id == \"l-id-null\" && identity() == null) || (_id == \"l-id-user\" && identity() == \"<userId>\") || (_id == \"l-id-session\" && identity() == \"<sessionId>\") || (_id == \"l-id-anon\" && identity() == \"<anonymous>\") || (_id == \"l-id-nonnull\" && identity() != null)]"
+          ],
+          [
+            "includeResult",
+            "false"
+          ]
+        ],
+        "accept": "text/event-stream",
+        "trigger": {
+          "path": "/v2025-02-19/data/mutate/<dataset>",
+          "bodies": [
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-id-null",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-id-user",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-id-session",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-id-anon",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-id-nonnull",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "s-id",
+                    "_type": "post"
+                  }
+                }
+              ]
+            }
+          ],
+          "untilDoc": "s-id"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream",
+        "format": "sse",
+        "body": [
+          {
+            "data": {
+              "listenerName": "<listener:1>"
+            },
+            "event": "welcome"
+          },
+          {
+            "data": {
+              "documentId": "l-id-user",
+              "eventId": "<event:1>",
+              "identity": "<userId>",
+              "messageDispatchedAt": "<time>",
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-id-user",
+                    "_type": "post"
+                  }
+                }
+              ],
+              "projection": null,
+              "resultRev": "<txn:1>",
+              "timestamp": "<time>",
+              "transactionCurrentEvent": 1,
+              "transactionId": "<txn:1>",
+              "transactionTotalEvents": 1,
+              "transition": "appear",
+              "visibility": "transaction"
+            },
+            "event": "mutation"
+          },
+          {
+            "data": {
+              "documentId": "l-id-nonnull",
+              "eventId": "<event:2>",
+              "identity": "<userId>",
+              "messageDispatchedAt": "<time>",
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-id-nonnull",
+                    "_type": "post"
+                  }
+                }
+              ],
+              "projection": null,
+              "resultRev": "<txn:2>",
+              "timestamp": "<time>",
+              "transactionCurrentEvent": 1,
+              "transactionId": "<txn:2>",
+              "transactionTotalEvents": 1,
+              "transition": "appear",
+              "visibility": "transaction"
+            },
+            "event": "mutation"
+          },
+          {
+            "data": {
+              "documentId": "s-id",
+              "eventId": "<event:3>",
+              "identity": "<userId>",
+              "messageDispatchedAt": "<time>",
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "s-id",
+                    "_type": "post"
+                  }
+                }
+              ],
+              "projection": null,
+              "resultRev": "<txn:3>",
+              "timestamp": "<time>",
+              "transactionCurrentEvent": 1,
+              "transactionId": "<txn:3>",
+              "transactionTotalEvents": 1,
+              "transition": "appear",
+              "visibility": "transaction"
+            },
+            "event": "mutation"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "listen filter: sanity::projectId()",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/listen/<dataset>",
+        "query": [
+          [
+            "query",
+            "*[_id == \"s-proj\" || (_id == \"l-proj-match\" && sanity::projectId() == \"<projectId>\") || (_id == \"l-proj-null\" && sanity::projectId() == null)]"
+          ],
+          [
+            "includeResult",
+            "false"
+          ]
+        ],
+        "accept": "text/event-stream",
+        "trigger": {
+          "path": "/v2025-02-19/data/mutate/<dataset>",
+          "bodies": [
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-proj-match",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-proj-null",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "s-proj",
+                    "_type": "post"
+                  }
+                }
+              ]
+            }
+          ],
+          "untilDoc": "s-proj"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream",
+        "format": "sse",
+        "body": [
+          {
+            "data": {
+              "listenerName": "<listener:2>"
+            },
+            "event": "welcome"
+          },
+          {
+            "data": {
+              "documentId": "l-proj-match",
+              "eventId": "<event:4>",
+              "identity": "<userId>",
+              "messageDispatchedAt": "<time>",
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-proj-match",
+                    "_type": "post"
+                  }
+                }
+              ],
+              "projection": null,
+              "resultRev": "<txn:4>",
+              "timestamp": "<time>",
+              "transactionCurrentEvent": 1,
+              "transactionId": "<txn:4>",
+              "transactionTotalEvents": 1,
+              "transition": "appear",
+              "visibility": "transaction"
+            },
+            "event": "mutation"
+          },
+          {
+            "data": {
+              "documentId": "s-proj",
+              "eventId": "<event:5>",
+              "identity": "<userId>",
+              "messageDispatchedAt": "<time>",
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "s-proj",
+                    "_type": "post"
+                  }
+                }
+              ],
+              "projection": null,
+              "resultRev": "<txn:5>",
+              "timestamp": "<time>",
+              "transactionCurrentEvent": 1,
+              "transactionId": "<txn:5>",
+              "transactionTotalEvents": 1,
+              "transition": "appear",
+              "visibility": "transaction"
+            },
+            "event": "mutation"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "listen filter: sanity::dataset()",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/listen/<dataset>",
+        "query": [
+          [
+            "query",
+            "*[_id == \"s-ds\" || (_id == \"l-ds-match\" && sanity::dataset() == \"<dataset>\") || (_id == \"l-ds-null\" && sanity::dataset() == null)]"
+          ],
+          [
+            "includeResult",
+            "false"
+          ]
+        ],
+        "accept": "text/event-stream",
+        "trigger": {
+          "path": "/v2025-02-19/data/mutate/<dataset>",
+          "bodies": [
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-ds-match",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-ds-null",
+                    "_type": "post"
+                  }
+                }
+              ]
+            },
+            {
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "s-ds",
+                    "_type": "post"
+                  }
+                }
+              ]
+            }
+          ],
+          "untilDoc": "s-ds"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream",
+        "format": "sse",
+        "body": [
+          {
+            "data": {
+              "listenerName": "<listener:3>"
+            },
+            "event": "welcome"
+          },
+          {
+            "data": {
+              "documentId": "l-ds-match",
+              "eventId": "<event:6>",
+              "identity": "<userId>",
+              "messageDispatchedAt": "<time>",
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "l-ds-match",
+                    "_type": "post"
+                  }
+                }
+              ],
+              "projection": null,
+              "resultRev": "<txn:6>",
+              "timestamp": "<time>",
+              "transactionCurrentEvent": 1,
+              "transactionId": "<txn:6>",
+              "transactionTotalEvents": 1,
+              "transition": "appear",
+              "visibility": "transaction"
+            },
+            "event": "mutation"
+          },
+          {
+            "data": {
+              "documentId": "s-ds",
+              "eventId": "<event:7>",
+              "identity": "<userId>",
+              "messageDispatchedAt": "<time>",
+              "mutations": [
+                {
+                  "createOrReplace": {
+                    "_id": "s-ds",
+                    "_type": "post"
+                  }
+                }
+              ],
+              "projection": null,
+              "resultRev": "<txn:7>",
+              "timestamp": "<time>",
+              "transactionCurrentEvent": 1,
+              "transactionId": "<txn:7>",
+              "transactionTotalEvents": 1,
+              "transition": "appear",
+              "visibility": "transaction"
+            },
+            "event": "mutation"
+          }
+        ]
+      }
+    }
+  ]
+}

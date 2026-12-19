@@ -1,0 +1,1463 @@
+{
+  "probe": "roles",
+  "settles": "OQ-32 (the built-in roles' grants), the dataset `/acl` of a custom-role robot",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the project's roles",
+        "method": "GET",
+        "host": "global",
+        "path": "/v2021-06-07/projects/<projectId>/roles"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": [
+          {
+            "appliesToRobots": true,
+            "appliesToUsers": false,
+            "description": "Manage access to the project",
+            "grants": {
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "createSession",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.members": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "invite",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-362cabea9dc247aba6e7",
+                  "isCustom": false,
+                  "name": "sanity-project-members",
+                  "title": "Project Members"
+                }
+              ],
+              "sanity.project.roles": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-f4ee3fefbbcb4969ba54",
+                  "isCustom": false,
+                  "name": "sanity-project-roles",
+                  "title": "Project Roles"
+                }
+              ],
+              "sanity.project.tags": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-8839bea775c240e79ddf",
+                  "isCustom": false,
+                  "name": "sanity-project-tags",
+                  "title": "Project tags"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "access-manager",
+            "projectId": "<projectId>",
+            "title": "Access Manager"
+          },
+          {
+            "appliesToRobots": false,
+            "appliesToUsers": true,
+            "description": "Read and write access to all datasets, with full access to all project settings.",
+            "grants": {
+              "sanity.document.filter.mode": [
+                {
+                  "config": {
+                    "filter": "_id in path(\"**\")"
+                  },
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "mode",
+                      "params": {
+                        "history": true,
+                        "mode": "publish"
+                      }
+                    }
+                  ],
+                  "id": "res-11984a88eb4946479d39",
+                  "isCustom": false,
+                  "name": "sanity-all-documents",
+                  "title": "All documents"
+                }
+              ],
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "createSession",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "deployStudio",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.blueprints": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "deploy",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-39fffb9a858049dbaf48",
+                  "isCustom": false,
+                  "name": "sanity-project-blueprints",
+                  "title": "Project Blueprints"
+                }
+              ],
+              "sanity.project.cors": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-3859b9bd93224f6ea4a6",
+                  "isCustom": false,
+                  "name": "sanity-project-cors",
+                  "title": "Project CORS"
+                }
+              ],
+              "sanity.project.datasets": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-7cf7be01cd384c8e8a88",
+                  "isCustom": false,
+                  "name": "sanity-project-datasets",
+                  "title": "Project Datasets"
+                }
+              ],
+              "sanity.project.functions": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "invoke",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-445771d3f38f4b889b69",
+                  "isCustom": false,
+                  "name": "sanity-project-functions",
+                  "title": "Project Functions"
+                }
+              ],
+              "sanity.project.graphql": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "manage",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-c6ebf18ca95a4ec09db5",
+                  "isCustom": false,
+                  "name": "sanity-project-graphql",
+                  "title": "Project GraphQL"
+                }
+              ],
+              "sanity.project.members": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "invite",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-362cabea9dc247aba6e7",
+                  "isCustom": false,
+                  "name": "sanity-project-members",
+                  "title": "Project Members"
+                }
+              ],
+              "sanity.project.notification-settings": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-957ed6aca1464f45942b",
+                  "isCustom": false,
+                  "name": "sanity-project-notification-settings",
+                  "title": "Project Notification Settings"
+                }
+              ],
+              "sanity.project.roles": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-f4ee3fefbbcb4969ba54",
+                  "isCustom": false,
+                  "name": "sanity-project-roles",
+                  "title": "Project Roles"
+                }
+              ],
+              "sanity.project.tags": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-8839bea775c240e79ddf",
+                  "isCustom": false,
+                  "name": "sanity-project-tags",
+                  "title": "Project tags"
+                }
+              ],
+              "sanity.project.tokens": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-9551b172ac634add89dc",
+                  "isCustom": false,
+                  "name": "sanity-project-tokens",
+                  "title": "Project Tokens"
+                }
+              ],
+              "sanity.project.usage": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-bf22687318e644a083ba",
+                  "isCustom": false,
+                  "name": "sanity-project-usage",
+                  "title": "Project Usage"
+                }
+              ],
+              "sanity.project.webhooks": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-97f47156918b48fd8e66",
+                  "isCustom": false,
+                  "name": "sanity-project-webhooks",
+                  "title": "Project Webhooks"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "administrator",
+            "projectId": "<projectId>",
+            "title": "Administrator"
+          },
+          {
+            "appliesToRobots": true,
+            "appliesToUsers": true,
+            "description": "Can deploy Blueprints stacks scoped to this project and manage associated resources",
+            "grants": {
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "deployStudio",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.blueprints": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "deploy",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-39fffb9a858049dbaf48",
+                  "isCustom": false,
+                  "name": "sanity-project-blueprints",
+                  "title": "Project Blueprints"
+                }
+              ],
+              "sanity.project.cors": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-3859b9bd93224f6ea4a6",
+                  "isCustom": false,
+                  "name": "sanity-project-cors",
+                  "title": "Project CORS"
+                }
+              ],
+              "sanity.project.datasets": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-7cf7be01cd384c8e8a88",
+                  "isCustom": false,
+                  "name": "sanity-project-datasets",
+                  "title": "Project Datasets"
+                }
+              ],
+              "sanity.project.functions": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "invoke",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-445771d3f38f4b889b69",
+                  "isCustom": false,
+                  "name": "sanity-project-functions",
+                  "title": "Project Functions"
+                }
+              ],
+              "sanity.project.graphql": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "manage",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-c6ebf18ca95a4ec09db5",
+                  "isCustom": false,
+                  "name": "sanity-project-graphql",
+                  "title": "Project GraphQL"
+                }
+              ],
+              "sanity.project.roles": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-f4ee3fefbbcb4969ba54",
+                  "isCustom": false,
+                  "name": "sanity-project-roles",
+                  "title": "Project Roles"
+                }
+              ],
+              "sanity.project.tokens": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-9551b172ac634add89dc",
+                  "isCustom": false,
+                  "name": "sanity-project-tokens",
+                  "title": "Project Tokens"
+                }
+              ],
+              "sanity.project.webhooks": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-97f47156918b48fd8e66",
+                  "isCustom": false,
+                  "name": "sanity-project-webhooks",
+                  "title": "Project Webhooks"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "blueprints-deployer",
+            "projectId": "<projectId>",
+            "title": "Blueprints Deployer"
+          },
+          {
+            "appliesToRobots": true,
+            "appliesToUsers": true,
+            "description": "Read and write access to draft content within all datasets, with no access to project settings. (Tokens: read+write drafts)",
+            "grants": {
+              "sanity.document.filter": [
+                {
+                  "config": {
+                    "filter": "_type == \"sanity.fileAsset\""
+                  },
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-ea7b3072c6eb4c94a388",
+                  "isCustom": false,
+                  "name": "sanity-document-filter-files",
+                  "title": "File assets"
+                },
+                {
+                  "config": {
+                    "filter": "_type == \"sanity.imageAsset\""
+                  },
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-c6930326bda84955a6a4",
+                  "isCustom": false,
+                  "name": "sanity-document-filter-images",
+                  "title": "Image assets"
+                }
+              ],
+              "sanity.document.filter.mode": [
+                {
+                  "config": {
+                    "filter": "_id in path(\"**\")"
+                  },
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "mode",
+                      "params": {
+                        "history": true,
+                        "mode": "create"
+                      }
+                    }
+                  ],
+                  "id": "res-11984a88eb4946479d39",
+                  "isCustom": false,
+                  "name": "sanity-all-documents",
+                  "title": "All documents"
+                }
+              ],
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.members": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-362cabea9dc247aba6e7",
+                  "isCustom": false,
+                  "name": "sanity-project-members",
+                  "title": "Project Members"
+                }
+              ],
+              "sanity.project.roles": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-f4ee3fefbbcb4969ba54",
+                  "isCustom": false,
+                  "name": "sanity-project-roles",
+                  "title": "Project Roles"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "contributor",
+            "projectId": "<projectId>",
+            "title": "Contributor"
+          },
+          {
+            "appliesToRobots": true,
+            "appliesToUsers": false,
+            "description": "Access to deploy Sanity Studio and GraphQL APIs to our hosted service.",
+            "grants": {
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "deployStudio",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.graphql": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "manage",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-c6ebf18ca95a4ec09db5",
+                  "isCustom": false,
+                  "name": "sanity-project-graphql",
+                  "title": "Project GraphQL"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "deploy-studio",
+            "projectId": "<projectId>",
+            "title": "Deploy Studio (Token only)"
+          },
+          {
+            "appliesToRobots": true,
+            "appliesToUsers": true,
+            "description": "Read and write access to all datasets, with access to project settings for developers. (Tokens: read+write)",
+            "grants": {
+              "sanity.document.filter.mode": [
+                {
+                  "config": {
+                    "filter": "_id in path(\"**\")"
+                  },
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "mode",
+                      "params": {
+                        "history": true,
+                        "mode": "publish"
+                      }
+                    }
+                  ],
+                  "id": "res-11984a88eb4946479d39",
+                  "isCustom": false,
+                  "name": "sanity-all-documents",
+                  "title": "All documents"
+                }
+              ],
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "deployStudio",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.blueprints": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "deploy",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-39fffb9a858049dbaf48",
+                  "isCustom": false,
+                  "name": "sanity-project-blueprints",
+                  "title": "Project Blueprints"
+                }
+              ],
+              "sanity.project.cors": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-3859b9bd93224f6ea4a6",
+                  "isCustom": false,
+                  "name": "sanity-project-cors",
+                  "title": "Project CORS"
+                }
+              ],
+              "sanity.project.datasets": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-7cf7be01cd384c8e8a88",
+                  "isCustom": false,
+                  "name": "sanity-project-datasets",
+                  "title": "Project Datasets"
+                }
+              ],
+              "sanity.project.functions": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "invoke",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-445771d3f38f4b889b69",
+                  "isCustom": false,
+                  "name": "sanity-project-functions",
+                  "title": "Project Functions"
+                }
+              ],
+              "sanity.project.graphql": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "manage",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-c6ebf18ca95a4ec09db5",
+                  "isCustom": false,
+                  "name": "sanity-project-graphql",
+                  "title": "Project GraphQL"
+                }
+              ],
+              "sanity.project.members": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "invite",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-362cabea9dc247aba6e7",
+                  "isCustom": false,
+                  "name": "sanity-project-members",
+                  "title": "Project Members"
+                }
+              ],
+              "sanity.project.roles": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-f4ee3fefbbcb4969ba54",
+                  "isCustom": false,
+                  "name": "sanity-project-roles",
+                  "title": "Project Roles"
+                }
+              ],
+              "sanity.project.tags": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-8839bea775c240e79ddf",
+                  "isCustom": false,
+                  "name": "sanity-project-tags",
+                  "title": "Project tags"
+                }
+              ],
+              "sanity.project.tokens": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-9551b172ac634add89dc",
+                  "isCustom": false,
+                  "name": "sanity-project-tokens",
+                  "title": "Project Tokens"
+                }
+              ],
+              "sanity.project.usage": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-bf22687318e644a083ba",
+                  "isCustom": false,
+                  "name": "sanity-project-usage",
+                  "title": "Project Usage"
+                }
+              ],
+              "sanity.project.webhooks": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "create",
+                      "params": {}
+                    },
+                    {
+                      "name": "delete",
+                      "params": {}
+                    },
+                    {
+                      "name": "read",
+                      "params": {}
+                    },
+                    {
+                      "name": "update",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-97f47156918b48fd8e66",
+                  "isCustom": false,
+                  "name": "sanity-project-webhooks",
+                  "title": "Project Webhooks"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "developer",
+            "projectId": "<projectId>",
+            "title": "Developer"
+          },
+          {
+            "appliesToRobots": true,
+            "appliesToUsers": true,
+            "description": "Read and write access to all datasets, with limited access to project settings. (Tokens: read+write)",
+            "grants": {
+              "sanity.document.filter.mode": [
+                {
+                  "config": {
+                    "filter": "_id in path(\"**\")"
+                  },
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "mode",
+                      "params": {
+                        "history": true,
+                        "mode": "publish"
+                      }
+                    }
+                  ],
+                  "id": "res-11984a88eb4946479d39",
+                  "isCustom": false,
+                  "name": "sanity-all-documents",
+                  "title": "All documents"
+                }
+              ],
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.datasets": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-7cf7be01cd384c8e8a88",
+                  "isCustom": false,
+                  "name": "sanity-project-datasets",
+                  "title": "Project Datasets"
+                }
+              ],
+              "sanity.project.functions": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "invoke",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-445771d3f38f4b889b69",
+                  "isCustom": false,
+                  "name": "sanity-project-functions",
+                  "title": "Project Functions"
+                }
+              ],
+              "sanity.project.members": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-362cabea9dc247aba6e7",
+                  "isCustom": false,
+                  "name": "sanity-project-members",
+                  "title": "Project Members"
+                }
+              ],
+              "sanity.project.roles": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-f4ee3fefbbcb4969ba54",
+                  "isCustom": false,
+                  "name": "sanity-project-roles",
+                  "title": "Project Roles"
+                }
+              ],
+              "sanity.project.tags": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-8839bea775c240e79ddf",
+                  "isCustom": false,
+                  "name": "sanity-project-tags",
+                  "title": "Project tags"
+                }
+              ],
+              "sanity.project.usage": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-bf22687318e644a083ba",
+                  "isCustom": false,
+                  "name": "sanity-project-usage",
+                  "title": "Project Usage"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "editor",
+            "projectId": "<projectId>",
+            "title": "Editor"
+          },
+          {
+            "appliesToRobots": true,
+            "appliesToUsers": true,
+            "description": "Read access to all datasets, with limited access to project settings. (Tokens: read-only)",
+            "grants": {
+              "sanity.document.filter.mode": [
+                {
+                  "config": {
+                    "filter": "_id in path(\"**\")"
+                  },
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "mode",
+                      "params": {
+                        "history": true,
+                        "mode": "read"
+                      }
+                    }
+                  ],
+                  "id": "res-11984a88eb4946479d39",
+                  "isCustom": false,
+                  "name": "sanity-all-documents",
+                  "title": "All documents"
+                }
+              ],
+              "sanity.project": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-43e1c458990348008f77",
+                  "isCustom": false,
+                  "name": "sanity-project",
+                  "title": "Project"
+                }
+              ],
+              "sanity.project.datasets": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-7cf7be01cd384c8e8a88",
+                  "isCustom": false,
+                  "name": "sanity-project-datasets",
+                  "title": "Project Datasets"
+                }
+              ],
+              "sanity.project.members": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-362cabea9dc247aba6e7",
+                  "isCustom": false,
+                  "name": "sanity-project-members",
+                  "title": "Project Members"
+                }
+              ],
+              "sanity.project.roles": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-f4ee3fefbbcb4969ba54",
+                  "isCustom": false,
+                  "name": "sanity-project-roles",
+                  "title": "Project Roles"
+                }
+              ],
+              "sanity.project.tags": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-8839bea775c240e79ddf",
+                  "isCustom": false,
+                  "name": "sanity-project-tags",
+                  "title": "Project tags"
+                }
+              ],
+              "sanity.project.usage": [
+                {
+                  "config": {},
+                  "description": null,
+                  "grants": [
+                    {
+                      "name": "read",
+                      "params": {}
+                    }
+                  ],
+                  "id": "res-bf22687318e644a083ba",
+                  "isCustom": false,
+                  "name": "sanity-project-usage",
+                  "title": "Project Usage"
+                }
+              ]
+            },
+            "isCustom": false,
+            "name": "viewer",
+            "projectId": "<projectId>",
+            "title": "Viewer"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the token's grants on a dataset",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/projects/<projectId>/datasets/<dataset>/acl"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": [
+          {
+            "filter": "_id in path(\"**\")",
+            "permissions": [
+              "history",
+              "read",
+              "update",
+              "create"
+            ]
+          },
+          {
+            "filter": "(_id in path(\"**\")) && (_id in path(\"drafts.**\") || _id in path(\"versions.**\"))",
+            "permissions": [
+              "history",
+              "read",
+              "update",
+              "create"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

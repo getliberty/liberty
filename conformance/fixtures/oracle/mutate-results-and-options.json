@@ -1,0 +1,608 @@
+{
+  "probe": "mutate-results-and-options",
+  "settles": "OQ-1 (results ids and operations), OQ-2 (cross-dataset flag spelling), OQ-3 (dryRun), OQ-4 (transactionId)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "create",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r1",
+                "_type": "post",
+                "title": "r1"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r1",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:1>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "createOrReplace of an existing document",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "createOrReplace": {
+                "_id": "r1",
+                "_type": "post",
+                "title": "r1"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r1",
+              "operation": "update"
+            }
+          ],
+          "transactionId": "<txn:2>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "createIfNotExists of an existing document",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "createIfNotExists": {
+                "_id": "r1",
+                "_type": "post",
+                "title": "r1"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r1",
+              "operation": "update"
+            }
+          ],
+          "transactionId": "<txn:3>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "patch with returnDocuments",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "r1",
+                "set": {
+                  "title": "x"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "document": {
+                "_createdAt": "<time>",
+                "_id": "r1",
+                "_rev": "<txn:4>",
+                "_type": "post",
+                "_updatedAt": "<time>",
+                "title": "x"
+              },
+              "id": "r1",
+              "operation": "update"
+            }
+          ],
+          "transactionId": "<txn:4>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "delete",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "delete": {
+                "id": "r1"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r1",
+              "operation": "delete"
+            }
+          ],
+          "transactionId": "<txn:5>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "dryRun as a query parameter",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "dryRun",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r2",
+                "_type": "post",
+                "title": "r2"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r2",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:6>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "did the query-parameter dryRun write?",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/r2"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [],
+          "omitted": [
+            {
+              "id": "r2",
+              "reason": "existence"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "dryRun in the body",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r3",
+                "_type": "post",
+                "title": "r3"
+              }
+            }
+          ],
+          "dryRun": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r3",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:7>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "did the body dryRun write?",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/data/doc/<dataset>/r3"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [],
+          "omitted": [
+            {
+              "id": "r3",
+              "reason": "existence"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "transactionId in the body",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r4",
+                "_type": "post",
+                "title": "r4"
+              }
+            }
+          ],
+          "transactionId": "oracle-body-txn"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r4",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "oracle-body-txn"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "transactionId as a query parameter",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "transactionId",
+            "oracle-query-txn"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r5",
+                "_type": "post",
+                "title": "r5"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r5",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "oracle-query-txn"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "a transactionId already used",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r6",
+                "_type": "post",
+                "title": "r6"
+              }
+            }
+          ],
+          "transactionId": "oracle-body-txn"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "A transaction with the ID \"oracle-body-txn\" already exists",
+            "id": "oracle-body-txn",
+            "type": "transactionAlreadyExistsError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "skipCrossDatasetReferenceValidation (the client's spelling)",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "skipCrossDatasetReferenceValidation",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r7",
+                "_type": "post",
+                "title": "r7"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "results": [
+            {
+              "id": "r7",
+              "operation": "create"
+            }
+          ],
+          "transactionId": "<txn:8>"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "skipCrossDatasetReferencesValidation (the docs' spelling)",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "skipCrossDatasetReferencesValidation",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "create": {
+                "_id": "r8",
+                "_type": "post",
+                "title": "r8"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Unknown query parameter \"skipCrossDatasetReferencesValidation\"",
+            "names": [
+              "skipCrossDatasetReferencesValidation"
+            ],
+            "type": "httpUnknownQueryStringParameters"
+          }
+        }
+      }
+    }
+  ]
+}

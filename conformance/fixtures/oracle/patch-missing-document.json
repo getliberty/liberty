@@ -1,0 +1,648 @@
+{
+  "probe": "patch-missing-document",
+  "settles": "client-unit `patch ops` (7) and resource `mutate: patch`/`mutate: transaction` (8); OQ-5",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "patch of a missing document, v1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v1/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "abc123",
+                "inc": {
+                  "count": 1
+                },
+                "set": {
+                  "visited": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"abc123\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"abc123\" was not found",
+                  "id": "abc123",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "patch of a missing document, v2021-03-25",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2021-03-25/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "abc123",
+                "inc": {
+                  "count": 1
+                },
+                "set": {
+                  "visited": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"abc123\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"abc123\" was not found",
+                  "id": "abc123",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "patch of a missing document, v2025-02-19",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "abc123",
+                "inc": {
+                  "count": 1
+                },
+                "set": {
+                  "visited": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"abc123\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"abc123\" was not found",
+                  "id": "abc123",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "patch of a missing document, vX",
+        "method": "POST",
+        "host": "project",
+        "path": "/vX/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "abc123",
+                "inc": {
+                  "count": 1
+                },
+                "set": {
+                  "visited": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"abc123\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"abc123\" was not found",
+                  "id": "abc123",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "patch of a missing document with returnDocuments, v1",
+        "method": "POST",
+        "host": "project",
+        "path": "/v1/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "abc123",
+                "inc": {
+                  "count": 1
+                },
+                "set": {
+                  "visited": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"abc123\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"abc123\" was not found",
+                  "id": "abc123",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path: patch of a missing document, v1",
+        "method": "POST",
+        "host": "global",
+        "path": "/v1/projects/<projectId>/datasets/<dataset>/mutate",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "mooblah",
+                "set": {
+                  "name": "tada"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"mooblah\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"mooblah\" was not found",
+                  "id": "mooblah",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path: patch of a missing document, v2021-03-25",
+        "method": "POST",
+        "host": "global",
+        "path": "/v2021-03-25/projects/<projectId>/datasets/<dataset>/mutate",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "mooblah",
+                "set": {
+                  "name": "tada"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"mooblah\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"mooblah\" was not found",
+                  "id": "mooblah",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path: patch of a missing document, v2025-02-19",
+        "method": "POST",
+        "host": "global",
+        "path": "/v2025-02-19/projects/<projectId>/datasets/<dataset>/mutate",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "mooblah",
+                "set": {
+                  "name": "tada"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"mooblah\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"mooblah\" was not found",
+                  "id": "mooblah",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path: patch of a missing document, vX",
+        "method": "POST",
+        "host": "global",
+        "path": "/vX/projects/<projectId>/datasets/<dataset>/mutate",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ],
+          [
+            "returnDocuments",
+            "true"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "mooblah",
+                "set": {
+                  "name": "tada"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"mooblah\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"mooblah\" was not found",
+                  "id": "mooblah",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "resource path: patch of a missing document, then createIfNotExists, v1",
+        "method": "POST",
+        "host": "global",
+        "path": "/v1/projects/<projectId>/datasets/<dataset>/mutate",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "foo",
+                "set": {
+                  "bar": 123
+                }
+              }
+            },
+            {
+              "createIfNotExists": {
+                "_id": "123",
+                "_type": "baz"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"foo\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"foo\" was not found",
+                  "id": "foo",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "was the transaction's createIfNotExists applied?",
+        "method": "GET",
+        "host": "project",
+        "path": "/v1/data/doc/<dataset>/123"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "documents": [],
+          "omitted": [
+            {
+              "id": "123",
+              "reason": "existence"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "data path: the same transaction again, vX (123 may exist now)",
+        "method": "POST",
+        "host": "project",
+        "path": "/vX/data/mutate/<dataset>",
+        "query": [
+          [
+            "returnIds",
+            "true"
+          ],
+          [
+            "visibility",
+            "sync"
+          ]
+        ],
+        "body": {
+          "mutations": [
+            {
+              "patch": {
+                "id": "foo",
+                "set": {
+                  "bar": 123
+                }
+              }
+            },
+            {
+              "createIfNotExists": {
+                "_id": "123",
+                "_type": "baz"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "error": {
+            "description": "Mutation failed: The document with the ID \"foo\" was not found",
+            "items": [
+              {
+                "error": {
+                  "description": "The document with the ID \"foo\" was not found",
+                  "id": "foo",
+                  "type": "documentNotFoundError"
+                },
+                "index": 0
+              }
+            ],
+            "type": "mutationError"
+          }
+        }
+      }
+    }
+  ]
+}

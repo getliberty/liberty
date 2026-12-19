@@ -1,0 +1,99 @@
+{
+  "probe": "comments-setup",
+  "settles": "OQ-30 (a second comments setup)",
+  "exchanges": [
+    {
+      "request": {
+        "phase": "probe",
+        "note": "first setup",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/comments/<dataset>/setup"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "datasetName": "<dataset>-comments",
+          "response": "ok"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "second setup: the addon exists",
+        "method": "POST",
+        "host": "project",
+        "path": "/v2025-02-19/comments/<dataset>/setup"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "datasetName": "<dataset>-comments",
+          "response": "ok"
+        }
+      }
+    },
+    {
+      "request": {
+        "phase": "probe",
+        "note": "the addon as listed",
+        "method": "GET",
+        "host": "project",
+        "path": "/v2025-02-19/projects/<projectId>/datasets",
+        "query": [
+          [
+            "datasetProfile",
+            "comments"
+          ],
+          [
+            "addonFor",
+            "<dataset>"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": [
+          {
+            "aclMode": "private",
+            "addonFor": null,
+            "createdAt": "<time>",
+            "createdByUserId": null,
+            "datasetProfile": "comments",
+            "features": [
+              "documentComments",
+              "crossDatasetReferences",
+              "skipBilling"
+            ],
+            "name": "<dataset>-comments",
+            "tags": []
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "phase": "teardown",
+        "note": "cleanup: the addon dataset",
+        "method": "DELETE",
+        "host": "project",
+        "path": "/v2025-02-19/datasets/<dataset>-comments"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "format": "json",
+        "body": {
+          "deleted": true
+        }
+      }
+    }
+  ]
+}

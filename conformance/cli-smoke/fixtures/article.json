@@ -1,0 +1,6 @@
+{
+  "_id": "article-hello",
+  "_type": "article",
+  "title": "Hello OpenLake",
+  "status": "published"
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "_id": "valid-article-1",
+    "_type": "article",
+    "title": "Validated Article",
+    "status": "published"
+  },
+  {
+    "_id": "valid-author-1",
+    "_type": "author",
+    "name": "Grace Hopper"
+  }
+]

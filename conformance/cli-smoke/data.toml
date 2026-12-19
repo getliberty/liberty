@@ -1,0 +1,948 @@
+# Liberty-owned end-to-end CLI smoke scenarios (`cargo xtask verify --stage e2e --suite cli-smoke`).
+# Every step drives the unmodified vendored `@sanity/cli` binary through the
+# interception harness (`NodeEnv` + local TLS proxy + `SANITY_AUTH_TOKEN`).
+# Template variables: `{{project}}`, `{{dataset}}`, `{{workspace}}`, `{{artifacts}}`.
+
+[[scenario]]
+id = "documents"
+description = "CRUD lifecycle through `sanity documents create/get/query/delete`"
+datasets = ["smoke-docs"]
+
+[[scenario.step]]
+id = "create"
+args = ["documents", "create", "fixtures/article.json", "--replace", "--dataset", "smoke-docs"]
+exit = "zero"
+
+[[scenario.step]]
+id = "get"
+args = ["documents", "get", "article-hello", "--dataset", "smoke-docs"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"_id": "article-hello", "_type": "article", "title": "Hello OpenLake", "status": "published"}'
+
+[[scenario.step]]
+id = "query"
+args = ["documents", "query", '*[_type == "article"] | order(_id asc){_id, _type, title, status}', "--dataset", "smoke-docs"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '[{"_id": "article-hello", "_type": "article", "title": "Hello OpenLake", "status": "published"}]'
+
+[[scenario.step]]
+id = "delete"
+args = ["documents", "delete", "article-hello", "--dataset", "smoke-docs"]
+exit = "zero"
+
+[[scenario.step]]
+id = "verify-deleted"
+args = ["documents", "query", '*[_id == "article-hello"]', "--dataset", "smoke-docs"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = "[]"
+
+[[scenario]]
+id = "exec"
+description = "User script executed via `sanity exec --with-user-token` using `getCliClient()`"
+datasets = ["smoke-exec"]
+
+[[scenario.step]]
+id = "seed"
+args = ["documents", "create", "fixtures/exec-seed.json", "--replace", "--dataset", "smoke-exec"]
+exit = "zero"
+
+[[scenario.step]]
+id = "run-script"
+args = ["exec", "fixtures/exec-mutate.ts", "--with-user-token", "--", "--dataset", "smoke-exec"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = '"updatedTitle":"Updated via getCliClient"'
+
+[[scenario.step]]
+id = "verify-persisted"
+args = ["documents", "query", '*[_id == "exec-doc-1"][0]{_id, _type, title, touchedByExec}', "--dataset", "smoke-exec"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"_id": "exec-doc-1", "_type": "article", "title": "Updated via getCliClient", "touchedByExec": true}'
+
+[[scenario.step]]
+id = "patch-builder"
+args = ["exec", "fixtures/patch.mjs", "--with-user-token", "--", "smoke-exec", "exec-doc-1"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"_id":"exec-doc-1","count":2,"visited":true}'
+
+[[scenario]]
+id = "export-import-roundtrip"
+description = "Dataset export -> import into fresh dataset -> re-export produces identical normalized NDJSON"
+datasets = ["smoke-export-src", "smoke-export-dst"]
+
+[[scenario.step]]
+id = "seed"
+args = ["documents", "create", "fixtures/roundtrip-seed.json", "--replace", "--dataset", "smoke-export-src"]
+exit = "zero"
+
+[[scenario.step]]
+id = "export-source"
+args = ["datasets", "export", "smoke-export-src", "{{artifacts}}/export-src.tar.gz", "--overwrite"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "file-exists"
+path = "{{artifacts}}/export-src.tar.gz"
+
+[[scenario.step]]
+id = "import-target"
+args = ["datasets", "import", "{{artifacts}}/export-src.tar.gz", "--dataset", "smoke-export-dst", "--replace"]
+exit = "zero"
+
+[[scenario.step]]
+id = "export-target"
+args = ["datasets", "export", "smoke-export-dst", "{{artifacts}}/export-dst.tar.gz", "--overwrite"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "file-exists"
+path = "{{artifacts}}/export-dst.tar.gz"
+
+[[scenario.step.check]]
+kind = "tarball-ndjson-equal"
+left = "{{artifacts}}/export-src.tar.gz"
+right = "{{artifacts}}/export-dst.tar.gz"
+ignore_fields = ["_rev", "_createdAt", "_updatedAt"]
+min_docs = 4
+
+[[scenario.step]]
+id = "verify-target-published"
+args = ["documents", "query", '*[_id in ["author-ada", "article-rt-1", "article-rt-2"]] | order(_id asc){_id, _type, title, name, "authorRef": author._ref, "authorWeak": author._weak}', "--dataset", "smoke-export-dst"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '[{"_id": "article-rt-1", "_type": "article", "authorRef": "author-ada", "authorWeak": null, "name": null, "title": "Roundtrip One"}, {"_id": "article-rt-2", "_type": "article", "authorRef": "author-ada", "authorWeak": true, "name": null, "title": "Roundtrip Two"}, {"_id": "author-ada", "_type": "author", "authorRef": null, "authorWeak": null, "name": "Ada Lovelace", "title": null}]'
+
+[[scenario.step]]
+id = "verify-target-draft"
+args = ["documents", "get", "drafts.article-rt-1", "--dataset", "smoke-export-dst"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"_id": "drafts.article-rt-1", "_type": "article", "title": "Roundtrip One (Draft)", "status": "draft", "author": {"_type": "reference", "_ref": "author-ada"}}'
+
+[[scenario]]
+id = "migration"
+description = "Dry-run and live run of a content migration through `/data/export` and `/data/mutate`"
+datasets = ["smoke-migrate"]
+
+[[scenario.step]]
+id = "seed"
+args = ["documents", "create", "fixtures/migration-seed.json", "--replace", "--dataset", "smoke-migrate"]
+exit = "zero"
+
+[[scenario.step]]
+id = "dry-run"
+args = ["migrations", "run", "rename-status", "--project", "{{project}}", "--dataset", "smoke-migrate", "--dry-run", "--no-confirm", "--no-progress"]
+exit = "zero"
+
+[[scenario.step]]
+id = "verify-dry-run-unchanged"
+args = ["documents", "query", '*[_id == "mig-doc-1"][0]{_id, status}', "--dataset", "smoke-migrate"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"_id": "mig-doc-1", "status": "pending"}'
+
+[[scenario.step]]
+id = "apply"
+args = ["migrations", "run", "rename-status", "--project", "{{project}}", "--dataset", "smoke-migrate", "--no-dry-run", "--no-confirm", "--no-progress"]
+exit = "zero"
+
+[[scenario.step]]
+id = "verify-migrated"
+args = ["documents", "query", '*[_type == "article"] | order(_id asc){_id, status}', "--dataset", "smoke-migrate"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '[{"_id": "mig-doc-1", "status": "published"}, {"_id": "mig-doc-2", "status": "published"}]'
+
+[[scenario]]
+id = "documents-validate"
+description = "Schema validation against `/data/export` via `sanity documents validate`"
+datasets = ["smoke-validate"]
+
+[[scenario.step]]
+id = "seed-valid"
+args = ["documents", "create", "fixtures/validate-seed.json", "--replace", "--dataset", "smoke-validate"]
+exit = "zero"
+
+[[scenario.step]]
+id = "validate-clean"
+args = ["documents", "validate", "--dataset", "smoke-validate", "--format", "json", "--yes"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = "[]"
+
+[[scenario.step]]
+id = "seed-invalid"
+args = ["documents", "create", "fixtures/validate-invalid.json", "--replace", "--dataset", "smoke-validate"]
+exit = "zero"
+
+[[scenario.step]]
+id = "validate-detects-error"
+args = ["documents", "validate", "--dataset", "smoke-validate", "--format", "json", "--yes"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "invalid-article-1"
+
+[[scenario]]
+id = "negative-unplanned"
+description = "Unplanned management commands fail cleanly with non-zero exit and readable error output"
+datasets = ["smoke-neg"]
+
+[[scenario.step]]
+id = "backups-list"
+args = ["backups", "list", "smoke-neg"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "output-non-empty"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "Not Implemented"
+
+[[scenario.step]]
+id = "datasets-copy"
+args = ["datasets", "copy", "smoke-neg", "smoke-neg-copy"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "output-non-empty"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "Not Implemented"
+
+[[scenario]]
+id = "workspace-schemas"
+authentication = "developer-session"
+description = "Deploy two workspaces into one dataset and preserve the sibling through targeted changes"
+workspaces = [
+  {name = "editorial", dataset = "smoke-workspaces"},
+  {name = "newsroom", dataset = "smoke-workspaces"},
+]
+
+[[scenario.step]]
+id = "deploy-both"
+args = ["schemas", "deploy"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "Deployed 2/2 schemas"
+
+[[scenario.step]]
+id = "list-editorial"
+args = ["schemas", "list", "--json", "--id", "_.schemas.editorial"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"_id":"_.schemas.editorial","_type":"system.schema","workspace":{"name":"editorial","title":"editorial"}}'
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = '\"name\":\"article\"'
+
+[[scenario.step]]
+id = "list-newsroom"
+args = ["schemas", "list", "--json", "--id", "_.schemas.newsroom"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"_id":"_.schemas.newsroom","_type":"system.schema","workspace":{"name":"newsroom","title":"newsroom"}}'
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = '\"name\":\"article\"'
+
+[[scenario.step]]
+id = "redeploy-editorial"
+args = ["schemas", "deploy", "--workspace", "editorial"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "Deployed 1/1 schemas"
+
+[[scenario.step]]
+id = "list-after-redeploy"
+args = ["schemas", "list", "--json"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '[{"_id":"_.schemas.editorial","workspace":{"name":"editorial"}},{"_id":"_.schemas.newsroom","workspace":{"name":"newsroom"}}]'
+
+[[scenario.step]]
+id = "delete-editorial"
+args = ["schemas", "delete", "--ids", "_.schemas.editorial", "--yes"]
+exit = "zero"
+
+[[scenario.step]]
+id = "list-survivor"
+args = ["schemas", "list", "--json"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '[{"_id":"_.schemas.newsroom","_type":"system.schema","workspace":{"name":"newsroom"}}]'
+
+[[scenario.step]]
+id = "lookup-deleted"
+args = ["schemas", "list", "--json", "--id", "_.schemas.editorial"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"error":{"oclif":{"exit":1},"message":"Failed to list schemas:\nSchema for id \"_.schemas.editorial\" not found in dataset \"smoke-workspaces\""}}'
+
+[[scenario]]
+id = "schemas"
+description = "Redeploy the default workspace without losing its tagged schema, then delete only the tag"
+datasets = []
+
+[[scenario.step]]
+id = "deploy"
+args = ["schemas", "deploy"]
+exit = "zero"
+
+[[scenario.step]]
+id = "deploy-tag"
+args = ["schemas", "deploy", "--tag", "preview", "--no-extract-manifest"]
+exit = "zero"
+
+[[scenario.step]]
+id = "redeploy-default"
+args = ["schemas", "deploy", "--workspace", "default", "--no-extract-manifest"]
+exit = "zero"
+
+[[scenario.step]]
+id = "list-after-redeploy"
+args = ["schemas", "list", "--json", "--no-extract-manifest"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '[{"_id":"_.schemas.default","workspace":{"name":"default"}},{"_id":"_.schemas.default.tag.preview","workspace":{"name":"default"},"tag":"preview"}]'
+
+[[scenario.step]]
+id = "lookup-tag"
+args = ["schemas", "list", "--json", "--id", "_.schemas.default.tag.preview", "--no-extract-manifest"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"_id":"_.schemas.default.tag.preview","_type":"system.schema","workspace":{"name":"default"},"tag":"preview"}'
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = '\"name\":\"article\"'
+
+[[scenario.step]]
+id = "delete-tag"
+args = ["schemas", "delete", "--ids", "_.schemas.default.tag.preview", "--yes", "--no-extract-manifest"]
+exit = "zero"
+
+[[scenario.step]]
+id = "delete-tag-again"
+args = ["schemas", "delete", "--ids", "_.schemas.default.tag.preview", "--yes", "--no-extract-manifest"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "Deleted 0/1 schemas."
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "Ids not found in"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "_.schemas.default.tag.preview"
+
+[[scenario.step]]
+id = "list-default"
+args = ["schemas", "list", "--json", "--no-extract-manifest"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '[{"_id":"_.schemas.default","_type":"system.schema","workspace":{"name":"default"}}]'
+
+[[scenario]]
+id = "asset-roundtrip"
+description = "Migrate assets and rehearse rollback after an edit and new upload"
+datasets = ["smoke-assets-src", "smoke-assets-dst", "smoke-assets-rollback"]
+
+[[scenario.step]]
+id = "seed-editable"
+args = ["documents", "create", "fixtures/exec-seed.json", "--replace", "--dataset", "smoke-assets-src"]
+exit = "zero"
+
+[[scenario.step]]
+id = "seed"
+args = ["datasets", "import", "{{documents}}", "--dataset", "smoke-assets-src", "--replace"]
+exit = "zero"
+
+[[scenario.step.documents]]
+_id = "guide"
+_type = "article"
+title = "Migration guide"
+cover = {_type = "image", _sanityAsset = "image@file://./fixtures/migration/images/alpha.png", alt = "Transparent squares"}
+attachment = {_type = "file", _sanityAsset = "file@file://./fixtures/migration/files/document.pdf"}
+
+[[scenario.step.documents]]
+_id = "guide-copy"
+_type = "article"
+cover = {_type = "image", _sanityAsset = "image@file://./fixtures/migration/images/alpha.png"}
+original = {_type = "reference", _ref = "guide"}
+
+[[scenario.step]]
+id = "export-source"
+args = ["datasets", "export", "smoke-assets-src", "{{artifacts}}/assets-src.tar.gz", "--overwrite"]
+exit = "zero"
+
+[[scenario.step]]
+id = "import-target"
+args = ["datasets", "import", "{{artifacts}}/assets-src.tar.gz", "--dataset", "smoke-assets-dst", "--replace"]
+exit = "zero"
+
+[[scenario.step]]
+id = "export-target"
+args = ["datasets", "export", "smoke-assets-dst", "{{artifacts}}/assets-dst.tar.gz", "--overwrite"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "tarball-ndjson-equal"
+left = "{{artifacts}}/assets-src.tar.gz"
+right = "{{artifacts}}/assets-dst.tar.gz"
+ignore_fields = ["_rev", "_createdAt", "_updatedAt"]
+min_docs = 3
+asset_files = ["{{workspace}}/fixtures/migration/images/alpha.png", "{{workspace}}/fixtures/migration/files/document.pdf"]
+
+[[scenario.step]]
+id = "verify-references"
+args = ["documents", "query", '*[_id in ["guide","guide-copy"]] | order(_id asc){_id, "coverName": cover.asset->originalFilename, "coverAlt": cover.alt, "attachment": attachment.asset->originalFilename, "original": original->title, "weak": original._weak}', "--dataset", "smoke-assets-dst"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '[{"_id":"guide","coverName":"alpha.png","coverAlt":"Transparent squares","attachment":"document.pdf","original":null,"weak":null},{"_id":"guide-copy","coverName":"alpha.png","coverAlt":null,"attachment":null,"original":"Migration guide","weak":null}]'
+
+[[scenario.step]]
+# The CLI passes a buffer and filename without declaring a file MIME type.
+id = "verify-deduplication"
+args = ["documents", "query", '*[_type in ["sanity.imageAsset","sanity.fileAsset"]] | order(_type asc){_type, originalFilename, extension, mimeType, "alpha": metadata.hasAlpha}', "--dataset", "smoke-assets-dst"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '[{"_type":"sanity.fileAsset","originalFilename":"document.pdf","extension":"pdf","mimeType":"application/octet-stream","alpha":null},{"_type":"sanity.imageAsset","originalFilename":"alpha.png","extension":"png","mimeType":"image/png","alpha":true}]'
+
+[[scenario.step]]
+id = "edit-after-import"
+args = ["exec", "fixtures/exec-mutate.ts", "--with-user-token", "--", "--dataset", "smoke-assets-dst"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"beforeTitle":"Initial Title","updatedTitle":"Updated via getCliClient"}'
+
+[[scenario.step]]
+id = "upload-after-import"
+args = ["datasets", "import", "{{documents}}", "--dataset", "smoke-assets-dst"]
+exit = "zero"
+
+[[scenario.step.documents]]
+_id = "revision"
+_type = "article"
+subject = {_type = "reference", _ref = "exec-doc-1"}
+guide = {_type = "reference", _ref = "guide"}
+photo = {_type = "image", _sanityAsset = "image@file://./fixtures/migration/images/exif-rotated.jpg", alt = "Rotated after cutover"}
+
+[[scenario.step]]
+id = "export-after-import"
+args = ["datasets", "export", "smoke-assets-dst", "{{artifacts}}/assets-after.tar.gz", "--overwrite"]
+exit = "zero"
+
+[[scenario.step]]
+id = "restore-rollback"
+args = ["datasets", "import", "{{artifacts}}/assets-after.tar.gz", "--dataset", "smoke-assets-rollback"]
+exit = "zero"
+
+[[scenario.step]]
+id = "verify-rollback"
+args = ["documents", "query", '*[_id == "revision"][0]{"edit": subject->{title, touchedByExec}, "guide": guide->{title, "cover": cover.asset->originalFilename, "attachment": attachment.asset->originalFilename}, "photo": photo.asset->{originalFilename, "dimensions": metadata.dimensions{width, height}}, "alt": photo.alt}', "--dataset", "smoke-assets-rollback"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"edit":{"title":"Updated via getCliClient","touchedByExec":true},"guide":{"title":"Migration guide","cover":"alpha.png","attachment":"document.pdf"},"photo":{"originalFilename":"exif-rotated.jpg","dimensions":{"width":8,"height":16}},"alt":"Rotated after cutover"}'
+
+[[scenario.step]]
+id = "export-rollback"
+args = ["datasets", "export", "smoke-assets-rollback", "{{artifacts}}/assets-rollback.tar.gz", "--overwrite"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "tarball-ndjson-equal"
+left = "{{artifacts}}/assets-after.tar.gz"
+right = "{{artifacts}}/assets-rollback.tar.gz"
+ignore_fields = ["_rev", "_createdAt", "_updatedAt"]
+min_docs = 4
+asset_files = [
+  "{{workspace}}/fixtures/migration/images/alpha.png",
+  "{{workspace}}/fixtures/migration/files/document.pdf",
+  "{{workspace}}/fixtures/migration/images/exif-rotated.jpg",
+]
+
+[[scenario]]
+id = "staged-release"
+description = "Finish version content and strong references before importing the scheduled release"
+datasets = ["smoke-release"]
+
+[[scenario.step]]
+id = "content"
+args = ["datasets", "import", "{{documents}}", "--dataset", "smoke-release"]
+exit = "zero"
+
+[[scenario.step.documents]]
+_id = "byline"
+_type = "author"
+name = "Avery"
+
+[[scenario.step.documents]]
+_id = "versions.launch.guide"
+_type = "article"
+title = "Ready to publish"
+author = {_type = "reference", _ref = "byline"}
+
+[[scenario.step]]
+id = "schedule"
+args = ["datasets", "import", "{{documents}}", "--dataset", "smoke-release"]
+exit = "zero"
+
+[[scenario.step.documents]]
+_id = "_.releases.launch"
+_type = "system.release"
+name = "launch"
+state = "scheduled"
+publishAt = "2099-01-01T00:00:00.000Z"
+metadata = {title = "Launch", releaseType = "scheduled", intendedPublishAt = "2099-01-01T00:00:00.000Z"}
+
+[[scenario.step]]
+id = "verify-schedule"
+args = ["documents", "get", "_.releases.launch", "--dataset", "smoke-release"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"_id":"_.releases.launch","_type":"system.release","name":"launch","state":"scheduled","publishAt":"2099-01-01T00:00:00.000Z","metadata":{"title":"Launch","releaseType":"scheduled"}}'
+
+[[scenario.step]]
+id = "reject-locked-write"
+args = ["documents", "delete", "versions.launch.guide", "--dataset", "smoke-release"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = 'versions.launch.guide belongs to scheduled release `launch` and cannot be'
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "modified"
+
+[[scenario.step]]
+id = "reject-referenced-delete"
+args = ["documents", "delete", "byline", "--dataset", "smoke-release"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = "document byline is"
+
+[[scenario.step.check]]
+kind = "output-contains"
+text = 'referenced by scheduled release `launch` and cannot be deleted'
+
+[[scenario.step]]
+id = "verify-locked-version"
+args = ["documents", "get", "versions.launch.guide", "--dataset", "smoke-release"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"_id":"versions.launch.guide","_type":"article","title":"Ready to publish","author":{"_type":"reference","_ref":"byline"}}'
+
+[[scenario]]
+id = "members"
+description = "List direct project members and their assigned roles through a human session"
+authentication = "member-session"
+
+[[scenario.step]]
+id = "list-humans"
+args = ["users", "list", "--project", "{{project}}", "--no-invitations", "--no-robots", "--sort", "id"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "table-columns"
+rows = [
+  ["ID", "Name", "Roles"],
+  ["studio-viewer", "viewer", "Viewer"],
+  ["liberty-client-suite", "liberty-client-suite", "Administrator"],
+]
+
+[[scenario.step]]
+id = "project-permissions"
+args = ["exec", "fixtures/permissions.mjs", "--with-user-token"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"projects":1,"selected":true}'
+
+[[scenario]]
+id = "dataset-visibility"
+description = "Create datasets through the CLI and read their stored visibility as a project administrator"
+authentication = "member-session"
+
+# Leave these names out of the seeded catalog so the CLI creates both.
+[[scenario.step]]
+id = "create-restricted"
+args = ["datasets", "create", "smoke-restricted", "--visibility", "private"]
+exit = "zero"
+
+[[scenario.step]]
+id = "read-restricted"
+args = ["datasets", "visibility", "get", "smoke-restricted"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "private\n"
+
+[[scenario.step]]
+id = "create-default"
+args = ["datasets", "create", "smoke-default"]
+exit = "zero"
+
+[[scenario.step]]
+id = "read-default"
+args = ["datasets", "visibility", "get", "smoke-default"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "public\n"
+
+[[scenario]]
+id = "dataset-aliases"
+description = "List project datasets and verify the CLI's separate alias lookup succeeds"
+authentication = "member-session"
+datasets = ["smoke-aliases"]
+
+[[scenario.step]]
+id = "list"
+args = ["datasets", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "smoke-aliases\n"
+
+[[scenario.step]]
+id = "read-aliases"
+args = ["exec", "fixtures/aliases.mjs", "--with-user-token"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '[]'
+
+[[scenario]]
+id = "cors-origins"
+description = "Add, list and delete a project CORS origin through `sanity cors` as a project administrator"
+authentication = "member-session"
+
+[[scenario.step]]
+id = "add"
+args = ["cors", "add", "https://Cors-Smoke.example:443", "--no-credentials"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "CORS origin added"
+
+[[scenario.step]]
+id = "list"
+args = ["cors", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "https://cors-smoke.example\n"
+
+[[scenario.step]]
+id = "delete"
+args = ["cors", "delete", "https://cors-smoke.example"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "Origin deleted"
+
+[[scenario.step]]
+id = "list-after-delete"
+args = ["cors", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "No CORS origins configured for this project."
+
+[[scenario]]
+id = "tokens"
+description = "Create a project API token with `sanity tokens`, list it, query with it, delete it, and see it refused on its next request"
+authentication = "member-session"
+datasets = ["smoke-tokens"]
+
+[[scenario.step]]
+id = "create"
+args = ["tokens", "create", "smoke-robot", "--yes", "--json"]
+exit = "zero"
+capture = [{name = "robot-id", pointer = "/id"}, {name = "robot-token", pointer = "/token"}]
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"label": "smoke-robot", "memberships": [{"resourceType": "project", "roleNames": ["viewer"]}]}'
+
+[[scenario.step]]
+id = "list"
+args = ["tokens", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "smoke-robot"
+
+[[scenario.step]]
+id = "query-with-token"
+args = ["documents", "query", '*[_type == "smoke"]', "--dataset", "smoke-tokens"]
+auth-token = "{{robot-token}}"
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = "[]"
+
+[[scenario.step]]
+id = "delete"
+args = ["tokens", "delete", "{{robot-id}}", "--yes"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "API token deleted"
+
+[[scenario.step]]
+id = "query-refused"
+args = ["documents", "query", '*[_type == "smoke"]', "--dataset", "smoke-tokens"]
+auth-token = "{{robot-token}}"
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "stderr-contains"
+text = "Unauthorized"
+
+[[scenario.step]]
+id = "list-after-delete"
+args = ["tokens", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "No API tokens found for this project."
+
+[[scenario]]
+id = "graphql"
+description = "Deploy, list, query and undeploy a GraphQL API through `sanity graphql` as a project administrator"
+authentication = "member-session"
+datasets = ["smoke-graphql"]
+
+[[scenario.step]]
+id = "seed"
+args = ["documents", "create", "fixtures/article.json", "--replace", "--dataset", "smoke-graphql"]
+exit = "zero"
+
+[[scenario.step]]
+id = "deploy"
+args = ["graphql", "deploy", "--dataset", "smoke-graphql", "--no-playground", "--force"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "Dataset: smoke-graphql\nTag:     default\n"
+
+[[scenario.step]]
+id = "list"
+args = ["graphql", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "smoke-graphql\n"
+
+[[scenario.step]]
+id = "query"
+args = ["exec", "fixtures/graphql.mjs", "--with-user-token", "--", "smoke-graphql"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"status":200,"data":{"allArticle":[{"_id":"article-hello","title":"Hello OpenLake"}]}}'
+
+[[scenario.step]]
+id = "undeploy"
+args = ["graphql", "undeploy", "--dataset", "smoke-graphql", "--force"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "GraphQL API deleted"
+
+[[scenario.step]]
+id = "query-after-undeploy"
+args = ["exec", "fixtures/graphql.mjs", "--with-user-token", "--", "smoke-graphql"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"status":404}'
+
+[[scenario]]
+id = "project-create"
+description = "Create a project with a private first dataset through `sanity projects create`, then read the new project's datasets with the same session"
+authentication = "organization-admin-session"
+
+[[scenario.step]]
+id = "create"
+args = ["projects", "create", "Smoke Project", "--organization", "default", "--dataset", "production", "--dataset-visibility", "private", "--yes", "--json"]
+exit = "zero"
+capture = [{name = "new-project", pointer = "/projectId"}]
+
+[[scenario.step.check]]
+kind = "json-subset"
+expected = '{"displayName": "Smoke Project"}'
+
+[[scenario.step]]
+id = "list-datasets"
+args = ["datasets", "list", "--project", "{{new-project}}"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "production"
+
+[[scenario.step]]
+id = "dataset-visibility"
+args = ["datasets", "visibility", "get", "production", "--project", "{{new-project}}"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "private"
+
+[[scenario.step]]
+id = "list-projects"
+args = ["projects", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "Smoke Project"
+
+[[scenario]]
+id = "hooks"
+description = "Create a webhook through the webhooks API, see it in `sanity hooks list`, read its empty `sanity hooks logs`, delete it by name, and find none left"
+authentication = "member-session"
+
+[[scenario.step]]
+id = "none-to-delete"
+args = ["hooks", "delete", "smoke-hook"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "stderr-contains"
+text = "No hooks configured for this project."
+
+[[scenario.step]]
+id = "create"
+args = ["exec", "fixtures/hooks.mjs", "--with-user-token"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "json-equals"
+expected = '{"name":"smoke-hook","dataset":"*","httpMethod":"POST","rule":{"on":["create","update","delete"],"filter":"_type == \"smoke\"","projection":null},"signed":false}'
+
+[[scenario.step]]
+id = "list"
+args = ["hooks", "list"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "Name: smoke-hook\nDataset: *\nURL: https://93.184.215.14/liberty-smoke\nHTTP method: POST\nDescription: CLI smoke\n"
+
+# Nothing has fired yet: `hooks logs` reads both logs (`…/messages`,
+# `…/attempts`) and prints no entry; before delivery it failed on a 501.
+[[scenario.step]]
+id = "logs"
+args = ["hooks", "logs", "smoke-hook"]
+exit = "zero"
+
+[[scenario.step]]
+id = "delete"
+args = ["hooks", "delete", "SMOKE-HOOK"]
+exit = "zero"
+
+[[scenario.step.check]]
+kind = "stdout-contains"
+text = "Hook deleted"
+
+[[scenario.step]]
+id = "list-after-delete"
+args = ["hooks", "delete", "smoke-hook"]
+exit = "non-zero"
+
+[[scenario.step.check]]
+kind = "stderr-contains"
+text = "No hooks configured for this project."

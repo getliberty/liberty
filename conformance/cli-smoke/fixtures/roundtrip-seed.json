@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "author-ada",
+    "_type": "author",
+    "name": "Ada Lovelace"
+  },
+  {
+    "_id": "article-rt-1",
+    "_type": "article",
+    "title": "Roundtrip One",
+    "status": "published",
+    "author": {
+      "_type": "reference",
+      "_ref": "author-ada"
+    }
+  },
+  {
+    "_id": "article-rt-2",
+    "_type": "article",
+    "title": "Roundtrip Two",
+    "status": "published",
+    "author": {
+      "_type": "reference",
+      "_ref": "author-ada",
+      "_weak": true
+    }
+  },
+  {
+    "_id": "drafts.article-rt-1",
+    "_type": "article",
+    "title": "Roundtrip One (Draft)",
+    "status": "draft",
+    "author": {
+      "_type": "reference",
+      "_ref": "author-ada"
+    }
+  }
+]

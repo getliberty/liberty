@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "mig-doc-1",
+    "_type": "article",
+    "title": "Pending Article One",
+    "status": "pending"
+  },
+  {
+    "_id": "mig-doc-2",
+    "_type": "article",
+    "title": "Pending Article Two",
+    "status": "pending"
+  }
+]

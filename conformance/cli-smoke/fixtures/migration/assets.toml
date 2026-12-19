@@ -1,0 +1,66 @@
+# The migration corpus's assets (oracle probes `migration-*`, task M6-O1): each
+# file once, with the fields its asset document gets. The upload sets `label`,
+# `title`, `description`, `credit-line` and `source`; `alt-text` is patched in
+# after (the upload has no parameter for it); `meta` is the upload's metadata
+# list when not the default. The files are generated: `cargo xtask oracle corpus`.
+
+[[asset]]
+file = "images/exif-rotated.jpg"
+content-type = "image/jpeg"
+label = "migration-corpus"
+title = "A JPEG stored 16×8 with EXIF orientation 6"
+description = "Displayed 8×16: do the dimensions and the EXIF block survive?"
+credit-line = "OpenLake migration corpus"
+alt-text = "A mid-gray rectangle, rotated by its EXIF orientation"
+meta = ["exif", "location", "lqip", "palette", "blurhash"]
+
+[asset.source]
+name = "openlake-corpus"
+id = "exif-rotated"
+url = "https://example.com/openlake-corpus/exif-rotated"
+
+[[asset]]
+file = "images/alpha.png"
+content-type = "image/png"
+label = "migration-corpus"
+title = "A PNG with an alpha channel"
+alt-text = "Pink squares fading to transparent"
+
+[[asset]]
+file = "images/unreferenced.png"
+content-type = "image/png"
+title = "An asset no document references"
+description = "Does the export keep an unreferenced asset?"
+
+[[asset]]
+file = "images/animated.gif"
+content-type = "image/gif"
+title = "An animated GIF, two frames"
+
+[[asset]]
+file = "images/lossless.webp"
+content-type = "image/webp"
+title = "A lossless WebP"
+credit-line = "Ünïcødé credit ✓"
+
+[[asset]]
+file = "images/vector.svg"
+content-type = "image/svg+xml"
+title = "An SVG with a script element"
+description = "Do the served bytes still hash to the asset id after sanitization (M6 Q5)?"
+
+[[asset]]
+file = "files/document.pdf"
+content-type = "application/pdf"
+title = "A one-page PDF"
+description = "A file asset with an extension"
+
+[asset.source]
+name = "openlake-corpus"
+id = "document-pdf"
+
+[[asset]]
+file = "files/no-extension"
+content-type = "application/octet-stream"
+label = "migration-corpus"
+title = "A file without an extension"

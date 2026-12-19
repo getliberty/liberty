@@ -1,0 +1,5 @@
+# cargo-fuzz working state; a minimized failure becomes a fixture in the crate's
+# tests/fixtures/regressions/ (structure §10), never a file here.
+corpus/
+artifacts/
+coverage/

@@ -1,0 +1,109 @@
+[package]
+name = "liberty-fuzz"
+description = "cargo-fuzz targets, named <crate>_<target> (structure §5); nightly runs and a 60 s smoke per changed target."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+arbitrary.workspace = true
+libfuzzer-sys.workspace = true
+stats_alloc.workspace = true
+liberty-assets = { path = "../crates/liberty-assets" }
+liberty-core = { path = "../crates/liberty-core" }
+liberty-groq = { path = "../crates/liberty-groq" }
+liberty-image = { path = "../crates/liberty-image" }
+liberty-import = { path = "../crates/liberty-import" }
+liberty-manage = { path = "../crates/liberty-manage" }
+liberty-mendoza = { path = "../crates/liberty-mendoza" }
+liberty-mutate = { path = "../crates/liberty-mutate" }
+liberty-store = { path = "../crates/liberty-store" }
+liberty-value = { path = "../crates/liberty-value" }
+liberty-wire = { path = "../crates/liberty-wire" }
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "image_decode"
+path = "fuzz_targets/image_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image_params"
+path = "fuzz_targets/image_params.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image_heif"
+path = "fuzz_targets/image_heif.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "assets_disposition"
+path = "fuzz_targets/assets_disposition.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "groq_parse"
+path = "fuzz_targets/groq_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mendoza_apply"
+path = "fuzz_targets/mendoza_apply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mutate_request"
+path = "fuzz_targets/mutate_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "value_json"
+path = "fuzz_targets/value_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "core_ids"
+path = "fuzz_targets/core_ids.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "manage_sealed"
+path = "fuzz_targets/manage_sealed.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_archive"
+path = "fuzz_targets/import/archive.rs"
+test = false
+doc = false
+bench = false
+
+[lints]
+workspace = true

@@ -1,0 +1,35 @@
+// Renovate: Cargo dependencies (root [workspace.dependencies]), Console npm
+// packages, Dockerfiles, compose images under deploy/, GitHub Actions, and
+// pinned toolchain/tool versions.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+  enabledManagers: ["cargo", "npm", "dockerfile", "docker-compose", "github-actions", "regex"],
+  rangeStrategy: "bump",
+  lockFileMaintenance: { enabled: true, schedule: ["before 6am on monday"] },
+  packageRules: [
+    {
+      matchManagers: ["github-actions"],
+      groupName: "github actions",
+    },
+  ],
+  customManagers: [
+    {
+      // Toolchain channel.
+      customType: "regex",
+      fileMatch: ["^rust-toolchain\\.toml$"],
+      matchStrings: ['channel = "(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      depNameTemplate: "rust",
+      packageNameTemplate: "rust-lang/rust",
+      datasourceTemplate: "github-releases",
+    },
+    {
+      // `tool: name@version,...` in taiki-e/install-action steps.
+      customType: "regex",
+      fileMatch: ["^\\.github/workflows/.+\\.ya?ml$"],
+      matchStrings: ["(?<depName>[a-z][a-z0-9-]*)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      datasourceTemplate: "crate",
+      packageNameTemplate: "{{#if (equals depName 'typos')}}typos-cli{{else}}{{depName}}{{/if}}",
+    },
+  ],
+}

@@ -1,0 +1,76 @@
+name: Build Linux release binary
+description: Hermetic release build, container smoke test, and binary artifact upload for one Linux architecture.
+
+inputs:
+  arch:
+    description: Target architecture (`amd64` or `arm64`).
+    required: true
+
+outputs:
+  sha256:
+    description: SHA-256 hex digest of the built release binary.
+    value: ${{ steps.stage.outputs.sha256 }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install native build dependencies
+      shell: bash
+      env:
+        ARCH: ${{ inputs.arch }}
+      run: |
+        set -euo pipefail
+        case "${ARCH}" in
+          amd64) packages=(build-essential pkg-config nasm) ;;
+          arm64) packages=(build-essential pkg-config) ;;
+          *)
+            echo "::error::Unsupported release architecture: ${ARCH}"
+            exit 1
+            ;;
+        esac
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends "${packages[@]}"
+    - name: Install pinned Rust toolchain
+      shell: bash
+      run: rustup toolchain install
+    - name: Build liberty release binary
+      shell: bash
+      run: cargo build --locked --profile dist --target-dir target -p liberty-server --bin liberty
+    - name: Verify binary, stage artifact, and emit SHA-256 output
+      id: stage
+      shell: bash
+      env:
+        ARCH: ${{ inputs.arch }}
+      run: |
+        set -euo pipefail
+        ./target/dist/liberty --version
+        install -Dm0555 target/dist/liberty "stage/dist/${ARCH}/liberty"
+        install -Dm0555 target/dist/liberty "artifacts/liberty-linux-${ARCH}"
+        deploy/image/stage-notices.sh stage
+        cp -R stage/notices "artifacts/notices-${ARCH}"
+        digest="$(sha256sum "artifacts/liberty-linux-${ARCH}" | awk '{print $1}')"
+        echo "liberty-linux-${ARCH}: ${digest}"
+        printf 'sha256=%s\n' "${digest}" >> "${GITHUB_OUTPUT}"
+    - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+    - name: Build and smoke-test container image
+      shell: bash
+      env:
+        ARCH: ${{ inputs.arch }}
+      run: |
+        set -euo pipefail
+        image="liberty:smoke-${ARCH}"
+        docker buildx build \
+          --platform "linux/${ARCH}" \
+          --load \
+          --tag "${image}" \
+          --file deploy/image/Dockerfile \
+          stage
+        docker run --rm --network none "${image}" --version
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: liberty-linux-${{ inputs.arch }}
+        path: |
+          artifacts/liberty-linux-${{ inputs.arch }}
+          artifacts/notices-${{ inputs.arch }}/
+        retention-days: 14
+        if-no-files-found: error

@@ -1,0 +1,178 @@
+# Native Linux release binaries (amd64 and arm64) and multi-arch OCI container
+# image for ghcr.io. Build flags and staging paths match deploy/compose/README.md
+# and deploy/image/Dockerfile; Rust toolchain is pinned in rust-toolchain.toml.
+name: release
+
+on:
+  push:
+    tags:
+      - "v[0-9]*.[0-9]*.[0-9]*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    if: github.event_name != 'push' || !github.event.deleted
+    name: check release identity
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Match the published tag to the server and workspace versions
+        if: github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, tomllib
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          # OCI tags cannot represent SemVer build metadata (+suffix).
+          number = r"(?:0|[1-9][0-9]*)"
+          identifier = rf"(?:{number}|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+          pattern = rf"v{number}\.{number}\.{number}(?:-{identifier}(?:\.{identifier})*)?"
+          if len(tag) > 128 or not re.fullmatch(pattern, tag) or tag.split("-")[0] == "v0.0.0":
+              raise SystemExit("Expected vMAJOR.MINOR.PATCH[-prerelease] beyond the 0.0.0 placeholder")
+          with open("Cargo.toml", "rb") as manifest:
+              workspace = tomllib.load(manifest)["workspace"]["package"]["version"]
+          metadata = json.loads(subprocess.check_output([
+              "cargo", "metadata", "--locked", "--format-version", "1", "--no-deps"
+          ]))
+          versions = [p["version"] for p in metadata["packages"] if p["name"] == "liberty-server"]
+          if tag != f"v{workspace}" or versions != [workspace]:
+              raise SystemExit("Tag, workspace.package.version and liberty-server version must agree")
+          PY
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  build-amd64:
+    needs: version
+    name: build (amd64)
+    runs-on: ubuntu-24.04
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: build
+        uses: ./.github/actions/build-release-binary
+        with:
+          arch: amd64
+
+  build-arm64:
+    needs: version
+    name: build (arm64)
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: build
+        uses: ./.github/actions/build-release-binary
+        with:
+          arch: arm64
+
+  publish:
+    name: publish multi-arch image and attestations
+    needs: [checks, build-amd64, build-arm64]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: liberty-linux-*
+          path: artifacts
+          merge-multiple: true
+      - name: Verify binaries against trusted build outputs and stage multi-arch context
+        env:
+          SHA256_AMD64: ${{ needs.build-amd64.outputs.sha256 }}
+          SHA256_ARM64: ${{ needs.build-arm64.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          for digest in "${SHA256_AMD64}" "${SHA256_ARM64}"; do
+            if ! [[ "${digest}" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::Invalid SHA-256 build output digest: '${digest}'"
+              exit 1
+            fi
+          done
+          (
+            cd artifacts
+            {
+              printf '%s  liberty-linux-amd64\n' "${SHA256_AMD64}"
+              printf '%s  liberty-linux-arm64\n' "${SHA256_ARM64}"
+            } > SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
+          install -Dm0555 artifacts/liberty-linux-amd64 stage/dist/amd64/liberty
+          install -Dm0555 artifacts/liberty-linux-arm64 stage/dist/arm64/liberty
+          deploy/image/stage-notices.sh stage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: liberty-checksums
+          path: artifacts/SHA256SUMS
+          retention-days: 90
+          if-no-files-found: error
+      - name: Attest Linux release binaries
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            artifacts/liberty-linux-amd64
+            artifacts/liberty-linux-arm64
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Resolve OCI image name
+        id: image
+        run: printf 'name=ghcr.io/%s\n' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]' >> "${GITHUB_OUTPUT}"
+      - name: Extract OCI metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+      - name: Build and push multi-arch OCI image
+        id: push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: stage
+          file: deploy/image/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+      - name: Attest OCI image provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

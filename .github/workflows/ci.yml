@@ -1,0 +1,111 @@
+# CI runs the local gate (`cargo xtask ready`), Console checks, and
+# diff-scoped mutation testing on pull requests. Tool versions are pinned
+# here and kept current by Renovate (.github/renovate.json5).
+name: ci
+
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # tidy compares expectations and its baseline with the merge-base
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nasm pkg-config
+      - run: rustup toolchain install # the toolchain of rust-toolchain.toml
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e0e7370d762115 # v6
+        with:
+          package_json_file: apps/console/package.json
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
+        with:
+          tool: cargo-nextest@0.9.152,cargo-deny@0.22.2,cargo-shear@1.14.1,typos@1.53.0
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: vendor
+          key: vendor-${{ hashFiles('conformance/upstream.toml', '.config/tools.toml') }}
+      - run: cargo xtask fetch
+      # The pins of .config/tools.toml into vendor/.tools (cached above): tidy's jscpd.
+      - run: cargo xtask setup --tools
+      - name: Install upstream client-unit dependencies
+        run: |
+          client_dir=$(find vendor/client-unit -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          if [ -n "$client_dir" ] && [ ! -x "$client_dir/node_modules/.bin/vitest" ]; then
+            pnpm --dir "$client_dir" install --frozen-lockfile --ignore-scripts
+          fi
+      # The unit stage's blob store tests run against RustFS (deploy/dev/compose.yaml,
+      # settings in deploy/dev/devenv.toml); the test Postgres starts itself (`xtask testdb`).
+      - run: cargo xtask setup --services
+      - run: cargo xtask ready
+      - run: cargo xtask console-schema --output apps/console/codegen/openapi.json --check
+
+  console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/console
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          package_json_file: apps/console/package.json
+          cache: true
+          cache_dependency_path: apps/console/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Require committed generator output
+        run: |
+          changes=$(git status --porcelain -- .)
+          if [ -n "$changes" ]; then
+            echo "Run pnpm generate in apps/console and commit the regenerated files."
+            echo "$changes"
+            exit 1
+          fi
+
+  mutants:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
+        with:
+          tool: cargo-nextest@0.9.152,cargo-mutants@27.1.0
+      - name: Mutants in the diff of the pure crates (config .cargo/mutants.toml)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff "refs/remotes/origin/$BASE_REF...HEAD" -- > pr.diff
+          if grep -qE '^\+\+\+ b/crates/liberty-(core|groq|mendoza|wire|mutate)/src/.*\.rs$' pr.diff; then
+            cargo mutants --no-shuffle --in-diff pr.diff --workspace
+          else
+            echo "No pure-crate Rust sources changed; skipping mutation testing."
+          fi

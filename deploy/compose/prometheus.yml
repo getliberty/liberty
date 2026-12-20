@@ -1,0 +1,7 @@
+# Liberty pushes OTLP/HTTP directly. No scrape targets or recording rules.
+otlp:
+  translation_strategy: UnderscoreEscapingWithSuffixes
+storage:
+  tsdb:
+    retention:
+      time: 62d

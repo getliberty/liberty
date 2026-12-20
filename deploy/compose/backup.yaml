@@ -1,0 +1,180 @@
+# One-shot job, independent of the application lifecycle. No Docker socket.
+name: liberty-backup
+services:
+  backup:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM rclone/rclone@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
+        FROM restic/restic@sha256:c907f4b76cf63e41517573a37b0319ff78b83db524aac3401a1cf54521d8f2a4 AS restic
+        FROM postgres:18
+        COPY --from=restic /usr/bin/restic /usr/local/bin/
+        COPY --from=restic /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+        COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/
+    user: "${BACKUP_UID:?set the backup uid}:${BACKUP_GID:?set the backup gid}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+    environment:
+      HOME: /tmp
+      BACKUP_REPOSITORY: ${BACKUP_REPOSITORY:-}
+      BACKUP_REGION: ${BACKUP_REGION:-}
+      LC_ALL: C
+      PGSERVICEFILE: /credentials/pg_service.conf
+      PGSERVICE: source
+      PGPASSFILE: /credentials/pgpass
+      RCLONE_CONFIG: /credentials/rclone.conf
+      BACKUP_BUCKET: ${BACKUP_BUCKET:?set the source bucket name}
+      LIBERTY_BACKUP_STATUS_FILE: ${LIBERTY_BACKUP_STATUS_FILE:-}
+    volumes:
+      - type: bind
+        source: ${BACKUP_CONFIG:?set a private configuration directory}
+        target: /credentials
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BACKUP_ROOT:?set the encrypted backup mount}
+        target: /backup
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BACKUP_STATUS_DIR:-${BACKUP_ROOT}}
+        target: /status
+        bind: {create_host_path: false}
+    entrypoint:
+      - /bin/bash
+      - -ceu
+      - |
+        set -o pipefail
+        umask 077
+        fail() { echo "$$1" >&2; exit 1; }
+        now() { date -u +%FT%TZ; }
+        status() {
+          [[ -n $$file ]] || return 0
+          temporary=$$(mktemp /status/.status.XXXXXXXX)
+          printf '{"state":"%s","startedAt":"%s","completedAt":%s}\n' "$$1" "$$started" "$$2" > "$$temporary"
+          mv -Tf "$$temporary" "$$file"
+        }
+        checksums() {
+          find . -type f ! -path ./SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum
+        }
+        verify() {
+          [[ -s manifest && -s liberty.dump && -f originals.sha256 && -d objects && -s SHA256SUMS ]] || fail "Incomplete backup"
+          special=$$(find . ! -type f ! -type d -print -quit)
+          [[ -z $$special ]] || fail "Unexpected file type"
+          checksums | cmp -s - SHA256SUMS || fail "Backup contents or checksums changed"
+          pg_restore --exit-on-error --file=/dev/null liberty.dump
+        }
+
+        # Credentials stay out of Compose inspection and the source tools.
+        repository() (
+          target='^s3:https://[A-Za-z0-9.-]+(:[0-9]+)?/([a-z0-9][a-z0-9.-]*[a-z0-9])(/[a-zA-Z0-9_-]+)*/?$$'
+          [[ $$BACKUP_REPOSITORY =~ $$target ]] || fail "Expected s3:https://HOST/BUCKET[/PREFIX]"
+          [[ $${BASH_REMATCH[2]} != "$$BACKUP_BUCKET" ]] || fail "Use a separate backup bucket"
+          export RESTIC_REPOSITORY="$$BACKUP_REPOSITORY" RESTIC_PASSWORD_FILE=/credentials/restic-password
+          [[ -s $$RESTIC_PASSWORD_FILE ]] || fail "Missing repository password"
+          AWS_ACCESS_KEY_ID=$$(cat /credentials/destination-access-key)
+          AWS_SECRET_ACCESS_KEY=$$(cat /credentials/destination-secret-key)
+          [[ -n $$AWS_ACCESS_KEY_ID && -n $$AWS_SECRET_ACCESS_KEY ]] || fail "Empty destination credentials"
+          export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+          if [[ -n $$BACKUP_REGION ]]; then export AWS_DEFAULT_REGION="$$BACKUP_REGION"; fi
+          exec restic "$$@"
+        )
+        new_stage() {
+          [[ -f /backup/.liberty-target ]] || fail "Missing backup mount marker"
+          stage=$$(mktemp -d "/backup/.partial-$$(date -u +%Y%m%dT%H%M%SZ)-XXXXXXXX")
+          id=$${stage#/backup/.partial-}
+          cd "$$stage"
+        }
+        publish() {
+          sync -f .
+          [[ ! -e /backup/$$id ]] || fail "Backup ID already exists"
+          mv -T "$$stage" "/backup/$$id"
+          sync -f /backup
+          echo "Completed $$id"
+        }
+        exec 9</backup
+        flock -n 9 || fail "Could not acquire exclusive backup lock"
+        scope=(--host liberty --tag instance)
+        case "$${1:-}" in
+          verify)
+            [[ $$# == 2 && $$2 =~ ^[0-9]{8}T[0-9]{6}Z-[a-zA-Z0-9]{8}$$ ]] || fail "Invalid local ID"
+            cd "/backup/$$2"
+            verify
+            echo "Verified $$2"
+            exit 0 ;;
+          init) repository init; exit 0 ;;
+          snapshots) repository snapshots "$${scope[@]}"; exit 0 ;;
+          check) repository check --read-data; exit 0 ;;
+          extract)
+            [[ $$# == 2 && $$2 =~ ^[0-9a-f]{8,64}$$ ]] || fail "Specify a snapshot ID"
+            new_stage
+            repository restore "$$2" --target . --verify
+            verify
+            publish
+            exit 0 ;;
+          retention|apply-retention)
+            [[ $$# == 2 && $$2 =~ ^[1-9][0-9]{0,5}$$ ]] || fail "Specify how many snapshots to keep"
+            options=(--dry-run)
+            if [[ $$1 == apply-retention ]]; then
+              repository check
+              options=(--prune)
+            fi
+            repository forget "$${scope[@]}" --group-by host --keep-last "$$2" "$${options[@]}"
+            exit 0 ;;
+          writers-fenced|s3-writers-fenced) [[ $$# == 1 ]] || fail "Unexpected arguments" ;;
+          *) fail "Fence every writer first. See the backup runbook." ;;
+        esac
+        file=$$LIBERTY_BACKUP_STATUS_FILE
+        [[ -z $$file || $$file =~ ^/status/[A-Za-z0-9_-]+\.json$$ ]] || fail "Expected /status/NAME.json"
+        started=$$(now)
+        trap 'if (( $$? != 0 )); then status failed "\"$$(now)\""; fi' EXIT
+        trap 'exit 1' INT TERM
+        status running null
+        [[ $$BACKUP_BUCKET =~ ^[a-z0-9][a-z0-9.-]*[a-z0-9]$$ ]] || fail "Invalid bucket name"
+        config=$$(rclone config redacted source)
+        grep -qx 'type = s3' <<< "$$config" && grep -q '^endpoint = https://' <<< "$$config" || fail "Use an HTTPS S3 source"
+        compression=()
+        if [[ $$1 == s3-writers-fenced ]]; then
+          repository cat config >/dev/null
+          compression=(-Z 0)
+        else
+          [[ -z $$BACKUP_REPOSITORY ]] || fail "Use s3-writers-fenced for encrypted S3 backups"
+        fi
+        new_stage
+        printf 'format=1\nstartedAt=%s\nsourceBucket=%s\n' "$$started" "$$BACKUP_BUCKET" > manifest
+        psql -X -w -Atv ON_ERROR_STOP=1 -c "SELECT 'postgres=' || current_setting('server_version'), current_database()" >> manifest
+        # Check copied originals against the catalog, including when a
+        # misconfigured source bucket is empty. BlobKey defines this layout.
+        psql -X -w -Atv ON_ERROR_STOP=1 -c "
+          SELECT digest || '  objects/blobs/' || digest
+          FROM (SELECT encode(sha256, 'hex') AS digest FROM public.asset_blobs
+                WHERE stored_at IS NOT NULL AND deleting_since IS NULL) AS originals
+          ORDER BY digest COLLATE \"C\"" > originals.sha256
+        pg_dump -w -Fc "$${compression[@]}" --file=liberty.dump
+        mkdir objects
+        source="source:$$BACKUP_BUCKET"
+        rclone copy "$$source" objects
+        rclone check --download "$$source" objects
+        if [[ -s originals.sha256 ]]; then
+          sha256sum --strict --quiet -c originals.sha256
+        fi
+        count=$$(find objects -type f -printf x | wc -c)
+        printf 'objects=%s\n' "$$count" >> manifest
+        checksums > SHA256SUMS
+        verify
+        if [[ $$1 == s3-writers-fenced ]]; then
+          repository backup "$${scope[@]}" --group-by host --force .
+          repository check
+          cd /backup
+          rm -r -- "$$stage"
+        else
+          publish
+        fi
+        status completed "\"$$(now)\""
+      - backup
+networks:
+  default:
+    external: true
+    name: ${BACKUP_NETWORK:?set the existing network reaching PostgreSQL and S3}

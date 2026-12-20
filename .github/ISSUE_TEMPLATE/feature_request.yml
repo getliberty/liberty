@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement to a workflow or capability.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Keep examples free of customer data and credentials.
+        Report suspected vulnerabilities privately using .github/SECURITY.md.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe who needs this and where the current workflow falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful result look like?
+      description: A short example of a query, API response or interaction is useful.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Workarounds and constraints
+      description: What have you tried? Mention any client compatibility, deployment or permissions constraints.

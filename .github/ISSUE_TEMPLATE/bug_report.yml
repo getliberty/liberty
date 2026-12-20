@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible issue with the API, Studio, Console or deployment.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. For a suspected vulnerability, follow .github/SECURITY.md.
+        Use synthetic data. Remove credentials, cookies, invitation codes and private hostnames.
+  - type: input
+    id: version
+    attributes:
+      label: Liberty version
+      description: Include a release, commit hash or container image digest.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Start with a fresh project if possible. Include a minimal document, query or sequence of clicks.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Link to a relevant upstream test or public documentation if available.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include a sanitized response, error message or screenshot. Mention whether it happens every time.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include relevant details such as deployment method, PostgreSQL version, client or Studio version, API date, perspective and role.

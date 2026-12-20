@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/getliberty/liberty/security/advisories/new
+    about: Please report suspected security issues privately rather than opening a public issue.
+  - name: Support and troubleshooting
+    url: https://github.com/getliberty/liberty/blob/main/.github/SUPPORT.md
+    about: Setup help, Console login troubleshooting, and deployment guides.

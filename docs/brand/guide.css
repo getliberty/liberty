@@ -1,0 +1,27 @@
+@import "fonts/fonts.css";
+:root {
+  color-scheme: light dark;
+  color: var(--liberty-text);
+  background: var(--liberty-page);
+  font: 1rem/1.5 Geist, system-ui, sans-serif;
+}
+main { width: min(92%, 68rem); margin: 4rem auto; }
+h1 { font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -.055em; }
+h2 { margin: 3rem 0 0; letter-spacing: -.03em; }
+p { color: var(--liberty-muted); }
+div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  padding: 2rem;
+  border-radius: .75rem;
+  color: var(--liberty-midnight);
+  background: var(--liberty-glacier);
+  text-decoration: none;
+}
+a:nth-child(even) { color: var(--liberty-white); background: var(--liberty-midnight); }
+a:focus-visible { outline: 3px solid var(--liberty-focus); outline-offset: 3px; }
+img:not([width]) { width: 100%; }
+a img:not([width]) { max-height: 3rem; object-fit: contain; }

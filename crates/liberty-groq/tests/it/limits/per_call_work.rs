@@ -134,3 +134,26 @@ fn size_dependent_calls_charge_their_work() {
         );
     }
 }
+
+/// `score()` copies each object to set `_score`: a step and an output per
+/// attribute, as a splat pays, before the copy is made.
+#[test]
+fn score_charges_the_attributes_it_copies() {
+    let wide: serde_json::Map<String, Json> =
+        (0..1_000).map(|i| (format!("k{i}"), json!(i))).collect();
+    let items = json!(vec![Json::Object(wide); 100]);
+    let mut steps = Run::default().param("items", items.clone());
+    steps.cx.limits.max_steps = 10_000;
+    let mut outputs = Run::default().param("items", items);
+    outputs.cx.limits.max_output_values = 10_000;
+    let query = "$items | score(k1 == 1)";
+    let source = MemorySource::default();
+    assert!(matches!(
+        steps.value(query, &source),
+        Err(Error::Limit(LimitExceeded::Steps { .. }))
+    ));
+    assert!(matches!(
+        outputs.value(query, &source),
+        Err(Error::Limit(LimitExceeded::OutputSize { .. }))
+    ));
+}

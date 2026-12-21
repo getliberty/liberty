@@ -6,8 +6,9 @@
 use super::traverse;
 use crate::Error;
 use crate::eval::pushdown::{PushedScan, slice};
-use crate::eval::{Evaluator, Flow, Scope, Sink};
+use crate::eval::{Consumer, Evaluator, Flow, Scope, Sink};
 use crate::ir::Node;
+use crate::pipe::leading;
 use crate::source::{DocumentSource, Slice};
 use crate::value::Value;
 
@@ -44,9 +45,21 @@ impl Window {
         if let Some(scan) = PushedScan::of(base) {
             return scanned(ev, scan, Some(self), scope, sink);
         }
-        traverse::stream(ev, base, this, scope, &mut |ev, item| {
-            self.offer(ev, item, sink)
-        })
+        match leading(ev, base, self.end, scope)? {
+            Some(Value::Array(items)) => {
+                for item in items.iter() {
+                    if self.offer(ev, item.clone(), sink)?.is_break() {
+                        break;
+                    }
+                }
+                Ok(true)
+            }
+            Some(_) => Ok(false),
+            None => {
+                let mut offer = |ev: &mut Evaluator<'s, S>, item| self.offer(ev, item, sink);
+                traverse::stream(ev, base, this, scope, &mut offer, Consumer::MayStop)
+            }
+        }
     }
 
     /// The slice a source may apply for this window.

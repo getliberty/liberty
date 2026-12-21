@@ -32,8 +32,7 @@ pub use context::{Caller, Deadline, EvalContext, SanityScope};
 pub use cutoff::{CancelOnDrop, Cutoff};
 pub(crate) use evaluator::Evaluator;
 pub(crate) use nodes::deref::{
-    ChunkBuffer as DerefChunkBuffer, Consumer as DerefConsumer, prefetch as deref_prefetch,
-    resolve as resolve_deref,
+    ChunkBuffer as DerefChunkBuffer, prefetch as deref_prefetch, resolve as resolve_deref,
 };
 pub(crate) use nodes::object::{Literal, build_array, build_object};
 pub(crate) use nodes::operator::{Site, member, operand::operand};
@@ -44,4 +43,4 @@ pub(crate) use params::{BoundParams, MATCH_DIALECTS, match_dialect_index};
 pub(crate) use pushdown::OrderedScan;
 pub(crate) use reuse::held_bytes;
 pub(crate) use scope::Scope;
-pub(crate) use stream::{Flow, Sink};
+pub(crate) use stream::{Consumer, Flow, Sink};

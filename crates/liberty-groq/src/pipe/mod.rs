@@ -8,6 +8,6 @@ mod scored;
 mod try_sort;
 
 pub(crate) use func::{PipeArg, PipeFunc, call};
-pub(crate) use order::Sorter;
+pub(crate) use order::{Sorter, leading};
 pub(crate) use score::{Scorer, rank};
 pub(crate) use scored::{Scored, scored, scored_mut};

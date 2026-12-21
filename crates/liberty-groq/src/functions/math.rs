@@ -7,7 +7,7 @@ use std::ops::ControlFlow;
 
 use super::{Call, Library};
 use crate::Error;
-use crate::eval::{Evaluator, Flow};
+use crate::eval::{Consumer, Evaluator, Flow};
 use crate::source::DocumentSource;
 use crate::value::Value;
 
@@ -34,7 +34,7 @@ impl Library for MathLib {
         let mut numbers = true;
         // A step per element (SEC-15): the array may be a value built
         // once and reduced per document.
-        let is_array = ev.each(array, call.scope, &mut |ev, item| {
+        let mut add = |ev: &mut Evaluator<'_, S>, item: Value| {
             ev.visit(1)?;
             Ok(match item {
                 Value::Null => Flow::Continue(()),
@@ -52,7 +52,8 @@ impl Library for MathLib {
                     ControlFlow::Break(())
                 }
             })
-        })?;
+        };
+        let is_array = ev.each(array, call.scope, &mut add, Consumer::MayStop)?;
         Ok(if is_array && numbers {
             reduction.finish()
         } else {

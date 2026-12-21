@@ -5,12 +5,11 @@
 use super::stream;
 use crate::Error;
 use crate::eval::nodes::deref;
-use crate::eval::nodes::deref::Consumer::Whole;
 use crate::eval::nodes::object;
 use crate::eval::nodes::operator::Site;
 use crate::eval::nodes::operator::operand::lookup;
 use crate::eval::nodes::position::{element, slice_negative};
-use crate::eval::{Evaluator, Flow, Scope, Sink, probe_bytes};
+use crate::eval::{Consumer, Evaluator, Flow, Scope, Sink, probe_bytes};
 use crate::ir::{Node, NodeKind, NonObject, ObjectItem, node_kinds};
 use crate::source::DocumentSource;
 use crate::value::{Container, Key, Value};
@@ -31,8 +30,9 @@ pub(crate) fn each<'s, S: DocumentSource + ?Sized>(
     node: &Node,
     scope: &Scope<'_>,
     sink: &mut Sink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
-    stream(ev, node, scope.this, scope, sink)
+    stream(ev, node, scope.this, scope, sink, consumer)
 }
 
 /// The value of `node`, a chain link whose root `This` is `this`.
@@ -135,14 +135,7 @@ fn collect<S: DocumentSource + ?Sized>(
         items.push(item);
         Ok(Flow::Continue(()))
     };
-    let is_array = match &node.kind {
-        NodeKind::Map {
-            base,
-            body,
-            deref_paths,
-        } => deref::map(ev, (base, body), deref_paths, this, scope, &mut sink, Whole)?,
-        _ => stream(ev, node, this, scope, &mut sink)?,
-    };
+    let is_array = stream(ev, node, this, scope, &mut sink, Consumer::Whole)?;
     Ok(if is_array {
         if items.is_empty() {
             static EMPTY: std::sync::LazyLock<std::sync::Arc<[Value]>> =

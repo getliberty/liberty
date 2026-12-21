@@ -1,9 +1,10 @@
 //! `*[f] | order(k…)` with every key a plain attribute path: a scan whose
 //! order (and the slice a window or index takes of it) the source may
-//! apply (decision 2026-12-04 GROQ pushdown, §2 and I4). Rows a source
-//! returns [`Guarantee::ordered`](crate::Guarantee::ordered) are handed on
-//! as they come; otherwise every filtered document is sorted here with the
-//! same [`Sorter`] as the unpushed `order()`, charged the same.
+//! apply. Rows a source returns
+//! [`Guarantee::ordered`](crate::Guarantee::ordered) are handed on as they
+//! come; otherwise every filtered document is sorted here with the same
+//! [`Sorter`] as the unpushed `order()`, charged the same; of a slice, only
+//! the documents up to its end are put in order.
 //!
 //! Exact because both sides sort by the same total order: the source's
 //! order is the keys, then scan order (ascending presented `_id`), and
@@ -101,8 +102,10 @@ impl<'n> OrderedScan<'n> {
             sorter.add(ev, scope, item)?;
             Ok(Flow::Continue(()))
         })?;
+        // No sink reads past the slice, so no more needs to be in order.
+        let end = slice.map_or(usize::MAX, |slice| slice.end);
         let mut passed = 0;
-        for (position, item) in sorter.finish(ev)?.into_iter().enumerate() {
+        for (position, item) in sorter.finish_first(ev, end)?.into_iter().enumerate() {
             passed = position + 1;
             if sink(ev, item, position)?.is_break() {
                 break;

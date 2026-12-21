@@ -10,5 +10,6 @@ mod byte_budget;
 mod compile;
 mod evaluation;
 mod per_call_work;
+mod selectors;
 mod shared_text;
 mod sharing;

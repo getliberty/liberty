@@ -17,12 +17,12 @@ use std::cmp::Ordering;
 use super::PipeArg;
 use super::{Scored, scored};
 use crate::Error;
-use crate::eval::{Evaluator, Flow, Scope};
+use crate::eval::{Consumer, Evaluator, Flow, Scope};
 use crate::ir::Node;
 use crate::semantics::{MatchPattern, MatchRules, Meter, Work};
 use crate::source::DocumentSource;
 use crate::syntax::Span;
-use crate::value::{Key, Value};
+use crate::value::{Container, Key, Value};
 
 /// BM25's term-frequency saturation `k` (groq-js `scoring.ts:14`).
 const BM25_K: f64 = 1.2;
@@ -40,12 +40,13 @@ pub(crate) fn score<S: DocumentSource + ?Sized>(
 ) -> Result<Value, Error> {
     let mut scorer = Scorer::new(args);
     let mut scored: Vec<(f64, Value)> = Vec::new();
-    let is_array = ev.each(base, scope, &mut |ev, item| {
+    let mut add = |ev: &mut Evaluator<'_, S>, item: Value| {
         if let Some(entry) = scorer.score(ev, &item, scope)? {
             scored.push(entry);
         }
         Ok(Flow::Continue(()))
-    })?;
+    };
+    let is_array = ev.each(base, scope, &mut add, Consumer::Whole)?;
     if !is_array {
         return Ok(Value::Null);
     }
@@ -93,6 +94,10 @@ impl<'a> Scorer<'a> {
         for arg in self.args {
             total += predicate_score(ev, arg.node(), &inner, &mut self.scratch)?;
         }
+        // Copied to set `_score`: charged as a splat is.
+        ev.visit(attributes.len())?;
+        ev.container(Container::Object)?;
+        ev.attributes(attributes.len())?;
         let mut attributes = (**attributes).clone();
         attributes.insert(self.key.clone(), Value::number(total));
         Ok(Some((total, Value::object(attributes))))

@@ -1,9 +1,8 @@
 //! `changedAny` / `changedOnly`, shared by `diff::` and `delta::` (groq-js
 //! `evaluator/functions/diff.ts`), and the deep equality they use.
 
-use std::ops::ControlFlow;
-
-use super::key_path::{KeyPath, Segment, diff_paths, starts_with, value_at};
+use super::key_path::{KeyPath, Segment, value_at};
+use super::selection::{Selection, differs_only_in};
 use super::selector::paths;
 use crate::Error;
 use crate::eval::{Evaluator, Scope, Shape};
@@ -58,8 +57,8 @@ fn path_changed(before: &Value, after: &Value, path: &KeyPath) -> bool {
 
 /// Whether every difference between `before` and `after` lies under a path
 /// the selector picks in `before` (groq-js `changedOnly`, `diff.ts:57-83`);
-/// stops at the first difference outside the selection. O(d·p·l) for d
-/// differing paths.
+/// stops at the first difference outside the selection. O(size × depth) of
+/// the two values, besides building the paths.
 pub(crate) fn changed_only<S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'_, S>,
     before: &Value,
@@ -74,17 +73,9 @@ pub(crate) fn changed_only<S: DocumentSource + ?Sized>(
     let depth = b.depth.max(a.depth);
     ev.visit(b.nodes.saturating_add(a.nodes).saturating_mul(depth))?;
     ev.work(b.bytes.saturating_add(a.bytes).saturating_mul(depth))?;
-    let flow = diff_paths(before, after, &mut |diff_path| {
-        if selected
-            .iter()
-            .any(|selected| starts_with(diff_path, selected))
-        {
-            ControlFlow::Continue(())
-        } else {
-            ControlFlow::Break(())
-        }
-    });
-    Ok(flow.is_continue())
+    ev.charge_bytes(Selection::bytes(&selected) as u64)?;
+    let selection = Selection::of(selected);
+    Ok(differs_only_in(Some(&selection), before, after))
 }
 
 /// groq-js `deepEqual` (`equality.ts:20-36`) on JSON-shaped values, with

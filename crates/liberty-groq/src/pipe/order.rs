@@ -6,7 +6,10 @@
 //! `n` elements and `k` keys, stored flat in one buffer), and an index
 //! permutation is sorted with a stable merge sort ([`try_sort_by`]):
 //! `O(n log n)` key comparisons, each `O(k)` plus the text it reads. Equal
-//! keys keep the input order, which is groq-js's index tie-break.
+//! keys keep the input order, which is groq-js's index tie-break. A caller
+//! that reads only the first `k` elements (`[n]`, `[a...b]`: [`leading`])
+//! has just those found and sorted ([`try_first_by`]) when `k² ≤ n`, which
+//! compares no more than the whole sort may.
 //!
 //! A scan of `*` ordered by plain paths first asks its source for the
 //! order ([`OrderedScan`], `eval::pushdown`): rows a source returns in
@@ -22,11 +25,11 @@
 
 use std::cmp::Ordering;
 
-use super::PipeArg;
-use super::try_sort::try_sort_by;
+use super::try_sort::{try_first_by, try_sort_by};
+use super::{PipeArg, PipeFunc};
 use crate::Error;
-use crate::eval::{Evaluator, Flow, Held, OrderedScan, Scope, compared_bytes};
-use crate::ir::Node;
+use crate::eval::{Consumer, Evaluator, Flow, Held, OrderedScan, Scope, compared_bytes};
+use crate::ir::{Node, NodeKind};
 use crate::semantics::OrderRules;
 use crate::source::DocumentSource;
 use crate::syntax::Span;
@@ -42,6 +45,39 @@ pub(crate) fn order<S: DocumentSource + ?Sized>(
     scope: &Scope<'_>,
     _span: Span,
 ) -> Result<Value, Error> {
+    order_first(ev, base, (args, rules), usize::MAX, scope)
+}
+
+/// The value of `node` for a caller that reads only its first `count`
+/// elements, when `node` is an `order()` pipe; `None` (and nothing
+/// evaluated) when it is not. Charged as evaluating `node` is, but for the
+/// comparisons of long keys, which pay per comparison made.
+pub(crate) fn leading<S: DocumentSource + ?Sized>(
+    ev: &mut Evaluator<'_, S>,
+    node: &Node,
+    count: usize,
+    scope: &Scope<'_>,
+) -> Result<Option<Value>, Error> {
+    let NodeKind::Pipe {
+        base,
+        func: PipeFunc::Order(rules),
+        args,
+    } = &node.kind
+    else {
+        return Ok(None);
+    };
+    ev.tick()?;
+    order_first(ev, base, (args, *rules), count, scope).map(Some)
+}
+
+/// [`order`], cut to at least its first `count` elements.
+fn order_first<S: DocumentSource + ?Sized>(
+    ev: &mut Evaluator<'_, S>,
+    base: &Node,
+    (args, rules): (&[PipeArg], OrderRules),
+    count: usize,
+    scope: &Scope<'_>,
+) -> Result<Value, Error> {
     if let Some(scan) = OrderedScan::of(base, args, rules) {
         let mut items = Vec::new();
         scan.stream(ev, None, scope, &mut |_, item, _| {
@@ -53,10 +89,11 @@ pub(crate) fn order<S: DocumentSource + ?Sized>(
     let mut sorter = Sorter::new(args, rules);
     match rules {
         OrderRules::Modern => {
-            let is_array = ev.each(base, scope, &mut |ev, item| {
+            let mut add = |ev: &mut Evaluator<'_, S>, item: Value| {
                 sorter.add(ev, scope, item)?;
                 Ok(Flow::Continue(()))
-            })?;
+            };
+            let is_array = ev.each(base, scope, &mut add, Consumer::Whole)?;
             if !is_array {
                 return Ok(Value::Null);
             }
@@ -72,7 +109,7 @@ pub(crate) fn order<S: DocumentSource + ?Sized>(
             _ => return Ok(Value::array(Vec::new())),
         },
     }
-    Ok(Value::array(sorter.finish(ev)?))
+    Ok(Value::array(sorter.finish_first(ev, count)?))
 }
 
 /// The stable sort of one `order(args)`: each added item's keys are
@@ -115,18 +152,28 @@ impl<'a> Sorter<'a> {
         Ok(())
     }
 
-    /// The items in order; the sort is charged before it runs.
-    pub(crate) fn finish<S: DocumentSource + ?Sized>(
+    /// The first `count` items in order (all of them when that is as cheap),
+    /// for a caller that reads no more. The sort is charged before it runs.
+    pub(crate) fn finish_first<S: DocumentSource + ?Sized>(
         self,
         ev: &mut Evaluator<'_, S>,
+        count: usize,
     ) -> Result<Vec<Value>, Error> {
-        self.finish_with_indices(ev).map(|(items, _)| items)
+        self.sort(ev, count).map(|(items, _)| items)
     }
 
     /// The items in order together with their original input indices.
     pub(crate) fn finish_with_indices<S: DocumentSource + ?Sized>(
         self,
         ev: &mut Evaluator<'_, S>,
+    ) -> Result<(Vec<Value>, Vec<usize>), Error> {
+        self.sort(ev, usize::MAX)
+    }
+
+    fn sort<S: DocumentSource + ?Sized>(
+        self,
+        ev: &mut Evaluator<'_, S>,
+        count: usize,
     ) -> Result<(Vec<Value>, Vec<usize>), Error> {
         let Self {
             args,
@@ -139,18 +186,24 @@ impl<'a> Sorter<'a> {
         let n = items.len();
         let depth = n.bit_width() as usize;
         ev.visit(n.saturating_mul(depth).saturating_mul(width))?;
-        let mut permutation: Vec<usize> = (0..n).collect();
-        if width > 0 {
-            try_sort_by(&mut permutation, |&a, &b| {
-                let (a, b) = (
-                    &keys[a * width..(a + 1) * width],
-                    &keys[b * width..(b + 1) * width],
-                );
-                let read = a.iter().zip(b).map(|(a, b)| compared_bytes(a, b)).sum();
-                ev.read(read)?;
-                Ok::<_, Error>(compare_keys(a, b, args, rules))
-            })?;
-        }
+        let mut compare = |&a: &usize, &b: &usize| {
+            let (a, b) = (
+                &keys[a * width..(a + 1) * width],
+                &keys[b * width..(b + 1) * width],
+            );
+            let read = a.iter().zip(b).map(|(a, b)| compared_bytes(a, b)).sum();
+            ev.read(read)?;
+            Ok::<_, Error>(compare_keys(a, b, args, rules))
+        };
+        let permutation = if count.saturating_mul(count) <= n {
+            try_first_by(0..n, count, &mut compare)?
+        } else {
+            let mut permutation: Vec<usize> = (0..n).collect();
+            if width > 0 {
+                try_sort_by(&mut permutation, &mut compare)?;
+            }
+            permutation
+        };
         drop(keys);
         ev.release_held(key_held);
         let sorted = permutation

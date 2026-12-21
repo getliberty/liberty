@@ -8,7 +8,8 @@
 //! Exactly translated (GROQ 1.x operators only; legacy ones have other null
 //! rules): `path op constant` and `constant op path` for `==`, `!=`, `<`,
 //! `<=`, `>`, `>=`; `path in [constants]` (`_type`/`_id` as their own
-//! leaves); `_id in path(…)`; `defined(path)`; `!`, `&&`, `||` of exact
+//! leaves); `_id in path(…)`; `defined(path)`; `references(constants)`;
+//! `!`, `&&`, `||` of exact
 //! parts; boolean constants; and a `match` whose compiled pattern matches
 //! everything (`text::query("*")`), which is `true`. An `||` with a part
 //! that is exactly `true` is `true` whatever its other part is.
@@ -17,7 +18,7 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use crate::eval::{BoundParams, SanityScope};
-use crate::functions::{GlobalFunc, SanityFunc};
+use crate::functions::{GlobalFunc, SanityFunc, reference_ids};
 use crate::ir::{Func, Node, NodeKind};
 use crate::semantics::{BinaryOp, MatchPattern, Operator};
 use crate::source::{
@@ -75,6 +76,11 @@ fn exact(node: &Node, params: &BoundParams, sanity: Option<&SanityScope>) -> Opt
             [operand] => Some(Constraint::Defined(operand.attribute_path()?)),
             _ => None,
         },
+        NodeKind::Call {
+            func: Func::Global(GlobalFunc::References),
+            args,
+            ..
+        } => references(args, params, sanity),
         NodeKind::Match {
             pattern,
             compiled,
@@ -89,6 +95,25 @@ fn exact(node: &Node, params: &BoundParams, sanity: Option<&SanityScope>) -> Opt
         }
         _ => None,
     }
+}
+
+/// `references(args)` when every argument is constant; no string among them
+/// names no document.
+fn references(
+    args: &[Node],
+    params: &BoundParams,
+    sanity: Option<&SanityScope>,
+) -> Option<Constraint> {
+    let ids: Option<Vec<_>> = args
+        .iter()
+        .map(|arg| node_const(arg, params, sanity))
+        .collect();
+    let ids = reference_ids(ids?.iter().map(|ids| &**ids));
+    Some(if ids.is_empty() {
+        Constraint::Or(Vec::new())
+    } else {
+        Constraint::References(ids)
+    })
 }
 
 /// A constant value for `node`: an inline constant, a bound parameter, or a

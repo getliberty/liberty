@@ -4,7 +4,7 @@
 use super::dispatch::{Root, SourceMapState, TrackedScope, is_document_stream};
 use super::traverse::{link, value};
 use crate::Error;
-use crate::eval::{DerefChunkBuffer, DerefConsumer, Evaluator, Flow, deref_prefetch};
+use crate::eval::{Consumer, DerefChunkBuffer, Evaluator, Flow, deref_prefetch};
 use crate::ir::{Node, NodeKind};
 use crate::source::{AttrPath, DocumentSource};
 use crate::source_map::model::{Provenance, Tracked};
@@ -22,34 +22,30 @@ pub(super) fn stream<'s, S: DocumentSource + ?Sized>(
     node: &Node,
     root: Root<'_>,
     sink: &mut TrackedSink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
     if is_document_stream(node) {
-        return ev.each(node, &root.scope.eval, &mut |ev, doc| {
+        let mut tracked = |ev: &mut Evaluator<'s, S>, doc| {
             let prov = Provenance::from_doc(&doc);
             sink(ev, state, Tracked::new(doc, prov))
-        });
+        };
+        return ev.each(node, &root.scope.eval, &mut tracked, consumer);
     }
     match &node.kind {
         NodeKind::Filter { base, predicate } => {
-            stream_filter(ev, state, base, predicate, root, sink)
+            stream_filter(ev, state, (base, predicate), root, sink, consumer)
         }
         NodeKind::Map {
             base,
             body,
             deref_paths,
-        } => stream_map(
-            ev,
-            state,
-            (base, body),
-            deref_paths,
-            root,
-            sink,
-            DerefConsumer::MayStop,
-        ),
-        NodeKind::FlatMap { base, body } => stream_flat_map(ev, state, base, body, root, sink),
+        } => stream_map(ev, state, (base, body), deref_paths, root, sink, consumer),
+        NodeKind::FlatMap { base, body } => {
+            stream_flat_map(ev, state, (base, body), root, sink, consumer)
+        }
         NodeKind::ArrayCoerce(base) => {
             ev.tick()?;
-            stream(ev, state, base, root, sink)
+            stream(ev, state, base, root, sink, consumer)
         }
         NodeKind::Slice { base, start, end } if *start >= 0 && *end >= 0 => {
             stream_slice(ev, state, base, *start, *end, root, sink)
@@ -79,22 +75,7 @@ pub(super) fn collect_stream<S: DocumentSource + ?Sized>(
         provs.push(item.prov);
         Ok(Flow::Continue(()))
     };
-    let is_array = match &node.kind {
-        NodeKind::Map {
-            base,
-            body,
-            deref_paths,
-        } => stream_map(
-            ev,
-            state,
-            (base, body),
-            deref_paths,
-            root,
-            &mut sink,
-            DerefConsumer::Whole,
-        )?,
-        _ => stream(ev, state, node, root, &mut sink)?,
-    };
+    let is_array = stream(ev, state, node, root, &mut sink, Consumer::Whole)?;
     if is_array {
         Ok(Tracked::new(
             Value::array(vals),
@@ -110,19 +91,20 @@ pub(super) fn collect_stream<S: DocumentSource + ?Sized>(
 fn stream_filter<'s, S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'s, S>,
     state: &mut SourceMapState,
-    base: &Node,
-    predicate: &Node,
+    (base, predicate): (&Node, &Node),
     root: Root<'_>,
     sink: &mut TrackedSink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
     let frame = ev.next_frame();
-    stream(ev, state, base, root, &mut |ev, state, item| {
+    let mut matching = |ev: &mut Evaluator<'s, S>, state: &mut SourceMapState, item: Tracked| {
         if ev.condition(predicate, &root.scope.eval.framed(&item.value, frame))? {
             sink(ev, state, item)
         } else {
             Ok(Flow::Continue(()))
         }
-    })
+    };
+    stream(ev, state, base, root, &mut matching, consumer)
 }
 
 /// Streams `base` mapped through `body`, batch-prefetching `->` references per
@@ -134,21 +116,23 @@ fn stream_map<'s, S: DocumentSource + ?Sized>(
     paths: &[AttrPath],
     root: Root<'_>,
     sink: &mut TrackedSink<'_, 's, S>,
-    consumer: DerefConsumer,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
     if paths.is_empty() {
-        return stream(ev, state, base, root, &mut |ev, state, item| {
+        let mut mapped = |ev: &mut Evaluator<'s, S>, state: &mut SourceMapState, item: Tracked| {
             let mapped = link(ev, state, body, Root::of(&item, root.scope))?;
             sink(ev, state, mapped)
-        });
+        };
+        return stream(ev, state, base, root, &mut mapped, consumer);
     }
     let mut chunk: DerefChunkBuffer<Tracked> = DerefChunkBuffer::new(base, consumer);
-    let is_array = stream(ev, state, base, root, &mut |ev, state, item| {
+    let mut chunked = |ev: &mut Evaluator<'s, S>, state: &mut SourceMapState, item: Tracked| {
         if !chunk.push(item) {
             return Ok(Flow::Continue(()));
         }
         drain_chunk(ev, state, chunk.items_mut(), body, paths, root.scope, sink)
-    })?;
+    };
+    let is_array = stream(ev, state, base, root, &mut chunked, consumer)?;
     if !chunk.is_empty() {
         match drain_chunk(ev, state, chunk.items_mut(), body, paths, root.scope, sink)? {
             Flow::Continue(()) | Flow::Break(()) => {}
@@ -184,19 +168,20 @@ fn drain_chunk<'s, S: DocumentSource + ?Sized>(
 fn stream_flat_map<'s, S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'s, S>,
     state: &mut SourceMapState,
-    base: &Node,
-    body: &Node,
+    (base, body): (&Node, &Node),
     root: Root<'_>,
     sink: &mut TrackedSink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
-    stream(ev, state, base, root, &mut |ev, state, item| {
+    let mut spliced = |ev: &mut Evaluator<'s, S>, state: &mut SourceMapState, item: Tracked| {
         let mapped = link(ev, state, body, Root::of(&item, root.scope))?;
         if let Value::Array(sub) = &mapped.value {
             feed_array(ev, state, sub, &mapped.prov, sink)
         } else {
             sink(ev, state, mapped)
         }
-    })
+    };
+    stream(ev, state, base, root, &mut spliced, consumer)
 }
 
 fn stream_slice<'s, S: DocumentSource + ?Sized>(
@@ -210,7 +195,7 @@ fn stream_slice<'s, S: DocumentSource + ?Sized>(
 ) -> Result<bool, Error> {
     ev.tick()?;
     let mut pos = 0_i64;
-    stream(ev, state, base, root, &mut |ev, state, item| {
+    let mut windowed = |ev: &mut Evaluator<'s, S>, state: &mut SourceMapState, item: Tracked| {
         let current = pos;
         pos = pos.saturating_add(1);
         if current >= end {
@@ -225,7 +210,8 @@ fn stream_slice<'s, S: DocumentSource + ?Sized>(
         } else {
             Ok(flow)
         }
-    })
+    };
+    stream(ev, state, base, root, &mut windowed, Consumer::MayStop)
 }
 
 fn materialised<'s, S: DocumentSource + ?Sized>(

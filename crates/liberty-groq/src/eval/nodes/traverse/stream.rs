@@ -10,10 +10,9 @@ use super::value::{link, value};
 use crate::Error;
 use crate::eval::join;
 use crate::eval::nodes::deref;
-use crate::eval::nodes::deref::Consumer::MayStop;
 use crate::eval::nodes::window::{Window, scanned};
 use crate::eval::pushdown::{DocumentScan, PushedScan};
-use crate::eval::{Evaluator, Flow, Scope, Sink};
+use crate::eval::{Consumer, Evaluator, Flow, Scope, Sink};
 use crate::ir::{Node, NodeKind, node_kinds};
 use crate::source::DocumentSource;
 use crate::value::Value;
@@ -34,29 +33,32 @@ fn materialised<'s, S: DocumentSource + ?Sized>(
 }
 
 /// Streams the elements of `node` (rooted at `this`) to `sink`; `Ok(false)`
-/// when `node` is not an array.
+/// when `node` is not an array. A `sink` that wants every element
+/// ([`Consumer::Whole`]) makes every link that streams into it one too; a
+/// slice stops its base.
 pub(crate) fn stream<'s, S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'s, S>,
     node: &Node,
     this: &Value,
     scope: &Scope<'_>,
     sink: &mut Sink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
     match &node.kind {
         NodeKind::Filter { base, predicate } => match DocumentScan::of(node) {
             Some(scan) => scanned(ev, PushedScan::Plain(scan), None, scope, sink),
-            None => join::filter(ev, base, predicate, this, scope, sink),
+            None => join::filter(ev, (base, predicate), this, scope, sink, consumer),
         },
         NodeKind::Indexed { slot, probe } => join::indexed(ev, *slot, probe, scope, sink),
         NodeKind::Map {
             base,
             body,
             deref_paths,
-        } => deref::map(ev, (base, body), deref_paths, this, scope, sink, MayStop),
-        NodeKind::FlatMap { base, body } => flat_map(ev, (base, body), this, scope, sink),
+        } => deref::map(ev, (base, body), deref_paths, this, scope, sink, consumer),
+        NodeKind::FlatMap { base, body } => flat_map(ev, (base, body), this, scope, sink, consumer),
         NodeKind::ArrayCoerce(base) => {
             ev.tick()?;
-            stream(ev, base, this, scope, sink)
+            stream(ev, base, this, scope, sink, consumer)
         }
         NodeKind::Slice { base, start, end } => match Window::new(*start, *end) {
             Some(window) => {
@@ -73,7 +75,7 @@ pub(crate) fn stream<'s, S: DocumentSource + ?Sized>(
         | NodeKind::ElementAccess { .. }
         | NodeKind::Projection { .. }
         | NodeKind::Deref { .. } => materialised(ev, node, this, scope, sink),
-        node_kinds!(unchained) => ev.each(node, scope, sink),
+        node_kinds!(unchained) => ev.each(node, scope, sink, consumer),
     }
 }
 
@@ -85,17 +87,13 @@ fn flat_map<'s, S: DocumentSource + ?Sized>(
     this: &Value,
     scope: &Scope<'_>,
     sink: &mut Sink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
-    stream(
-        ev,
-        base,
-        this,
-        scope,
-        &mut |ev, item| match link(ev, body, &item, scope)? {
-            Value::Array(items) => feed(ev, &items, sink),
-            other => sink(ev, other),
-        },
-    )
+    let mut spliced = |ev: &mut Evaluator<'s, S>, item: Value| match link(ev, body, &item, scope)? {
+        Value::Array(items) => feed(ev, &items, sink),
+        other => sink(ev, other),
+    };
+    stream(ev, base, this, scope, &mut spliced, consumer)
 }
 
 /// Hands `items` to `sink` until it breaks.

@@ -5,7 +5,7 @@ use super::object;
 use super::stream::{collect_stream, stream};
 use crate::Error;
 use crate::eval::{
-    Evaluator, Flow, node_streams, probe_bytes, resolve_deref, resolve_element_position,
+    Consumer, Evaluator, Flow, node_streams, probe_bytes, resolve_deref, resolve_element_position,
     slice_bounds,
 };
 use crate::ir::{NestedElement, Node, NodeKind, NonObject, ObjectItem};
@@ -119,14 +119,15 @@ fn element<S: DocumentSource + ?Sized>(
     {
         let mut pos = 0usize;
         let mut found = Tracked::untracked(Value::Null);
-        stream(ev, state, base, root, &mut |_, _, item| {
+        let mut take = |_: &mut Evaluator<'_, S>, _: &mut SourceMapState, item: Tracked| {
             if pos == target {
                 found = item;
                 return Ok(Flow::Break(()));
             }
             pos += 1;
             Ok(Flow::Continue(()))
-        })?;
+        };
+        stream(ev, state, base, root, &mut take, Consumer::MayStop)?;
         return Ok(found);
     }
     let base = link(ev, state, base, root)?;

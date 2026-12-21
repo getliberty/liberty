@@ -15,6 +15,17 @@ use crate::value::{Container, Value};
 /// Whether a streaming sink wants more values.
 pub(crate) type Flow = ControlFlow<()>;
 
+/// Whether a sink wants every value it is streamed: a map may then read its
+/// elements ahead, to fetch the documents of their `->`s together
+/// (`nodes::deref::batch`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Consumer {
+    /// The sink never breaks: every element is used.
+    Whole,
+    /// The sink may break after any element.
+    MayStop,
+}
+
 /// A consumer of streamed values; it may evaluate further through the
 /// evaluator it is handed.
 pub(crate) type Sink<'k, 's, S> =
@@ -23,21 +34,25 @@ pub(crate) type Sink<'k, 's, S> =
 impl<'s, S: DocumentSource + ?Sized> Evaluator<'s, S> {
     /// Streams the elements of an array-valued node to `sink` until it
     /// breaks. `Ok(false)` when the node is not an array (the caller yields
-    /// null); the sink was then never called.
+    /// null); the sink was then never called. `consumer` says whether the sink
+    /// may break.
     pub(crate) fn each(
         &mut self,
         node: &Node,
         scope: &Scope<'_>,
         sink: &mut Sink<'_, 's, S>,
+        consumer: Consumer,
     ) -> Result<bool, Error> {
         match &node.kind {
             NodeKind::Everything => self.each_document(sink),
             node_kinds!(steps, NodeKind::Indexed { .. }) => {
-                nodes::traverse::each(self, node, scope, sink)
+                nodes::traverse::each(self, node, scope, sink, consumer)
             }
-            NodeKind::Shared { slot, node } => reuse::each(self, *slot, node, scope, sink),
+            NodeKind::Shared { slot, node } => {
+                reuse::each(self, *slot, node, scope, sink, consumer)
+            }
             // A streamed use of an invariant is not cached (`eval::join`).
-            NodeKind::Invariant { node, .. } => self.each(node, scope, sink),
+            NodeKind::Invariant { node, .. } => self.each(node, scope, sink, consumer),
             node_kinds!(whole) => self.each_of_value(node, scope, sink),
         }
     }
@@ -79,11 +94,12 @@ impl<'s, S: DocumentSource + ?Sized> Evaluator<'s, S> {
     pub(super) fn collect(&mut self, node: &Node, scope: &Scope<'_>) -> Result<Value, Error> {
         self.container(Container::Array)?;
         let mut items = Vec::new();
-        let is_array = self.each(node, scope, &mut |ev, item| {
+        let mut sink = |ev: &mut Self, item| {
             ev.output(1)?;
             items.push(item);
             Ok(Flow::Continue(()))
-        })?;
+        };
+        let is_array = self.each(node, scope, &mut sink, Consumer::Whole)?;
         Ok(if is_array {
             Value::array(items)
         } else {

@@ -5,6 +5,7 @@
 //! breaks the total order it relies on.
 
 use std::cmp::Ordering;
+use std::ops::Range;
 
 /// Elements a run is first sorted by insertion over.
 const RUN: usize = 16;
@@ -53,6 +54,59 @@ pub(crate) fn try_sort_by<T: Copy, E>(
     Ok(())
 }
 
+/// The first `count` of `items` in the order [`try_sort_by`] gives them,
+/// sorted, or the first error of `compare`. A max-heap of the best so far:
+/// `O(n + count · log count · log(n / count))` comparisons on shuffled
+/// input, at most `2 · n · log₂ count` and the final sort's, `O(count)`
+/// space.
+pub(crate) fn try_first_by<E>(
+    items: Range<usize>,
+    count: usize,
+    mut compare: impl FnMut(&usize, &usize) -> Result<Ordering, E>,
+) -> Result<Vec<usize>, E> {
+    // Equal items are ordered by position, as a stable sort leaves them.
+    let mut after = |a: &usize, b: &usize| Ok(compare(a, b)?.then(a.cmp(b)).is_gt());
+    let mut heap: Vec<usize> = items.clone().take(count).collect();
+    for root in (0..heap.len() / 2).rev() {
+        sift_down(&mut heap, root, &mut after)?;
+    }
+    for item in items.skip(count) {
+        let Some(last) = heap.first_mut() else { break };
+        if after(last, &item)? {
+            *last = item;
+            sift_down(&mut heap, 0, &mut after)?;
+        }
+    }
+    // By position first, so the stable sort breaks ties by it.
+    heap.sort_unstable();
+    try_sort_by(&mut heap, compare)?;
+    Ok(heap)
+}
+
+/// Moves `heap[at]` below every child that comes after it.
+fn sift_down<E>(
+    heap: &mut [usize],
+    mut at: usize,
+    after: &mut impl FnMut(&usize, &usize) -> Result<bool, E>,
+) -> Result<(), E> {
+    loop {
+        let left = 2 * at + 1;
+        let Some(mut child) = heap.get(left).map(|_| left) else {
+            return Ok(());
+        };
+        if let Some(right) = heap.get(left + 1)
+            && after(right, &heap[left])?
+        {
+            child = left + 1;
+        }
+        if !after(&heap[child], &heap[at])? {
+            return Ok(());
+        }
+        heap.swap(at, child);
+        at = child;
+    }
+}
+
 /// Merges the sorted halves `from[..mid]` and `from[mid..]` into `to`,
 /// taking from the left on ties (stable).
 fn merge<T: Copy, E>(
@@ -86,7 +140,7 @@ mod tests {
 
     use proptest::prelude::*;
 
-    use super::try_sort_by;
+    use super::{try_first_by, try_sort_by};
 
     proptest! {
         #[test]
@@ -97,6 +151,17 @@ mod tests {
             let mut expected = items;
             expected.sort_by_key(|item| item.0);
             prop_assert_eq!(ours, expected);
+        }
+
+        #[test]
+        fn the_first_are_those_of_the_stable_sort(
+            items in prop::collection::vec(0u8..8, 0..300), count in 0usize..320,
+        ) {
+            let by = |a: &usize, b: &usize| Ok::<_, Infallible>(items[*a].cmp(&items[*b]));
+            let mut sorted: Vec<usize> = (0..items.len()).collect();
+            sorted.sort_by_key(|&i| items[i]);
+            sorted.truncate(count);
+            prop_assert_eq!(try_first_by(0..items.len(), count, by), Ok(sorted));
         }
     }
 

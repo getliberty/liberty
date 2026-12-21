@@ -126,6 +126,35 @@ fn unsliced_maps_fetch_in_doubling_chunks() {
     assert_eq!(counting.take(), 1);
 }
 
+/// A consumer that reads every element (a pipe, `count`, a filter whose
+/// matches are all kept) lets the map under it fetch in chunks; one that
+/// may stop (`[0]`, a slice, a sum meeting a non-number) does not.
+#[test]
+fn a_map_read_to_its_end_by_a_pipe_or_filter_fetches_in_chunks() {
+    let map = r#"*[_type == "post"]{"a": author->name}"#;
+    for (query, gets) in [
+        (format!("{map} | order(a)"), 6),
+        (format!("{map} | order(a)[0...3]"), 6),
+        (
+            format!("{map} | order(a) | score(a match \"Author 1*\")"),
+            6,
+        ),
+        (format!("{map}[a != \"Author 0\"]"), 6),
+        (format!("{map}[a != \"Author 0\"] | order(a desc)"), 6),
+        (format!("count({map}[a != \"Author 0\"])"), 6),
+        (format!("array::compact({map}.a)"), 6),
+        (format!("{map}[a != \"Author 0\"][0]"), 2),
+        (format!("{map}[0...3]"), 3),
+        (format!("math::sum({map})"), 1),
+    ] {
+        let counting = Counting::new(blog(40));
+        let outcome = run(&query, &counting);
+        assert!(!outcome.contains("error"), "{query}: {outcome}");
+        assert_eq!(outcome, run(&query, &blog(40)));
+        assert_eq!(counting.take(), gets, "{query}");
+    }
+}
+
 /// A map whose `->`s are not plain paths of its element looks each up.
 #[test]
 fn other_derefs_look_up_one_by_one() {

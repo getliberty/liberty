@@ -74,18 +74,25 @@ fn map_deref_batches_source_get_calls() {
         inner: MemorySource::new(docs),
         get_calls: AtomicUsize::new(0),
     };
-    let parsed = parse(r#"*[_type == "post"]{_id, "author": author->name}"#).unwrap();
     let cx = EvalContext::new(DateTime::EPOCH);
-    let (val, map) =
-        evaluate_with_source_map(&parsed, &source, &cx, SourceMapMode::WithKeyArraySelector)
-            .unwrap();
-    assert_eq!(val.to_json().as_array().map(Vec::len), Some(30));
-    let calls = source.get_calls.load(Ordering::Relaxed);
-    assert!(calls <= 8, "expected batched get() calls, got {calls}");
-    let m = &map.mappings["$[0]['author']"];
-    let SourceMapSource::DocumentValue { document, path } = m.source;
-    assert_eq!(map.documents[document].id, "a0");
-    assert_eq!(map.paths[path], "$['name']");
+    // Materialised, and streamed to a pipe or a filter that reads it all.
+    for rest in ["", " | order(author)", "[defined(author)]"] {
+        let query = format!(r#"*[_type == "post"]{{_id, "author": author->name}}{rest}"#);
+        let parsed = parse(&query).unwrap();
+        let (val, map) =
+            evaluate_with_source_map(&parsed, &source, &cx, SourceMapMode::WithKeyArraySelector)
+                .unwrap();
+        assert_eq!(val.to_json().as_array().map(Vec::len), Some(30));
+        let calls = source.get_calls.swap(0, Ordering::Relaxed);
+        assert!(
+            calls <= 8,
+            "{query}: expected batched get() calls, got {calls}"
+        );
+        let m = &map.mappings["$[0]['author']"];
+        let SourceMapSource::DocumentValue { document, path } = m.source;
+        assert_eq!(map.documents[document].id, "a0");
+        assert_eq!(map.paths[path], "$['name']");
+    }
 }
 
 /// `order()` on a nested array does not double-charge intermediate base outputs.

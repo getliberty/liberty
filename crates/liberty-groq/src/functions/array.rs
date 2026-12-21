@@ -6,7 +6,7 @@ use std::collections::HashSet;
 
 use super::{Call, Library};
 use crate::Error;
-use crate::eval::{Evaluator, Flow, probe_bytes, text_bytes};
+use crate::eval::{Consumer, Evaluator, Flow, probe_bytes, text_bytes};
 use crate::semantics::EqKey;
 use crate::source::DocumentSource;
 use liberty_value::NumberText;
@@ -64,14 +64,15 @@ fn compact<S: DocumentSource + ?Sized>(
 ) -> Result<Value, Error> {
     let [array] = call.args()?;
     let mut kept = Vec::new();
-    let is_array = ev.each(array, call.scope, &mut |ev, item| {
+    let mut keep = |ev: &mut Evaluator<'_, S>, item: Value| {
         ev.visit(1)?;
         if !item.is_null() {
             ev.output(1)?;
             kept.push(item);
         }
         Ok(Flow::Continue(()))
-    })?;
+    };
+    let is_array = ev.each(array, call.scope, &mut keep, Consumer::Whole)?;
     Ok(if is_array {
         Value::array(kept)
     } else {

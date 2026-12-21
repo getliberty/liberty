@@ -132,6 +132,8 @@ pub(crate) fn slice(start: usize, end: usize) -> Option<Slice> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use serde_json::json;
 
     use super::DocumentScan;
@@ -206,11 +208,11 @@ mod tests {
     #[test]
     fn untranslatable_parts_are_residual() {
         for query in [
-            "*[references('x')]",
+            "*[references(a)]",
             "*[count(tags) > 1]",
             "*[a == b]",
             "*[a > dateTime('2020-01-01T00:00:00Z')]",
-            "*[!(a == 1 || references('x'))]",
+            "*[!(a == 1 || references(a))]",
             "*[title match 'x']",
             "*[sanity::versionOf('x')]",
         ] {
@@ -220,6 +222,22 @@ mod tests {
                 "{query}"
             );
         }
+    }
+
+    #[test]
+    fn references_to_constant_ids_translate() {
+        for (query, ids) in [
+            ("*[references('x')]", &["x"][..]),
+            ("*[references($ids, 'z', 1)]", &["x", "y", "z"]),
+        ] {
+            let found = request(query, json!({"ids": ["x", null, "y"]}));
+            let ids = ids.iter().map(|id| Arc::from(*id)).collect();
+            assert_eq!(found.residual, Residual::None, "{query}");
+            assert_eq!(found.constraints, [Constraint::References(ids)], "{query}");
+        }
+        // No id is a string: no document matches.
+        let found = request("*[references([])]", json!({}));
+        assert_eq!(found.constraints, [Constraint::Or(Vec::new())]);
     }
 
     #[test]

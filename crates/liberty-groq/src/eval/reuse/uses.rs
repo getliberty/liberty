@@ -3,7 +3,7 @@
 
 use super::slots::Slot;
 use crate::Error;
-use crate::eval::{Evaluator, Scope, Sink};
+use crate::eval::{Consumer, Evaluator, Scope, Sink};
 use crate::ir::Node;
 use crate::source::DocumentSource;
 use crate::value::{Container, Value};
@@ -46,6 +46,7 @@ pub(in crate::eval) fn each<'s, S: DocumentSource + ?Sized>(
     node: &Node,
     scope: &Scope<'_>,
     sink: &mut Sink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
     match ev.slots().get(slot) {
         Slot::Streamed { items, charges } => {
@@ -59,13 +60,13 @@ pub(in crate::eval) fn each<'s, S: DocumentSource + ?Sized>(
             }
             Ok(true)
         }
-        Slot::Evaluated { .. } | Slot::Unshared => ev.each(node, scope, sink),
+        Slot::Evaluated { .. } | Slot::Unshared => ev.each(node, scope, sink, consumer),
         Slot::Empty => {
-            let is_array = ev.each(node, scope, sink)?;
+            let is_array = ev.each(node, scope, sink, consumer)?;
             ev.slots().set(slot, Slot::Seen);
             Ok(is_array)
         }
-        Slot::Seen => build_streamed(ev, slot, node, scope, sink),
+        Slot::Seen => build_streamed(ev, (slot, node), scope, consumer, sink),
     }
 }
 
@@ -74,9 +75,9 @@ pub(in crate::eval) fn each<'s, S: DocumentSource + ?Sized>(
 /// caches them when the stream ran to its end.
 fn build_streamed<'s, S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'s, S>,
-    slot: usize,
-    node: &Node,
+    (slot, node): (usize, &Node),
     scope: &Scope<'_>,
+    consumer: Consumer,
     sink: &mut Sink<'_, 's, S>,
 ) -> Result<bool, Error> {
     let start = ev.budget().mark();
@@ -87,7 +88,7 @@ fn build_streamed<'s, S: DocumentSource + ?Sized>(
     // Steps the consumer took, which are not the stream's.
     let mut consumed = 0_u64;
     let mut stopped = false;
-    let streamed = ev.each(node, scope, &mut |ev, item| {
+    let mut buffered = |ev: &mut Evaluator<'s, S>, item: Value| {
         if let Some((items, charges)) = &mut buffer {
             let held = held_bytes(&item, 0, 0);
             if ev.slots().reserve(held) {
@@ -107,7 +108,8 @@ fn build_streamed<'s, S: DocumentSource + ?Sized>(
         consumed = consumed.saturating_add(ev.budget().steps_since(before));
         stopped = flow.is_break();
         Ok(flow)
-    });
+    };
+    let streamed = ev.each(node, scope, &mut buffered, consumer);
     let complete = matches!(streamed, Ok(true)) && !stopped;
     match (buffer, complete) {
         (Some((items, charges)), true) => {

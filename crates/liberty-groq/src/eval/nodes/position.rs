@@ -6,8 +6,9 @@
 use super::traverse::{link, stream};
 use crate::Error;
 use crate::eval::pushdown::{PushedScan, slice};
-use crate::eval::{Evaluator, Flow, Scope};
+use crate::eval::{Consumer, Evaluator, Flow, Scope};
 use crate::ir::{NestedElement, Node, NodeKind, node_kinds};
+use crate::pipe::leading;
 use crate::source::DocumentSource;
 use crate::value::Value;
 
@@ -31,7 +32,7 @@ pub(crate) fn element<S: DocumentSource + ?Sized>(
     let pushed = index_of.and_then(|_| PushedScan::of(base));
     let streamed = index_of.filter(|_| pushed.is_some() || streams(base));
     let Some(target) = streamed else {
-        let Value::Array(items) = link(ev, base, this, scope)? else {
+        let Value::Array(items) = array_to(ev, base, index_of, this, scope)? else {
             return Ok(Value::Null);
         };
         let resolved = position(&items, index, nested);
@@ -57,13 +58,33 @@ pub(crate) fn element<S: DocumentSource + ?Sized>(
         })?;
     } else {
         let mut position = 0;
-        stream(ev, base, this, scope, &mut |_, item| {
+        let mut sink = |_: &mut Evaluator<'_, S>, item| {
             let flow = take(position, item);
             position += 1;
             Ok(flow)
-        })?;
+        };
+        stream(ev, base, this, scope, &mut sink, Consumer::MayStop)?;
     }
     Ok(found)
+}
+
+/// The value of `base`, a chain link read at `index` only (`None`: anywhere):
+/// an `order()` finds no more than the elements up to it.
+fn array_to<S: DocumentSource + ?Sized>(
+    ev: &mut Evaluator<'_, S>,
+    base: &Node,
+    index: Option<usize>,
+    this: &Value,
+    scope: &Scope<'_>,
+) -> Result<Value, Error> {
+    if let Some(index) = index
+        && let Some(ordered) = leading(ev, base, index.saturating_add(1), scope)?
+    {
+        // The step `link` takes.
+        ev.tick()?;
+        return Ok(ordered);
+    }
+    link(ev, base, this, scope)
 }
 
 /// The position `[index]` reads in `items`: from the end when negative.

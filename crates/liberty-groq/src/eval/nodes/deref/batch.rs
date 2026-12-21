@@ -7,12 +7,13 @@
 //! the same perspective and access, in one snapshot.
 //!
 //! A chunk is read before its bodies run, so chunks only ever hold
-//! elements the query reads: a map consumed whole ([`Consumer::Whole`],
-//! materialised as a value) starts with the slice it maps when its base is
+//! elements the query reads: a map consumed whole ([`Consumer::Whole`]:
+//! materialised as a value, or streamed to a pipe, `count` or a filter
+//! that is itself consumed whole) starts with the slice it maps when its base is
 //! one (`[a...b]`: that page is asked of the source anyway), else one
 //! element, doubling up to [`MAX_CHUNK`]; `n` elements cost `O(log n)`
 //! fetches then one per [`MAX_CHUNK`]. A map whose consumer may stop
-//! early ([`Consumer::MayStop`]: `[n]`, a slice, `count`, any stream) maps
+//! early ([`Consumer::MayStop`]: `[n]`, a slice, a reduction) maps
 //! one element at a time, its `->`s fetched together. Only the `->`s that
 //! run for every element are fetched: not those under a condition
 //! (`cond => {…}`), in a function, a filter or a nested scope. So no
@@ -26,22 +27,13 @@ use std::sync::Arc;
 use super::resolve::ref_id;
 use crate::Error;
 use crate::eval::nodes::traverse::{link, stream};
-use crate::eval::{Evaluator, Flow, Scope, Sink};
+use crate::eval::{Consumer, Evaluator, Flow, Scope, Sink};
 use crate::ir::{Node, NodeKind};
 use crate::source::{AttrPath, DocumentSource, SourceError};
 use crate::value::Value;
 
 /// The most elements one fetch is made for.
 pub(crate) const MAX_CHUNK: usize = 256;
-
-/// Whether every element a map streams is used.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Consumer {
-    /// The map is materialised: every element is mapped.
-    Whole,
-    /// The consumer may stop after any element.
-    MayStop,
-}
 
 /// The documents fetched for the chunk being mapped, by id (null for one
 /// that is missing or not visible).
@@ -112,18 +104,20 @@ pub(crate) fn map<'s, S: DocumentSource + ?Sized>(
     consumer: Consumer,
 ) -> Result<bool, Error> {
     if paths.is_empty() {
-        return stream(ev, base, this, scope, &mut |ev, item| {
+        let mut mapped = |ev: &mut Evaluator<'s, S>, item: Value| {
             let mapped = link(ev, body, &item, scope)?;
             sink(ev, mapped)
-        });
+        };
+        return stream(ev, base, this, scope, &mut mapped, consumer);
     }
     let mut chunk = ChunkBuffer::new(base, consumer);
-    let is_array = stream(ev, base, this, scope, &mut |ev, item| {
+    let mut chunked = |ev: &mut Evaluator<'s, S>, item| {
         if !chunk.push(item) {
             return Ok(Flow::Continue(()));
         }
         drain(ev, chunk.items_mut(), body, paths, scope, sink)
-    })?;
+    };
+    let is_array = stream(ev, base, this, scope, &mut chunked, consumer)?;
     if !chunk.is_empty() {
         // The base has ended, so whether the sink wants more is moot.
         match drain(ev, chunk.items_mut(), body, paths, scope, sink)? {
@@ -231,7 +225,8 @@ struct ShortAnswer {
 
 #[cfg(test)]
 mod tests {
-    use super::{ChunkBuffer, Consumer};
+    use super::ChunkBuffer;
+    use crate::eval::Consumer;
     use crate::ir::{Node, NodeKind};
     use crate::syntax::Span;
 

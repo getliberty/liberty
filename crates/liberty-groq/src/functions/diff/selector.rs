@@ -12,7 +12,9 @@ use crate::value::{Value, scalar_values};
 /// scope of the `diff::`/`delta::` call: groq-js evaluates selectors in a
 /// hidden scope (`scope.createHidden(value)`), whose children hang off the
 /// call's scope. O(selected paths × path length), plus one predicate
-/// evaluation per element a filter visits.
+/// evaluation per element a filter visits. Every path is charged before it
+/// is built ([`charge`]): tuples multiply them (`(a, a).(a, a)…`), whatever
+/// the value holds.
 pub(super) fn paths<S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'_, S>,
     selector: &Selector,
@@ -22,13 +24,18 @@ pub(super) fn paths<S: DocumentSource + ?Sized>(
 ) -> Result<(), Error> {
     match selector {
         // Attribute paths do not look at the value (`selector.ts:25-31`).
-        Selector::Attribute { base: None, key } => out.push(vec![Segment::Key(key.clone())]),
+        Selector::Attribute { base: None, key } => {
+            charge(ev, 1, 1)?;
+            out.push(vec![Segment::Key(key.clone())]);
+        }
         Selector::Attribute {
             base: Some(base),
             key,
         } => {
             let start = out.len();
             paths(ev, base, value, scope, out)?;
+            // The paths are there already; each grows by one segment.
+            charge(ev, 0, out.len() - start)?;
             for path in &mut out[start..] {
                 path.push(Segment::Key(key.clone()));
             }
@@ -38,54 +45,67 @@ pub(super) fn paths<S: DocumentSource + ?Sized>(
                 paths(ev, member, value, scope, out)?;
             }
         }
-        Selector::ArrayCoerce(base) => {
-            for path in base_paths(ev, base, value, scope)? {
-                if let Some(Value::Array(items)) = value_at(value, &path) {
-                    out.extend((0..items.len()).map(|index| indexed(&path, index)));
-                }
+        Selector::ArrayCoerce(base) => each_base(ev, base, value, scope, |ev, path| {
+            if let Some(Value::Array(items)) = value_at(value, path) {
+                charge(ev, items.len(), items.len().saturating_mul(path.len() + 1))?;
+                out.extend((0..items.len()).map(|index| indexed(path, index)));
             }
-        }
-        Selector::Filter { base, predicate } => {
-            for path in base_paths(ev, base, value, scope)? {
-                if let Some(Value::Array(items)) = value_at(value, &path) {
-                    for (index, item) in items.iter().enumerate() {
-                        if matches(ev, predicate, item, scope)? {
-                            out.push(indexed(&path, index));
-                        }
+            Ok(())
+        })?,
+        Selector::Filter { base, predicate } => each_base(ev, base, value, scope, |ev, path| {
+            if let Some(Value::Array(items)) = value_at(value, path) {
+                for (index, item) in items.iter().enumerate() {
+                    if matches(ev, predicate, item, scope)? {
+                        charge(ev, 1, path.len() + 1)?;
+                        out.push(indexed(path, index));
                     }
                 }
             }
-        }
+            Ok(())
+        })?,
         Selector::Anywhere(predicate) => {
             let mut path = Vec::new();
             anywhere(ev, predicate, value, scope, &mut path, out)?;
         }
-        Selector::Nested { base, nested } => {
-            for path in base_paths(ev, base, value, scope)? {
-                prefixed_nested_paths(ev, (&path, nested), value, scope, out)?;
-            }
-        }
+        Selector::Nested { base, nested } => each_base(ev, base, value, scope, |ev, path| {
+            prefixed_nested_paths(ev, (path, nested), value, scope, out)
+        })?,
     }
     Ok(())
 }
 
-/// The paths `nested` selects in the value at `prefix` (null when there is
-/// none: `fromJS(undefined)`), each prefixed with `prefix`.
+/// Charges `paths` paths of `segments` segments in all, about to be built:
+/// a step per path, a unit of work per byte copied, and the memory they
+/// hold until the call returns. O(1).
+fn charge<S: DocumentSource + ?Sized>(
+    ev: &mut Evaluator<'_, S>,
+    paths: usize,
+    segments: usize,
+) -> Result<(), Error> {
+    let bytes = paths
+        .saturating_mul(size_of::<KeyPath>())
+        .saturating_add(segments.saturating_mul(size_of::<Segment>()));
+    ev.visit(paths)?;
+    ev.work(bytes)?;
+    ev.charge_bytes(bytes as u64)
+}
+
+/// Appends the paths `nested` selects in the value at `prefix` (null when
+/// there is none: `fromJS(undefined)`), each prefixed with `prefix`.
 fn prefixed_nested_paths<S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'_, S>,
-    (prefix, nested): (&KeyPath, &Selector),
+    (prefix, nested): (&[Segment], &Selector),
     value: &Value,
     scope: &Scope<'_>,
     out: &mut Vec<KeyPath>,
 ) -> Result<(), Error> {
     let inner = value_at(value, prefix).unwrap_or(&Value::Null);
-    let mut inner_paths = Vec::new();
-    nested_paths(ev, nested, inner, scope, &mut inner_paths)?;
-    out.extend(inner_paths.into_iter().map(|inner_path| {
-        let mut full = prefix.clone();
-        full.extend(inner_path);
-        full
-    }));
+    let start = out.len();
+    nested_paths(ev, nested, inner, scope, out)?;
+    charge(ev, 0, (out.len() - start).saturating_mul(prefix.len()))?;
+    for path in &mut out[start..] {
+        path.splice(..0, prefix.iter().cloned());
+    }
     Ok(())
 }
 
@@ -136,6 +156,7 @@ fn anywhere<S: DocumentSource + ?Sized>(
         }
         Value::Object(attributes) => {
             if ev.condition(predicate, &scope.nested(value))? {
+                charge(ev, 1, path.len())?;
                 out.push(path.clone());
             }
             for (key, child) in attributes.iter() {
@@ -149,15 +170,24 @@ fn anywhere<S: DocumentSource + ?Sized>(
     Ok(())
 }
 
-fn base_paths<S: DocumentSource + ?Sized>(
-    ev: &mut Evaluator<'_, S>,
+/// Hands each path `base` selects in `value` to `each`, then releases what
+/// those paths held: they are dropped here.
+fn each_base<'s, S: DocumentSource + ?Sized>(
+    ev: &mut Evaluator<'s, S>,
     base: &Selector,
     value: &Value,
     scope: &Scope<'_>,
-) -> Result<Vec<KeyPath>, Error> {
-    let mut out = Vec::new();
-    paths(ev, base, value, scope, &mut out)?;
-    Ok(out)
+    mut each: impl FnMut(&mut Evaluator<'s, S>, &[Segment]) -> Result<(), Error>,
+) -> Result<(), Error> {
+    let mark = ev.mark();
+    let mut bases = Vec::new();
+    paths(ev, base, value, scope, &mut bases)?;
+    let held = ev.held_since(mark);
+    for path in &bases {
+        each(ev, path)?;
+    }
+    ev.release_held(held);
+    Ok(())
 }
 
 fn indexed(path: &[Segment], index: usize) -> KeyPath {

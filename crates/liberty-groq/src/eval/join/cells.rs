@@ -14,7 +14,7 @@ use crate::Error;
 use crate::eval::nodes::traverse;
 use crate::eval::reuse::{Built, build, charge_reuse};
 use crate::eval::scope::{Frame, Scope};
-use crate::eval::{Evaluator, Flow, Sink};
+use crate::eval::{Consumer, Evaluator, Flow, Sink};
 use crate::ir::Node;
 use crate::source::DocumentSource;
 use crate::value::Value;
@@ -93,18 +93,19 @@ pub(crate) fn eval<S: DocumentSource + ?Sized>(
 /// fresh frame, which its `Invariant` cells are keyed by (above).
 pub(crate) fn filter<'s, S: DocumentSource + ?Sized>(
     ev: &mut Evaluator<'s, S>,
-    base: &Node,
-    predicate: &Node,
+    (base, predicate): (&Node, &Node),
     this: &Value,
     scope: &Scope<'_>,
     sink: &mut Sink<'_, 's, S>,
+    consumer: Consumer,
 ) -> Result<bool, Error> {
     let frame = ev.join().next_frame();
-    traverse::stream(ev, base, this, scope, &mut |ev, item| {
+    let mut matching = |ev: &mut Evaluator<'s, S>, item: Value| {
         if ev.condition(predicate, &scope.framed(&item, frame))? {
             sink(ev, item)
         } else {
             Ok(Flow::Continue(()))
         }
-    })
+    };
+    traverse::stream(ev, base, this, scope, &mut matching, consumer)
 }

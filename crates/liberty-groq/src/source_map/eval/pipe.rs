@@ -5,7 +5,7 @@ use super::dispatch::{
 };
 use super::stream;
 use crate::Error;
-use crate::eval::{Evaluator, Flow};
+use crate::eval::{Consumer, Evaluator, Flow};
 use crate::ir::Node;
 use crate::pipe::{PipeArg, PipeFunc, Scorer, Sorter, rank};
 use crate::semantics::OrderRules;
@@ -44,11 +44,12 @@ fn eval_order<S: DocumentSource + ?Sized>(
     let mut provs = Vec::new();
     let is_array = match rules {
         OrderRules::Modern => {
-            stream::stream(ev, state, base, scope.as_root(), &mut |ev, _, item| {
+            let mut add = |ev: &mut Evaluator<'_, S>, _: &mut SourceMapState, item: Tracked| {
                 sorter.add(ev, &scope.eval, item.value)?;
                 provs.push(item.prov);
                 Ok(Flow::Continue(()))
-            })?
+            };
+            stream::stream(ev, state, base, scope.as_root(), &mut add, Consumer::Whole)?
         }
         OrderRules::Legacy => {
             let tracked = eval(ev, state, base, scope)?;
@@ -91,12 +92,13 @@ fn eval_score<S: DocumentSource + ?Sized>(
     ev.tick()?;
     let mut scorer = Scorer::new(args);
     let mut scored: Vec<(f64, (Value, Provenance))> = Vec::new();
-    let is_array = stream::stream(ev, state, base, scope.as_root(), &mut |ev, _, item| {
+    let mut add = |ev: &mut Evaluator<'_, S>, _: &mut SourceMapState, item: Tracked| {
         if let Some((total, value)) = scorer.score(ev, &item.value, &scope.eval)? {
             scored.push((total, (value, item.prov.without_score())));
         }
         Ok(Flow::Continue(()))
-    })?;
+    };
+    let is_array = stream::stream(ev, state, base, scope.as_root(), &mut add, Consumer::Whole)?;
     if !is_array {
         return Ok(Tracked::untracked(Value::Null));
     }

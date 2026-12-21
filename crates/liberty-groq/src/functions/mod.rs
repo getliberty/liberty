@@ -19,7 +19,9 @@ pub(crate) use datetime::{DateTimeFunc, DateTimeLib};
 pub(crate) use delta::{DeltaFunc, DeltaLib};
 pub(crate) use diff::DiffFunc;
 pub(crate) use geo::GeoFunc;
-pub(crate) use global::{GlobalFunc, GlobalLib, ReferenceRecorder, has_reference};
+pub(crate) use global::{
+    GlobalFunc, GlobalLib, ReferenceRecorder, has_reference, reference_ids, references_any,
+};
 pub(crate) use library::{Call, Library, Prepared, call, prepare};
 pub(crate) use math::{MathFunc, MathLib};
 pub(crate) use pt::{PtFunc, PtLib};

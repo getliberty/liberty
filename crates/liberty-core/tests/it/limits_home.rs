@@ -169,6 +169,7 @@ fn import_spellings() -> Vec<String> {
         import.pipeline_bytes,
         u64::from(import.max_system_documents),
         u64::from(import.max_rehashed_assets),
+        u64::from(import.max_held_references),
     ]
     .into_iter()
     .flat_map(count_spellings)

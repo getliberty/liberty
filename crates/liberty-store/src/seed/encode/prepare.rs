@@ -44,28 +44,35 @@ pub(crate) fn prepare(
     now: &Stamp,
 ) -> Result<Prepared, StoreError> {
     let position = || format!("(document {} of the import)", index + 1);
-    let value: Value = serde_json::from_str(doc.as_json())
-        .map_err(|error| invalid(&position(), &format!("not valid JSON: {error}")))?;
+    let value: Value = serde_json::from_str(doc.as_json()).map_err(|error| {
+        StoreError::invalid_document(&position(), format!("not valid JSON: {error}"))
+    })?;
     let Value::Object(mut fields) = value else {
-        return Err(invalid(&position(), "not a JSON object"));
+        return Err(StoreError::invalid_document(
+            &position(),
+            "not a JSON object",
+        ));
     };
     let id_text = match fields.get("_id") {
         Some(Value::String(id)) => id.clone(),
-        _ => return Err(invalid(&position(), "`_id` must be a string")),
+        _ => {
+            return Err(StoreError::invalid_document(
+                &position(),
+                "`_id` must be a string",
+            ));
+        }
     };
     if let Err(error) = id_text.parse::<DocumentId>() {
-        return Err(invalid(&id_text, &format!("invalid `_id`: {error}")));
-    }
-    let type_name = match fields.get("_type") {
-        Some(Value::String(name)) => name
-            .parse::<DocumentType>()
-            .map_err(|error| invalid(&id_text, &format!("invalid `_type`: {error}")))?,
-        _ => return Err(invalid(&id_text, "`_type` must be a string")),
-    };
-    if let Some(at) = json_nul_at(doc.as_json()) {
-        return Err(invalid(
+        return Err(StoreError::invalid_document(
             &id_text,
-            &format!("contains U+0000 at byte {at}, which cannot be stored"),
+            format!("invalid `_id`: {error}"),
+        ));
+    }
+    let type_name = type_name(&fields, &id_text)?;
+    if let Some(at) = json_nul_at(doc.as_json()) {
+        return Err(StoreError::invalid_document(
+            &id_text,
+            format!("contains U+0000 at byte {at}, which cannot be stored"),
         ));
     }
     let created = stamp(&mut fields, "_createdAt", &id_text, now)?;
@@ -83,6 +90,15 @@ pub(crate) fn prepare(
     })
 }
 
+fn type_name(fields: &Map<String, Value>, id: &str) -> Result<DocumentType, StoreError> {
+    match fields.get("_type") {
+        Some(Value::String(name)) => name
+            .parse()
+            .map_err(|error| StoreError::invalid_document(id, format!("invalid `_type`: {error}"))),
+        _ => Err(StoreError::invalid_document(id, "`_type` must be a string")),
+    }
+}
+
 /// The given timestamp field, or `now` written into the document.
 fn stamp(
     fields: &mut Map<String, Value>,
@@ -91,21 +107,16 @@ fn stamp(
     now: &Stamp,
 ) -> Result<Stamp, StoreError> {
     match fields.get(name) {
-        Some(Value::String(text)) => {
-            Stamp::given(text).map_err(|error| invalid(id, &format!("`{name}` is {error}")))
-        }
-        Some(_) => Err(invalid(id, &format!("`{name}` must be a string"))),
+        Some(Value::String(text)) => Stamp::given(text)
+            .map_err(|error| StoreError::invalid_document(id, format!("`{name}` is {error}"))),
+        Some(_) => Err(StoreError::invalid_document(
+            id,
+            format!("`{name}` must be a string"),
+        )),
         None => {
             fields.insert(name.to_owned(), Value::String(now.text.clone()));
             Ok(now.clone())
         }
-    }
-}
-
-pub(crate) fn invalid(id: &str, reason: &str) -> StoreError {
-    StoreError::InvalidDocument {
-        id: id.to_owned(),
-        reason: reason.to_owned(),
     }
 }
 

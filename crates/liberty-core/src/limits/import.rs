@@ -59,6 +59,10 @@ pub struct ImportLimits {
     /// per dataset; an archive past the cap is refused, typed, before any
     /// document is written.
     pub max_rehashed_assets: u32,
+    /// Asset ids held to choose uploads by when only referenced assets are
+    /// imported (`--missing`), about 100 bytes each. Not a refusal: a job
+    /// whose documents point at more is asked per asset file instead.
+    pub max_held_references: u32,
 }
 
 impl ImportLimits {
@@ -72,5 +76,6 @@ impl ImportLimits {
         asset_concurrency: Parallelism::PerCore(NonZeroU32::MIN.saturating_add(1)),
         max_system_documents: 10_000,
         max_rehashed_assets: 10_000,
+        max_held_references: 10_000,
     };
 }

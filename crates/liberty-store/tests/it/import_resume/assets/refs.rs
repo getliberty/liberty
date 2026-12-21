@@ -79,6 +79,13 @@ async fn refs_of_written_documents_find_missing_assets(
             .await
             .unwrap()
     );
+    let referenced = store.referenced_import_assets(&job, 3).await.unwrap();
+    assert_eq!(
+        referenced.expect("no more than the limit"),
+        [asset(2), present.clone(), asset(4)].into()
+    );
+    let referenced = store.referenced_import_assets(&job, 2).await.unwrap();
+    assert_eq!(referenced, None, "too many to hold");
     store
         .record_failed_import_asset(&job, &asset(4))
         .await

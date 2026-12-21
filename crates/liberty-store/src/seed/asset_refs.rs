@@ -3,19 +3,22 @@
 //! ([`ImportDocument`]), recorded by the chunk writer in the chunk's own
 //! transaction (`seed::chunk`), marked when their upload is refused
 //! (`Store::record_failed_import_asset`), probed for `--missing`
-//! (`Store::is_import_asset_referenced`), and, after the uploads, the ones
+//! (`Store::referenced_import_assets`, or one by one
+//! `Store::is_import_asset_referenced` when they are too many to hold), and, after the uploads, the ones
 //! the dataset still lacks in one anti-join (`Store::missing_import_assets`).
-//! The importer holds no id set, whatever the archive's size.
+//! The importer holds at most a bounded id set, whatever the archive's size.
 //!
 //! Complexity: a probe or a mark is `O(1)` (primary key `(job_id,
 //! asset_id)`); the anti-join is `O(refs of the job)` index probes on
 //! `documents (dataset_id, id)`, returning at most `limit` ids.
 
+use std::collections::HashSet;
 use std::num::NonZeroUsize;
 
 use liberty_core::AssetId;
 
 use super::job::{ImportJob, with_locked_job};
+use crate::catalog::decode;
 use crate::documents::DocumentBody;
 use crate::error::StoreError;
 use crate::store::Store;
@@ -77,6 +80,35 @@ impl Store {
         .await
     }
 
+    /// Every asset the documents `job` wrote point at, or `None` when they
+    /// are more than `limit`: then ask one by one
+    /// ([`Store::is_import_asset_referenced`]).
+    ///
+    /// Complexity: one statement, `O(limit)` rows of the job's primary-key
+    /// range.
+    pub async fn referenced_import_assets(
+        &self,
+        job: &ImportJob,
+        limit: u32,
+    ) -> Result<Option<HashSet<AssetId>>, StoreError> {
+        let ids = sqlx::query_scalar!(
+            "SELECT asset_id FROM public.import_asset_refs
+              WHERE job_id = $1 AND referenced
+              LIMIT $2",
+            job.id.as_uuid(),
+            i64::from(limit) + 1,
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        if !u32::try_from(ids.len()).is_ok_and(|found| found <= limit) {
+            return Ok(None);
+        }
+        ids.into_iter()
+            .map(asset_id)
+            .collect::<Result<_, _>>()
+            .map(Some)
+    }
+
     /// Whether a document `job` wrote points at `asset` (`--missing`
     /// uploads only those, as `sanity dataset import`).
     ///
@@ -136,20 +168,14 @@ impl Store {
         let mut missing = MissingAssets::default();
         for row in rows {
             missing.total = decode_total(row.total)?;
-            let id = row
-                .asset_id
-                .parse()
-                .map_err(
-                    |error: liberty_core::AssetIdError| StoreError::InvalidStoredValue {
-                        column: "import_asset_refs.asset_id",
-                        value: row.asset_id.clone(),
-                        reason: error.to_string(),
-                    },
-                )?;
-            missing.first.push(id);
+            missing.first.push(asset_id(row.asset_id)?);
         }
         Ok(missing)
     }
+}
+
+fn asset_id(stored: String) -> Result<AssetId, StoreError> {
+    decode("import_asset_refs.asset_id", stored)
 }
 
 fn decode_total(total: i64) -> Result<u64, StoreError> {

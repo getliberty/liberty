@@ -13,6 +13,7 @@
 //! [`ByteBudget`] of the upload memory before its upload starts, and at
 //! most `compute_slots` uploads are in flight.
 
+use std::collections::HashSet;
 use std::pin::pin;
 
 use futures_util::stream::{self, StreamExt as _};
@@ -52,6 +53,41 @@ pub(crate) enum AssetSelection {
     Referenced,
 }
 
+/// How the stage tells which asset files to upload.
+enum Chosen {
+    All,
+    /// These: read once, as every document is written by now.
+    Held(HashSet<AssetId>),
+    /// Those the store says are referenced, asked one by one.
+    Asked,
+}
+
+impl Chosen {
+    /// Holds at most `held` ids (`ImportLimits::max_held_references`).
+    async fn of(
+        selection: AssetSelection,
+        held: u32,
+        store: &Store,
+        job: &ImportJob,
+    ) -> Result<Self> {
+        Ok(match selection {
+            AssetSelection::All => Self::All,
+            AssetSelection::Referenced => store
+                .referenced_import_assets(job, held)
+                .await?
+                .map_or(Self::Asked, Self::Held),
+        })
+    }
+
+    async fn includes(&self, id: &AssetId, store: &Store, job: &ImportJob) -> Result<bool> {
+        Ok(match self {
+            Self::All => true,
+            Self::Held(ids) => ids.contains(id),
+            Self::Asked => store.is_import_asset_referenced(job, id).await?,
+        })
+    }
+}
+
 /// Uploads `first` and every asset file after it in `reader`; anything
 /// else after the first asset file is out of order. Stops at the first
 /// error; content refusals are counted in `tally` instead.
@@ -75,9 +111,16 @@ where
         reader.next().await.map(|entry| (entry, reader))
     });
     let room = &room;
+    let chosen = &Chosen::of(
+        stage.selection,
+        stage.options.limits.max_held_references,
+        stage.store,
+        job,
+    )
+    .await?;
     let results = stream::once(async { Ok(first) })
         .chain(rest)
-        .map(|entry| async move { one_asset(stage, job, entry?, room, capacity).await })
+        .map(|entry| async move { one_asset((stage, chosen), job, entry?, room, capacity).await })
         .buffer_unordered(concurrency);
     let mut results = pin!(results);
     while let Some(result) = results.next().await {
@@ -94,7 +137,7 @@ where
 /// out), within `room`; a refused upload is marked in the job's asset rows,
 /// so the missing-asset query does not list it again.
 async fn one_asset<B, C, D>(
-    stage: &AssetStage<'_, B, C, D>,
+    (stage, chosen): (&AssetStage<'_, B, C, D>, &Chosen),
     job: &ImportJob,
     entry: ArchiveEntry,
     room: &ByteBudget,
@@ -106,9 +149,7 @@ where
     D: AssetDocuments,
 {
     let (id, declared, body) = asset_of(entry)?;
-    if stage.selection == AssetSelection::Referenced
-        && !stage.store.is_import_asset_referenced(job, &id).await?
-    {
+    if !chosen.includes(&id, stage.store, job).await? {
         body.drain().await?;
         return Ok((id, Uploaded::NotReferenced));
     }

@@ -73,10 +73,8 @@ impl<R> CancelReader<R> {
 impl<R: Read> Read for CancelReader<R> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         if self.cancel.load(Ordering::Acquire) {
-            return Err(io::Error::new(
-                io::ErrorKind::Interrupted,
-                "archive reader cancelled",
-            ));
+            // Never `Interrupted`: `std` answers that one by reading again.
+            return Err(io::Error::other("archive reader cancelled"));
         }
         self.inner.read(buf)
     }
@@ -245,5 +243,29 @@ impl<R: Read> Read for BoundedEntryReader<R> {
             ));
         }
         Ok(n)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{self, Read as _};
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicBool;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    use super::CancelReader;
+
+    /// The reader thread is joined on drop: cancelling must end whole-stream
+    /// reads, which `std` retries for as long as they answer `Interrupted`.
+    #[test]
+    fn cancelling_ends_a_read_of_the_whole_stream() {
+        let (done, ended) = mpsc::channel();
+        std::thread::spawn(move || {
+            let cancelled = Arc::new(AtomicBool::new(true));
+            let mut reader = CancelReader::new(io::repeat(b' '), cancelled);
+            done.send(reader.read_to_end(&mut Vec::new()).is_err())
+        });
+        assert_eq!(ended.recv_timeout(Duration::from_secs(5)), Ok(true));
     }
 }

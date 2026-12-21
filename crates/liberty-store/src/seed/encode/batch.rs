@@ -16,7 +16,7 @@ use liberty_core::{AssetId, DocumentId, TransactionId};
 use liberty_value::Value as DocValue;
 
 use super::copy::BinaryRows;
-use super::prepare::{Prepared, invalid, prepare};
+use super::prepare::{Prepared, prepare};
 use super::timestamps::Stamp;
 use crate::access::is_system_group_id;
 use crate::documents::shadow::shadow;
@@ -144,9 +144,9 @@ pub(crate) fn encode(
         documents.timestamptz(doc.created.at, id)?;
         documents.timestamptz(doc.updated.at, id)?;
         let ord = i32::try_from(start + offset).map_err(|error| {
-            invalid(
+            StoreError::invalid_document(
                 id,
-                &format!("an import holds at most 2^31 documents ({error})"),
+                format!("an import holds at most 2^31 documents ({error})"),
             )
         })?;
         staging.row(4);
@@ -189,7 +189,9 @@ impl AssetRefRows {
 fn effect(id: &str, before: &DocValue, after: &DocValue) -> Result<String, StoreError> {
     crate::log::effects_value(before, after)
         .map(|effects| effects.to_json_string())
-        .map_err(|error| invalid(id, &format!("cannot compute its mendoza effects: {error}")))
+        .map_err(|error| {
+            StoreError::invalid_document(id, format!("cannot compute its mendoza effects: {error}"))
+        })
 }
 
 /// A body as the shared document value mendoza diffs.
@@ -206,12 +208,12 @@ fn stored_value(id: &str, body: &str) -> Result<DocValue, StoreError> {
 /// A validated `_id` (`prepare` checked it) as a [`DocumentId`].
 pub(crate) fn parse_id(text: &str) -> Result<DocumentId, StoreError> {
     text.parse()
-        .map_err(|error| invalid(text, &format!("invalid `_id`: {error}")))
+        .map_err(|error| StoreError::invalid_document(text, format!("invalid `_id`: {error}")))
 }
 
 /// The error for an `_id` the import names twice.
 pub(crate) fn duplicate(id: &str) -> StoreError {
-    invalid(id, "appears more than once in the import")
+    StoreError::invalid_document(id, "appears more than once in the import")
 }
 
 #[cfg(test)]

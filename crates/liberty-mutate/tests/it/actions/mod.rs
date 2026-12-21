@@ -6,6 +6,7 @@
 
 mod batches;
 mod documents;
+mod edit_revision;
 mod families;
 pub(crate) mod lake;
 mod stamps;

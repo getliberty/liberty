@@ -7,8 +7,8 @@ use std::convert::Infallible;
 
 use liberty_core::{DocumentId, Rev, Timestamp, TransactionId};
 use liberty_mutate::{
-    Action, ActionSource, ArrayKeys, DocumentFamily, IdGenerator, Semantics, StoredDocument,
-    TxnContext, TxnSource, TxnView, decode_patch_ops,
+    Action, ActionPatch, ActionSource, ArrayKeys, DocumentFamily, IdGenerator, Semantics,
+    StoredDocument, TxnContext, TxnSource, TxnView,
 };
 use liberty_value::{Object, Str, Value};
 
@@ -127,9 +127,9 @@ fn source(docs: &[&str]) -> Source {
 }
 
 /// The operations of an action's wire patch (which names no document).
-fn ops(json: &str) -> Vec<liberty_mutate::PatchOp> {
+fn ops(json: &str) -> ActionPatch {
     let patch: Value = json.parse().unwrap_or_else(|e| panic!("{e}"));
-    decode_patch_ops(&patch).unwrap_or_else(|e| panic!("{e}"))
+    ActionPatch::decode(&patch).unwrap_or_else(|e| panic!("{e}"))
 }
 
 pub(crate) fn all() -> Vec<Workload> {

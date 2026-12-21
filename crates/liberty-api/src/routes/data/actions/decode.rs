@@ -1,13 +1,13 @@
 //! The wire actions (`liberty_wire::Action`) as
 //! `liberty_mutate::Action`s: documents checked as a client's
-//! (`Document::from_client`), patches decoded (`decode_patch_ops`), the
+//! (`Document::from_client`), patches decoded (`ActionPatch::decode`), the
 //! two forms of `version.create` told apart. A failure is the client's
 //! 400 `httpBadRequest` "action index N: …". O(size of the actions).
 
 use liberty_core::{ApiVersion, Policy};
 use liberty_mutate::{
-    Action, DeleteHistory, Document, IfExists, InvalidDocument, MutationDecodeErrorKind,
-    ReleaseAction, VariantAction, VersionAction, VersionCreate, decode_patch_ops,
+    Action, ActionPatch, DeleteHistory, Document, IfExists, InvalidDocument,
+    MutationDecodeErrorKind, ReleaseAction, VariantAction, VersionAction, VersionCreate,
 };
 use liberty_value::Value;
 use liberty_wire::actions::{
@@ -236,7 +236,7 @@ fn create(a: CreateAction<Value>) -> Result<Action, DecodeError> {
 
 fn edit(a: EditAction<Value>) -> Result<Action, DecodeError> {
     Ok(Action::Edit {
-        patch: decode_patch_ops(&a.patch)?,
+        patch: ActionPatch::decode(&a.patch)?,
         target: target_id(a.draft_id, a.version_id)?,
         published: a.published_id,
     })

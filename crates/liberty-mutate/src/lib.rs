@@ -170,8 +170,8 @@ pub use depth::check_document_depth;
 pub use error::{ApplyFault, DmpError, Error, ErrorClass, LimitKind, Span};
 pub use matcher::{PathSegment, extract, extract_with_path};
 pub use patch::{
-    CompiledPatch, InsertOp, InsertPosition, Patch, PatchOp, PatchOpKind, PathMap, Report, Target,
-    apply, apply_patch, apply_patches, apply_with_report,
+    ActionPatch, CompiledPatch, InsertOp, InsertPosition, Patch, PatchOp, PatchOpKind, PathMap,
+    Report, Target, apply, apply_patch, apply_patches, apply_with_report,
 };
 pub use path::Path;
 pub use release::{

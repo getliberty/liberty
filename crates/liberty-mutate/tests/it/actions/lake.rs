@@ -5,9 +5,9 @@
 
 use liberty_core::{DocumentId, Rev};
 use liberty_mutate::{
-    Action, ActionError, ActionErrorKind, ActionSource, DeleteHistory, Document, DocumentFamily,
-    Expansion, PatchOp, Semantics, StoredDocument, TxnContext, TxnSource, TxnView,
-    decode_patch_ops, expand_actions, plan_transaction,
+    Action, ActionError, ActionErrorKind, ActionPatch, ActionSource, DeleteHistory, Document,
+    DocumentFamily, Expansion, Semantics, StoredDocument, TxnContext, TxnSource, TxnView,
+    expand_actions, plan_transaction,
 };
 use liberty_value::Object;
 use serde_json::{Value, json};
@@ -151,16 +151,11 @@ pub(crate) fn document(body: &Value) -> Document {
     Document::from_client(fixtures::doc(body)).unwrap_or_else(|e| panic!("{e}"))
 }
 
-/// The operations of an action's wire patch (which names no document).
-pub(crate) fn ops(body: &Value) -> Vec<PatchOp> {
-    decode_patch_ops(&fixtures::doc(body)).unwrap_or_else(|e| panic!("{e}"))
-}
-
 pub(crate) fn edit(target: &str, patch: &Value) -> Action {
     Action::Edit {
         target: id(target),
         published: id(target).published(),
-        patch: ops(patch),
+        patch: ActionPatch::decode(&fixtures::doc(patch)).unwrap(),
     }
 }
 

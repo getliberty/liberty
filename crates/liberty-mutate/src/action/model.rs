@@ -4,8 +4,7 @@
 
 use liberty_core::{DocumentId, Rev};
 
-use crate::PatchOp;
-use crate::{DeleteHistory, Document};
+use crate::{ActionPatch, DeleteHistory, Document};
 
 /// One action of an actions request. Ids are typed; whether they name the
 /// right variant (draft, version, published) of the right document is
@@ -28,8 +27,8 @@ pub enum Action {
         target: DocumentId,
         /// The published id.
         published: DocumentId,
-        /// The patch operations (the patch body without `id`).
-        patch: Vec<PatchOp>,
+        /// Operations and optional revision guard for the selected draft or version.
+        patch: ActionPatch,
     },
     /// `sanity.action.document.publish`.
     Publish {

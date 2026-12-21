@@ -153,11 +153,14 @@ impl<'de> Visitor<'de> for PatchOpsVisitor {
 }
 
 /// A targetless action patch: optional `ifRevisionID` plus operations
-/// (`@sanity/client` `PatchOperations`: `document.variant.edit`,
+/// (`@sanity/client` `PatchOperations`: `document.edit`, `document.variant.edit`,
 /// `variant.definition.edit`, `release.edit`), rejecting target keys.
-pub(crate) struct ActionPatch {
-    pub(crate) if_revision_id: Option<Rev>,
-    pub(crate) ops: Vec<PatchOp>,
+#[derive(Debug, Clone)]
+pub struct ActionPatch {
+    /// Revision required on the document selected by the action.
+    pub if_revision_id: Option<Rev>,
+    /// Operations in wire order.
+    pub ops: Vec<PatchOp>,
 }
 
 impl<'de> Deserialize<'de> for ActionPatch {

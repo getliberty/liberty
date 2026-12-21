@@ -85,6 +85,13 @@ pub fn decode_patch_ops(ops: &Value) -> Result<Vec<PatchOp>, MutationDecodeError
     Ok(PatchOps::deserialize(ValueDeserializer(ops))?.0)
 }
 
+impl ActionPatch {
+    /// Decode a patch without a target, preserving its optional revision guard.
+    pub fn decode(patch: &Value) -> Result<Self, MutationDecodeErrorKind> {
+        Ok(Self::deserialize(ValueDeserializer(patch))?)
+    }
+}
+
 /// Decodes and compiles a targetless action `patch` object (operations plus
 /// optional `ifRevisionID`, rejecting `id`/`query`/`params`) targeting
 /// `target`. O(size of `patch`).
@@ -92,7 +99,7 @@ pub fn decode_action_patch(
     target: DocumentId,
     patch: &Value,
 ) -> Result<CompiledPatch, MutationDecodeErrorKind> {
-    let decoded = ActionPatch::deserialize(ValueDeserializer(patch))?;
+    let decoded = ActionPatch::decode(patch)?;
     Ok(Patch {
         target: Target::Id(target),
         if_revision_id: decoded.if_revision_id,

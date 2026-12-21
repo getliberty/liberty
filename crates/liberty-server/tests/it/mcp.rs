@@ -2,6 +2,7 @@
 mod content;
 mod content_discard_oracle;
 mod content_policy;
+mod content_revision;
 mod http;
 mod oauth;
 mod policy_support;

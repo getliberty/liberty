@@ -1,5 +1,5 @@
 {
- "source": "Inputs written for OpenLake; expected results recorded from @sanity/mutator 6.26.0 (MIT, see LICENSE-sanity.txt)",
+ "source": "Inputs written for Liberty; expected results recorded from @sanity/mutator 6.26.0 (MIT, see LICENSE-sanity.txt)",
  "cases": [
   {
    "name": "inc through recursive descent applies twice",

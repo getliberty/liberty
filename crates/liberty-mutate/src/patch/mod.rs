@@ -15,5 +15,6 @@ pub use apply::{Report, apply, apply_patch, apply_patches, apply_with_report};
 pub use compile::CompiledPatch;
 pub use kind::{PatchOp, PatchOpKind};
 pub use model::{InsertOp, InsertPosition, Patch, PathMap, Target};
-pub(crate) use read::{ActionPatch, PatchOps, Selected, read_selecting};
+pub use read::ActionPatch;
+pub(crate) use read::{PatchOps, Selected, read_selecting};
 pub(crate) use wire::write_target;

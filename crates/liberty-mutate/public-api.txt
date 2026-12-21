@@ -47,6 +47,7 @@ use error::Span
 use matcher::PathSegment
 use matcher::extract
 use matcher::extract_with_path
+use patch::ActionPatch
 use patch::CompiledPatch
 use patch::InsertOp
 use patch::InsertPosition

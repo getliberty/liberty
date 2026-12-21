@@ -60,6 +60,8 @@ struct PendingSid<T> {
     expires: Instant,
 }
 
+type Pending<T> = HashMap<SecretDigest, PendingSid<T>>;
+
 /// Bounded in-memory table of pending single-use login `sid`s mapped to a
 /// payload `T` (e.g. [`SessionToken`](crate::SessionToken) or `()`).
 ///
@@ -68,7 +70,7 @@ struct PendingSid<T> {
 pub struct SidExchange<T> {
     ttl: Duration,
     max_pending: usize,
-    pending: Mutex<HashMap<SecretDigest, PendingSid<T>>>,
+    pending: Mutex<Pending<T>>,
 }
 
 impl<T> SidExchange<T> {
@@ -92,9 +94,11 @@ impl<T> SidExchange<T> {
         self.ttl
     }
 
-    /// Issues a single-use [`SessionId`] valid until `now + self.ttl`.
+    /// Issues a single-use [`SessionId`] valid until `now + self.ttl`; when
+    /// full, the earliest-expiring one makes room. For callers who proved a
+    /// credential: anyone else could end other people's logins with it
+    /// ([`issue_if_room`](Self::issue_if_room)).
     pub fn issue(&self, payload: T, now: Instant) -> Result<SessionId, SidExchangeError> {
-        let sid = SessionId(Secret::generate());
         let mut pending = self.pending.lock().map_err(SidExchangeError::poisoned)?;
         pending.retain(|_, entry| is_live(entry.expires, now));
         if pending.len() >= self.max_pending
@@ -105,14 +109,29 @@ impl<T> SidExchange<T> {
         {
             pending.remove(&earliest);
         }
-        pending.insert(
-            sid.0.digest(),
-            PendingSid {
-                payload,
-                expires: now + self.ttl,
-            },
-        );
-        Ok(sid)
+        Ok(self.insert(&mut pending, payload, now))
+    }
+
+    /// [`issue`](Self::issue) that never touches another pending sid:
+    /// `None` when `max_pending` live ones are held. O(1); O(pending) when
+    /// full, to drop the expired ones.
+    pub(crate) fn issue_if_room(
+        &self,
+        payload: T,
+        now: Instant,
+    ) -> Result<Option<SessionId>, SidExchangeError> {
+        let mut pending = self.pending.lock().map_err(SidExchangeError::poisoned)?;
+        if pending.len() >= self.max_pending {
+            pending.retain(|_, entry| is_live(entry.expires, now));
+        }
+        Ok((pending.len() < self.max_pending).then(|| self.insert(&mut pending, payload, now)))
+    }
+
+    fn insert(&self, pending: &mut Pending<T>, payload: T, now: Instant) -> SessionId {
+        let sid = SessionId(Secret::generate());
+        let expires = now + self.ttl;
+        pending.insert(sid.0.digest(), PendingSid { payload, expires });
+        sid
     }
 
     /// Trades `sid` for its stored payload, once.
@@ -177,5 +196,19 @@ mod tests {
         assert_eq!(exchange.redeem(s2.as_str(), now), Ok("2"));
         assert_eq!(exchange.redeem(s3.as_str(), now), Ok("3"));
         assert_eq!(exchange.redeem(s4.as_str(), now), Ok("4"));
+    }
+
+    #[test]
+    fn a_full_exchange_refuses_until_a_sid_is_used_or_expires() {
+        let ttl = Duration::from_secs(30);
+        let exchange = SidExchange::new(ttl, 2);
+        let now = Instant::now();
+        let issue = |at| exchange.issue_if_room((), at).unwrap();
+        let (first, _second) = (issue(now).unwrap(), issue(now).unwrap());
+        assert_eq!(issue(now), None);
+        assert_eq!(exchange.redeem(first.as_str(), now), Ok(()));
+        assert!(issue(now).is_some());
+        assert_eq!(issue(now), None);
+        assert!(issue(now + ttl).is_some());
     }
 }

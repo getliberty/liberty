@@ -42,7 +42,8 @@ impl OidcStart {
 }
 
 impl OidcProvider {
-    /// Start one Studio login. The caller must enforce the project origin allowlist.
+    /// Start one Studio login; unavailable while too many are pending. The
+    /// caller must enforce the project origin allowlist.
     pub fn start(
         &self,
         project: ProjectId,
@@ -56,16 +57,17 @@ impl OidcProvider {
         let nonce = Secret::generate();
         let (challenge, verifier) = PkceCodeChallenge::new_random_sha256();
         let nonce_param = nonce.expose().to_owned();
-        let state = self.attempts.issue(
-            Attempt {
-                binding: binding.digest(),
-                nonce,
-                verifier,
-                project,
-                redirect,
-            },
-            now,
-        )?;
+        let attempt = Attempt {
+            binding: binding.digest(),
+            nonce,
+            verifier,
+            project,
+            redirect,
+        };
+        let state = self
+            .attempts
+            .issue_if_room(attempt, now)?
+            .ok_or(OidcError::Unavailable)?;
         let (location, _state) = self
             .client
             .authorize_url(|| CsrfToken::new(state.as_str().into()))

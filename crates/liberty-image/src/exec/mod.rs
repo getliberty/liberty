@@ -23,6 +23,7 @@ mod prepare;
 mod probe;
 mod write;
 
+pub(crate) use cost::RenderShape;
 pub use cost::{DecodeCost, PixelLayout, decode_budget};
 pub use error::{ExecError, HeaderError, HeaderErrorKind, MetadataIssues};
 pub use execute::{execute, transform};

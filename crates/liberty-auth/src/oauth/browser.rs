@@ -20,9 +20,15 @@ use tokio::sync::Semaphore;
 
 use super::{IdTokenVerifier, InvalidIdToken, KeySetError, VerifiedIdentity};
 use crate::{
-    DEFAULT_MAX_PENDING_SIDS, LoginRedirect, SidExchange, SidExchangeError,
+    LoginRedirect, SidExchange, SidExchangeError,
     secret::{Secret, SecretDigest},
 };
+
+/// Sign-ins that may be at the provider at once, per server. Starting one
+/// needs no credential, so a full table refuses new ones and never ends one
+/// in progress; sized so that filling it takes 50 starts a second for the
+/// whole attempt lifetime, at about 1 KiB each.
+const MAX_PENDING_ATTEMPTS: usize = 16_384;
 
 /// Startup-only provider settings. All endpoints are operator supplied.
 pub struct OidcConfig<'a> {
@@ -178,7 +184,7 @@ impl OidcProvider {
                 config.client_id.into(),
                 config.jwks,
             )?,
-            attempts: SidExchange::new(limits.oidc_attempt_ttl, DEFAULT_MAX_PENDING_SIDS),
+            attempts: SidExchange::new(limits.oidc_attempt_ttl, MAX_PENDING_ATTEMPTS),
             slots: Semaphore::new(limits.oidc_exchanges),
             timeout: limits.oidc_timeout,
             send: Transport(Box::new(move |request| Box::pin(send(request)))),

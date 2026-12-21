@@ -33,6 +33,18 @@ pub(super) enum AuthRefusal {
     Internal(String),
 }
 
+impl From<AuthError> for AuthRefusal {
+    fn from(error: AuthError) -> Self {
+        match error {
+            AuthError::SessionNotFound => Self::Unauthorized,
+            AuthError::Busy => Self::Overloaded,
+            other @ (AuthError::Lookup(_) | AuthError::Clock(_)) => {
+                Self::Internal(other.to_string())
+            }
+        }
+    }
+}
+
 impl AuthRefusal {
     /// Converts a pre-upgrade refusal into the standard HTTP [`ApiError`].
     pub(super) fn into_api_error(self) -> ApiError {
@@ -108,10 +120,7 @@ pub(super) async fn authorize_credentials(
         .auth
         .authenticate(Some(&scope.project), &creds)
         .await
-        .map_err(|err| match err {
-            AuthError::SessionNotFound => AuthRefusal::Unauthorized,
-            other => AuthRefusal::Internal(other.to_string()),
-        })?;
+        .map_err(AuthRefusal::from)?;
     authorize_identity(state, scope, creds, identity, &slot).await
 }
 
@@ -158,4 +167,18 @@ pub(super) async fn authorize_identity(
         user_id,
         reauthorize,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AuthError, AuthRefusal};
+
+    /// A full authenticator is a wait, not a fault: the client backs off
+    /// and reconnects (1013) instead of reporting an error (1011).
+    #[test]
+    fn a_busy_authenticator_asks_the_client_to_try_again_later() {
+        let refusal = AuthRefusal::from(AuthError::Busy);
+        assert!(matches!(refusal, AuthRefusal::Overloaded), "{refusal:?}");
+        assert_eq!(refusal.rpc_and_close().1, 1013);
+    }
 }

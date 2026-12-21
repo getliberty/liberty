@@ -210,3 +210,30 @@ async fn unavailable_provider_is_bounded_and_releases_capacity() {
     }
     assert_eq!(sent.load(std::sync::atomic::Ordering::Relaxed), 2);
 }
+
+/// Starting sign-ins needs no credential, so a flood of them must never
+/// end someone else's: a full table refuses the new one.
+#[tokio::test]
+async fn a_flood_of_sign_ins_never_evicts_one_in_progress() {
+    let keys = local_keys();
+    let provider = OidcProvider::new(&config(&keys), &liberty_core::AuthLimits::DEFAULT, |_| {
+        std::future::ready(Err(OidcError::Unavailable))
+    })
+    .unwrap();
+    let now = Instant::now();
+    let (state, victim) = begin(&provider, now);
+    let project: liberty_core::ProjectId = "project".parse().unwrap();
+    let refused = (0..100_000)
+        .find_map(|_| provider.start(project.clone(), target(), now).err())
+        .expect("the table is bounded");
+    assert_eq!(refused, OidcError::Unavailable);
+    // Its code still reaches the provider, which is what answers here.
+    let code = Some("code".into());
+    assert_eq!(
+        provider
+            .complete(&state, victim.binding(), code, now)
+            .await
+            .err(),
+        Some(OidcError::Unavailable)
+    );
+}

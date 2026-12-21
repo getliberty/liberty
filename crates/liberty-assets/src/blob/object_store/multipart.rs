@@ -7,7 +7,9 @@
 //! upload holds at most `MAX_PARTS_IN_FLIGHT + 1` parts in flight plus a
 //! partial part: `(MAX_PARTS_IN_FLIGHT + 2) × PART_SIZE` = 20 MiB whatever
 //! the body's size or chunking (and the body's current chunk, which the
-//! caller allocated).
+//! caller allocated). A chunk under [`COPY_BELOW`] is copied into a shared
+//! block instead: a client that sends a byte at a time would otherwise
+//! hold a handle and an allocation per byte.
 //!
 //! Failure: a body error or a store error aborts the upload and returns
 //! the first error (a body over its cap stays [`BlobError::TooLarge`]); a
@@ -38,6 +40,10 @@ const PART_SIZE: usize = ObjectStoreBlobs::PART_SIZE;
 
 /// Parts uploading at once while the next one fills.
 const MAX_PARTS_IN_FLIGHT: usize = 2;
+
+/// Chunks shorter than this are copied together, longer ones kept as they
+/// are: the block size of [`PutPayloadMut`].
+const COPY_BELOW: usize = 8 * 1024;
 
 /// The most one upload buffers (module header): parts in flight, the one
 /// waiting for a slot and a partial part.
@@ -107,7 +113,11 @@ async fn first_part(
         if first.content_length() + chunk.len() > PART_SIZE {
             return Ok((first, Some(chunk)));
         }
-        first.push(chunk);
+        if chunk.len() < COPY_BELOW {
+            first.extend_from_slice(&chunk);
+        } else {
+            first.push(chunk);
+        }
     }
     Ok((first, None))
 }
@@ -151,7 +161,7 @@ async fn fill(
     writer.wait_for_capacity(0).await.map_err(errors::backend)
 }
 
-/// Puts `chunk` in slices of at most one part, each after a free slot.
+/// Writes `chunk` in slices of at most one part, each after a free slot.
 async fn feed(
     writer: &mut WriteMultipart,
     mut chunk: Bytes,
@@ -163,7 +173,12 @@ async fn feed(
             .wait_for_capacity(MAX_PARTS_IN_FLIGHT)
             .await
             .map_err(errors::backend)?;
-        writer.put(chunk.split_to(chunk.len().min(PART_SIZE)));
+        let slice = chunk.split_to(chunk.len().min(PART_SIZE));
+        if slice.len() < COPY_BELOW {
+            writer.write(&slice);
+        } else {
+            writer.put(slice);
+        }
     }
     Ok(())
 }

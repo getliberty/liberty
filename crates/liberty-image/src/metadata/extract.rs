@@ -10,9 +10,10 @@ use super::exif::{ExifIssue, ExifTags, fields};
 use super::location::GeoPoint;
 use super::wants::{MetaField, MetadataWants};
 use super::{Palette, blur_hash, lqip, palette, thumb_hash};
-use crate::exec::{AssetMeta, DecodeCost, ExecError, crop_resize, decode, to_srgb};
+use crate::encode::OutputFormat;
+use crate::exec::{AssetMeta, DecodeCost, ExecError, RenderShape, crop_resize, decode, to_srgb};
 use crate::params::Rect;
-use crate::plan::Size;
+use crate::plan::{Effects, Size};
 
 /// Longest side of the shared thumbnail.
 const THUMBNAIL: u32 = 128;
@@ -126,12 +127,34 @@ pub fn extract(
 }
 
 /// Admits the one decode [`extract`] runs for `meta`, under the per-request
-/// budget of `max_input_pixels`: its shrink and estimated peak heap, which a
-/// caller holds from the process-wide decode memory while `extract` runs.
+/// budget of `max_input_pixels`: its shrink, and the estimated peak heap of
+/// the whole extraction (the decode, or the resize to the thumbnail, which
+/// holds a premultiplied copy of an image with alpha), which a caller holds
+/// from the process-wide decode memory while `extract` runs.
 /// Refuses what `extract` would refuse for size ([`ExecError::TooLarge`],
 /// [`ExecError::MemoryLimit`]). O(1).
 pub fn decode_cost(meta: &AssetMeta, max_input_pixels: u64) -> Result<DecodeCost, ExecError> {
-    meta.admit_decode(thumbnail_shrink(meta), max_input_pixels)
+    let decode = meta.admit_decode(thumbnail_shrink(meta), max_input_pixels)?;
+    let source = Size::new(meta.width, meta.height);
+    let stored = |side: u32| side.div_ceil(decode.shrink.max(1));
+    let thumbnail = fit_within(
+        Size::new(stored(source.width), stored(source.height)),
+        THUMBNAIL,
+    );
+    let render = RenderShape {
+        decode,
+        source,
+        alpha: meta.has_alpha,
+        content: source,
+        resize: thumbnail,
+        effects: Effects::default(),
+        canvas: thumbnail,
+        format: OutputFormat::Json,
+    };
+    Ok(DecodeCost {
+        peak_bytes: render.peak_bytes(),
+        ..decode
+    })
 }
 
 /// The largest decode shrink that still leaves the longest side at least

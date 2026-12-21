@@ -4,6 +4,7 @@ mod bomb_files;
 mod bombs;
 mod layouts;
 mod limits;
+mod metadata_peak;
 mod meter;
 mod peak;
 mod peak_layouts;

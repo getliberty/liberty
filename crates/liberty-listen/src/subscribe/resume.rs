@@ -22,14 +22,42 @@ pub(crate) struct Backfill {
     pub(crate) store: Store,
     pub(crate) ds: DatasetHandle,
     pub(crate) spec: ListenerSpec,
-    pub(crate) bodies: Arc<Materializer>,
+    pub(crate) bodies: Materializer,
     pub(crate) after: Seq,
     pub(crate) through: Seq,
-    pub(crate) page: u32,
+    pub(crate) page: PageRows,
     /// The client's last event: its transaction's position and document.
     pub(crate) resumed: (Seq, DocumentId),
     /// The subscriber's byte budget (shared with its live queue).
     pub(crate) budget: SubBudget,
+}
+
+/// How many transactions the next page reads: as many as the subscriber's
+/// bytes had room for when they ended the last page, so that a resume of
+/// large transactions does not read and decode the same ones again for
+/// every page; twice as many after a page that fit, up to `most`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct PageRows {
+    next: u32,
+    most: u32,
+}
+
+impl PageRows {
+    pub(crate) fn new(most: u32) -> Self {
+        Self { next: most, most }
+    }
+
+    /// The last page's bytes ended it after `taken` transactions.
+    fn cut_after(&mut self, taken: usize) {
+        if let Ok(taken) = u32::try_from(taken) {
+            self.next = taken.clamp(1, self.most);
+        }
+    }
+
+    /// The last page fit whole.
+    fn fit(&mut self) {
+        self.next = self.next.saturating_mul(2).min(self.most);
+    }
 }
 
 /// A transaction's matches for a subscriber, and the first it has not seen.
@@ -42,17 +70,11 @@ impl Backfill {
             return Ok(None);
         }
         let remaining = self.through.get() - self.after.get();
-        let limit = if remaining >= u64::from(self.page) {
-            self.page
-        } else {
-            #[expect(
-                clippy::cast_possible_truncation,
-                reason = "remaining is strictly less than u64::from(self.page), which fits in u32"
-            )]
-            {
-                remaining as u32
-            }
-        };
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "at most `page.next`, which is a u32"
+        )]
+        let limit = remaining.min(u64::from(self.page.next)) as u32;
         let page = self
             .store
             .follow_log(&self.ds, self.after, limit)
@@ -65,7 +87,7 @@ impl Backfill {
             }));
         }
         let mut deliveries = Vec::with_capacity(page.len());
-        for entry in page {
+        for (taken, entry) in page.entries.into_iter().enumerate() {
             let seq = entry.seq;
             let matched = self.matched(decode(entry).map_err(End::Halted)?).await?;
             if let Some((txn, matches, from)) = matched {
@@ -76,12 +98,14 @@ impl Backfill {
                     Err(cut) if deliveries.is_empty() => return Err(End::Lagged(cut)),
                     Err(cut) => {
                         tracing::debug!(?cut, "a resume page ends at the byte budget");
-                        break;
+                        self.page.cut_after(taken);
+                        return Ok(Some(deliveries));
                     }
                 }
             }
             self.after = seq;
         }
+        self.page.fit();
         Ok(Some(deliveries))
     }
 
@@ -117,5 +141,26 @@ fn ended(error: LogError) -> End {
         LogError::Pruned { after, through } => End::Reset { after, through },
         LogError::Corrupt(reason) => End::Halted(reason),
         LogError::Transient(error) => End::Interrupted(InterruptReason::from(error)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PageRows;
+
+    #[test]
+    fn a_page_reads_what_the_last_one_had_room_for() {
+        let mut page = PageRows::new(1_000);
+        assert_eq!(page.next, 1_000);
+        page.cut_after(3);
+        assert_eq!(page.next, 3);
+        page.fit();
+        assert_eq!(page.next, 6);
+        page.cut_after(0);
+        assert_eq!(page.next, 1, "always makes progress");
+        for _ in 0..12 {
+            page.fit();
+        }
+        assert_eq!(page.next, 1_000, "never above the limit");
     }
 }

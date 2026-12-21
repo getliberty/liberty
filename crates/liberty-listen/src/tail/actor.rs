@@ -11,7 +11,7 @@
 use std::sync::{Arc, Weak};
 
 use liberty_core::ListenLimits;
-use liberty_store::{DatasetHandle, LogEntry, LogError, Materializer, Seq, Store, StoreError};
+use liberty_store::{DatasetHandle, LogError, LogRead, Materializer, Seq, Store, StoreError};
 use tokio::sync::{Notify, mpsc, oneshot};
 use tokio::time::{Instant, MissedTickBehavior};
 
@@ -20,18 +20,22 @@ use crate::core::slots::Key;
 use crate::core::subscriber::Subscriber;
 use crate::error::HaltReason;
 use crate::event::decoded::decode;
+use crate::subscribe::Registration;
 use crate::tail::bodies::NodeBodies;
 use crate::tail::registry::Tailers;
 
-/// Where a registered subscriber starts: its key, and the position after
-/// which it receives transactions.
-pub(crate) type Registered = Result<(Key, Seq), StoreError>;
+/// Where a registered subscriber starts: its registration, and the
+/// position after which it receives transactions. Whoever holds the
+/// answer holds the subscriber: dropped unread, it unsubscribes.
+pub(crate) type Registered = Result<(Registration, Seq), StoreError>;
 
 /// What a tailer is asked to do between two reads.
 pub(crate) enum Command {
     /// Register a subscriber.
     Subscribe {
         sub: Subscriber,
+        /// This tailer's inbox, for the registration's `Unsubscribe`.
+        commands: mpsc::UnboundedSender<Self>,
         reply: oneshot::Sender<Registered>,
     },
     /// Remove a subscriber (its stream was dropped).
@@ -43,7 +47,6 @@ pub(crate) enum Command {
 pub(crate) struct Tailer {
     pub(crate) commands: mpsc::UnboundedSender<Command>,
     pub(crate) wake: Arc<Notify>,
-    pub(crate) bodies: Arc<Materializer>,
 }
 
 impl Tailer {
@@ -70,19 +73,14 @@ pub(crate) fn spawn(start: Start) -> Tailer {
     let tailer = Tailer {
         commands,
         wake: Arc::new(Notify::new()),
-        bodies: Arc::new(Materializer::new(
-            start.store.clone(),
-            start.ds.clone(),
-            start.cache,
-        )),
     };
     let shell = Shell {
+        bodies: Materializer::new(start.store.clone(), start.ds.clone(), start.cache),
         store: start.store,
         ds: start.ds.clone(),
         limits: start.limits,
         core: DatasetCore::new(start.cursor),
         wake: Arc::clone(&tailer.wake),
-        bodies: Arc::clone(&tailer.bodies),
     };
     let running = tokio::spawn(shell.run(inbox));
     let (ds, me, tailers) = (start.ds.id, tailer.clone(), start.tailers);
@@ -109,7 +107,7 @@ struct Shell {
     limits: ListenLimits,
     core: DatasetCore,
     wake: Arc<Notify>,
-    bodies: Arc<Materializer>,
+    bodies: Materializer,
 }
 
 /// Why a read pass stopped early.
@@ -190,11 +188,16 @@ impl Shell {
 
     async fn command(&mut self, command: Command) {
         match command {
-            Command::Subscribe { sub, reply } => {
+            Command::Subscribe {
+                sub,
+                commands,
+                reply,
+            } => {
                 let registered = self.subscribe(sub).await;
-                if let Err(Ok((key, _))) = reply.send(registered) {
-                    // The subscribing request went away before the reply.
-                    self.core.unsubscribe(key);
+                let registered =
+                    registered.map(|(key, head)| (Registration { commands, key }, head));
+                if reply.send(registered).is_err() {
+                    tracing::trace!("a subscribing request went away before its reply");
                 }
             }
             Command::Unsubscribe(key) => {
@@ -205,7 +208,7 @@ impl Shell {
 
     /// Registers `sub`; an idle core first moves to the log head (it
     /// delivered nothing while idle, so its cursor is stale).
-    async fn subscribe(&mut self, sub: Subscriber) -> Registered {
+    async fn subscribe(&mut self, sub: Subscriber) -> Result<(Key, Seq), StoreError> {
         if self.core.is_idle() {
             let head = self.store.log_head(&self.ds).await?;
             self.core.skip_to(head);
@@ -217,8 +220,7 @@ impl Shell {
     async fn read(&mut self) -> Result<(), Stop> {
         loop {
             let page = self.page().await?;
-            let full = page.len() >= self.limits.tail_page as usize;
-            for entry in page {
+            for entry in page.entries {
                 let txn = Arc::new(decode(entry).map_err(Stop::Halt)?);
                 let required = self.core.body_filter();
                 let filled = self.bodies.fill(&txn, |doc| required(&doc.id_text)).await;
@@ -226,14 +228,14 @@ impl Shell {
                 filled?;
                 self.core.deliver(&txn);
             }
-            if !full {
+            if !page.more {
                 return Ok(());
             }
         }
     }
 
     /// The next page after the cursor, gap-free (`Store::follow_log`).
-    async fn page(&self) -> Result<Vec<LogEntry>, Stop> {
+    async fn page(&self) -> Result<LogRead, Stop> {
         self.store
             .follow_log(&self.ds, self.core.cursor(), self.limits.tail_page)
             .await
@@ -250,3 +252,6 @@ impl From<LogError> for Stop {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -59,12 +59,49 @@ impl BodyCache for NodeBodies {
     }
 }
 
+/// The most bodies one resume keeps of its own.
+const REPLAY_BYTES: u64 = 1 << 20;
+
+/// One resume's view of the node's bodies: it reads them, but keeps the
+/// ones it rolls forward to itself. They are older than what the tailer
+/// last saw, so publishing them would replace the bodies live delivery
+/// needs next, and make it read each of those documents again.
+pub(crate) struct ReplayBodies {
+    node: Arc<NodeBodies>,
+    own: NodeBodies,
+}
+
+impl ReplayBodies {
+    pub(crate) fn new(node: Arc<NodeBodies>) -> Self {
+        Self {
+            node,
+            // 32 is the most items quick_cache keeps in one shard: more
+            // would split the bound, and refuse a body above its share.
+            own: NodeBodies(Cache::with_weighter(32, REPLAY_BYTES, BodyWeight)),
+        }
+    }
+}
+
+impl BodyCache for ReplayBodies {
+    fn get(&self, ds: i32, id: &Arc<str>, rev: &Rev) -> Option<Arc<Body>> {
+        self.own
+            .get(ds, id, rev)
+            .or_else(|| self.node.get(ds, id, rev))
+    }
+
+    fn put(&self, ds: i32, id: &Arc<str>, rev: &Rev, after: Option<&Arc<Body>>) {
+        self.own.put(ds, id, rev, after);
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use liberty_core::ListenLimits;
     use liberty_store::{Body, BodyCache};
 
-    use super::NodeBodies;
+    use super::{NodeBodies, ReplayBodies};
 
     #[test]
     fn a_body_is_found_only_at_its_revision_and_a_delete_forgets_it() {
@@ -78,5 +115,21 @@ mod tests {
         assert!(cache.get(2, &id, &r1).is_none(), "another dataset");
         cache.put(1, &id, &r2, None);
         assert!(cache.get(1, &id, &r1).is_none());
+    }
+
+    #[test]
+    fn a_replay_reads_the_nodes_bodies_and_never_replaces_them() {
+        let node = Arc::new(NodeBodies::new(&ListenLimits::DEFAULT));
+        let replay = ReplayBodies::new(Arc::clone(&node));
+        let id = "a".into();
+        let body = Body::new(r#"{"_id":"a"}"#.parse().unwrap()).unwrap();
+        let (old, live) = ("r1".parse().unwrap(), "r9".parse().unwrap());
+        node.put(1, &id, &live, Some(&body));
+        assert!(replay.get(1, &id, &live).is_some(), "reads through");
+        replay.put(1, &id, &old, Some(&body));
+        assert!(replay.get(1, &id, &old).is_some(), "rolls forward");
+        assert!(node.get(1, &id, &live).is_some(), "evicted the live body");
+        replay.put(1, &id, &old, None);
+        assert!(node.get(1, &id, &live).is_some(), "forgot the live body");
     }
 }

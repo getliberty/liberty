@@ -9,20 +9,22 @@ use crate::catalog::DatasetHandle;
 use crate::error::StoreError;
 use crate::log::{
     LogEntry, LogWakes, PRESENCE_CHANNEL, PresenceNotifications, Seq, SequencerSweeper,
-    document_after, log_head, log_since, send_notify, seq_of,
+    document_after, log_head, log_page, send_notify, seq_of,
 };
 use crate::store::Store;
 
 impl Store {
     /// At most `limit` sequenced transactions of `ds` after `after`, in
-    /// seq order (the listener's tailer): one statement.
+    /// seq order, however large: one statement. A consumer that keeps up
+    /// with the log reads bounded pages ([`Store::follow_log`]).
     pub async fn log_since(
         &self,
         ds: &DatasetHandle,
         after: Seq,
         limit: u32,
     ) -> Result<Vec<LogEntry>, StoreError> {
-        log_since(&self.pool, ds.id, after, limit).await
+        let read = log_page(&self.pool, ds.id, after, limit, i64::MAX).await?;
+        Ok(read.entries)
     }
 
     /// The log position of transaction `txn` of `ds`: `None` while it waits

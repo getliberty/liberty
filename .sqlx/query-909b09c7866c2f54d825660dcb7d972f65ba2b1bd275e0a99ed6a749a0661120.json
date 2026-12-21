@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Documents as a sequenced transaction left them (`log::document_after`),\n-- in one statement, so one snapshot.\n--\n-- When a periodic snapshot exists at or above $3 (`history_snapshots`,\n-- migration 0073), `snap` is materialised once per id (O(log S) forward PK probe):\n-- part 0 returns that nearest snapshot, and part 1 reads ONLY `[$3, snap.seq]`\n-- from `txn_docs` joined directly to `txn_log` via `txn_docs_doc_seq`'s\n-- covering `committed_at` (no `txn_index` lookup, no `documents` or\n-- `txn_pending` scan, and 0 rows on an exact hit `snap.seq = $3`). Otherwise\n-- part 0 (`seq = 0`) is the current row (`public.documents`) and part 2 is\n-- every sequenced write from $3 on plus pending transactions.\n--\n-- The transaction itself is a row too (the walk checks that it wrote the\n-- document), with an empty text: it is not reverted, so its effects stay\n-- unread.\n--\n-- $1 dataset id, $2 document ids in request order, $3 the transaction's seq.\n-- Discover pending keys once per batch. Only a walk without a snapshot\n-- demands this CTE. Keep just the matching metadata here. Fetch effects\n-- below, after checking the individual ID and its snapshot.\nWITH pending AS MATERIALIZED (\n    SELECT p.hint_lsn, i.txn_id, i.committed_at, i.doc_ids\n      FROM public.txn_pending p JOIN public.txn_index i USING (dataset_id, txn_id)\n     WHERE p.dataset_id = $1 AND i.doc_ids && $2::text[]\n)\nSELECT u.part AS \"part!\", u.seq AS \"seq!\", u.txn_id AS \"txn_id!\", u.text AS \"text!\",\n       requested.ord AS \"ord!\"\n  FROM unnest($2::text[]) WITH ORDINALITY AS requested(id, ord)\n CROSS JOIN LATERAL (\n        WITH snap AS MATERIALIZED (\n          SELECT s.seq, s.txn_id, s.body\n            FROM public.history_snapshots s\n           WHERE s.dataset_id = $1 AND s.doc_id = requested.id AND s.seq >= $3\n           ORDER BY s.seq ASC\n           LIMIT 1\n        )\n        SELECT 0 AS part, 0 AS pending, s.seq, NULL::pg_lsn AS lsn,\n               s.txn_id, s.body AS text\n          FROM snap s\n        UNION ALL\n        SELECT 1, 0, w.seq, NULL::pg_lsn, w.txn_id,\n               CASE WHEN w.seq > $3 THEN (l.effects::json -> requested.id -> 'revert')::text ELSE '' END\n          FROM snap s\n          JOIN public.txn_docs w\n            ON w.dataset_id = $1 AND w.base_id = liberty_sql.base_id(requested.id)\n           AND w.doc_id = requested.id AND w.seq >= $3 AND w.seq <= s.seq\n          JOIN public.txn_log l\n            ON l.dataset_id = $1 AND l.txn_id = w.txn_id AND l.committed_at = w.committed_at\n         WHERE s.seq > $3\n        UNION ALL\n        SELECT 0, 0, 0::bigint, NULL::pg_lsn, d.rev, d.body\n          FROM public.documents d\n         WHERE d.dataset_id = $1 AND d.id = requested.id\n           AND NOT EXISTS (SELECT 1 FROM snap)\n        UNION ALL\n        SELECT 2, later.pending, later.seq, later.lsn, later.txn_id,\n               CASE WHEN later.pending = 1 OR later.seq > $3 THEN (l.effects::json -> requested.id -> 'revert')::text ELSE '' END\n          FROM (SELECT 0 AS pending, w.seq, NULL::pg_lsn AS lsn, w.txn_id, w.committed_at\n                  FROM public.txn_docs w\n                 WHERE w.dataset_id = $1 AND w.base_id = liberty_sql.base_id(requested.id)\n                   AND w.doc_id = requested.id AND w.seq >= $3\n                   AND NOT EXISTS (SELECT 1 FROM snap)\n                UNION ALL\n                SELECT 1, 0, p.hint_lsn, p.txn_id, p.committed_at\n                  FROM pending p\n                 WHERE requested.id = ANY (p.doc_ids)\n                   AND NOT EXISTS (SELECT 1 FROM snap)) later\n          JOIN public.txn_log l\n            ON l.dataset_id = $1 AND l.txn_id = later.txn_id AND l.committed_at = later.committed_at\n         WHERE NOT EXISTS (SELECT 1 FROM snap)\n) u\n ORDER BY requested.ord, u.part, u.pending, u.seq, u.lsn, u.txn_id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "part!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "seq!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "txn_id!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "text!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "ord!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "909b09c7866c2f54d825660dcb7d972f65ba2b1bd275e0a99ed6a749a0661120"
+}

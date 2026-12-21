@@ -8,6 +8,8 @@
 //! exclusive) without holding locks during mendoza replay (human review:
 //! concurrency and lock order).
 
+use std::num::NonZeroU32;
+
 use sqlx::{Acquire as _, Postgres, Transaction};
 
 use crate::error::StoreError;
@@ -99,6 +101,24 @@ pub(super) async fn fetch_doc_writes(
             apply_json: r.apply,
         })
         .collect())
+}
+
+/// The documents of `ids` a snapshot is due for: `every` or more writes
+/// since their latest one. One statement for the whole batch.
+pub(super) async fn due_documents(
+    pool: &TrackedPool,
+    ds: i32,
+    ids: &[String],
+    every: NonZeroU32,
+) -> Result<Vec<String>, StoreError> {
+    Ok(sqlx::query_file_scalar!(
+        "src/history/snapshots/due_documents.sql",
+        ds,
+        ids,
+        i64::from(every.get())
+    )
+    .fetch_all(pool)
+    .await?)
 }
 
 /// Latest existing snapshot `(seq, body)` for `(ds, raw_id)`, if any.

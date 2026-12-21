@@ -61,16 +61,6 @@ async fn two_nodes_fan_out_presence_over_postgres_without_double_delivery(
         );
     }
 
-    // Drain any buffered warmup events on both sides.
-    while tokio::time::timeout(Duration::from_millis(20), rx_a.recv())
-        .await
-        .is_ok()
-    {}
-    while tokio::time::timeout(Duration::from_millis(20), rx_b.recv())
-        .await
-        .is_ok()
-    {}
-
     let locations = vec![json!({
         "type": "document",
         "documentId": "doc-42",
@@ -96,9 +86,17 @@ async fn two_nodes_fan_out_presence_over_postgres_without_double_delivery(
         }
     );
 
-    // Node B receives the exact same event over PG NOTIFY.
-    let PresenceRecv::Event(ev_b) = tokio::time::timeout(WAIT, rx_b.recv()).await.unwrap() else {
-        panic!("expected remote event on Node B");
+    // Node B receives the exact same event over PG NOTIFY, after whichever
+    // probes were still on their way (however long they took).
+    let ev_b = loop {
+        let PresenceRecv::Event(event) = tokio::time::timeout(WAIT, rx_b.recv()).await.unwrap()
+        else {
+            panic!("expected remote event on Node B");
+        };
+        let parsed = serde_json::from_str::<PresenceEvent>(&event).unwrap();
+        if !matches!(parsed, PresenceEvent::RollCall { .. }) {
+            break event;
+        }
     };
     assert_eq!(ev_b, ev_a);
 

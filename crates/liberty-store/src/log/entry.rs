@@ -22,6 +22,25 @@ pub struct LogEntry {
     pub documents: Vec<LogDocument>,
 }
 
+/// A page of the log ([`Store::follow_log`](crate::Store::follow_log)); it
+/// reads as its entries.
+#[derive(Debug, Clone, Default)]
+pub struct LogRead {
+    /// The transactions, in seq order.
+    pub entries: Vec<LogEntry>,
+    /// Whether to read on at once: the page ended at its row or byte
+    /// limit, not at the end of the log. A page's length does not tell.
+    pub more: bool,
+}
+
+impl std::ops::Deref for LogRead {
+    type Target = [LogEntry];
+
+    fn deref(&self) -> &[LogEntry] {
+        &self.entries
+    }
+}
+
 /// One document a sequenced transaction wrote.
 #[derive(Debug, Clone)]
 pub struct LogDocument {

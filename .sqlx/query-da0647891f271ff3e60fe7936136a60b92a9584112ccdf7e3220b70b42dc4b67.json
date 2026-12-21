@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH logged AS (\n           INSERT INTO public.txn_log (dataset_id, txn_id, committed_at, author, mutations, effects)\n           SELECT $1, t.txn_id, now(), $2, t.mutations, t.effects\n           FROM UNNEST($3::text[], $4::text[], $5::text[]) AS t(txn_id, mutations, effects)\n         )\n         INSERT INTO public.txn_index\n           (dataset_id, txn_id, committed_at, hint_lsn, doc_ids, prev_revs)\n         SELECT $1, d.txn_id, now(), pg_current_wal_insert_lsn(),\n                array_agg(d.id ORDER BY d.ord), array_agg(d.prev_rev ORDER BY d.ord)\n         FROM UNNEST($6::text[], $7::text[], $8::text[])\n              WITH ORDINALITY AS d(txn_id, id, prev_rev, ord)\n         GROUP BY d.txn_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "da0647891f271ff3e60fe7936136a60b92a9584112ccdf7e3220b70b42dc4b67"
+}

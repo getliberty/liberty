@@ -116,6 +116,52 @@ async fn sequencer_stamps_commits_in_order_without_gaps(
     );
 }
 
+/// A page of large transactions ends before its row limit and says that
+/// the log goes on; one too large for any page is still read.
+#[sqlx::test(migrator = "crate::fixture::MIGRATOR")]
+async fn a_page_cut_by_its_bytes_is_not_the_end_of_the_log(
+    pool: PgPoolOptions,
+    connect: PgConnectOptions,
+) {
+    let lake = Lake::new(pool, &connect).await;
+    // Incompressible, and stored in the mutation and in its effects.
+    let noise = |megabytes: usize| -> String {
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+        std::iter::repeat_with(|| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            char::from(b'0' + u8::try_from(state % 75).unwrap())
+        })
+        .map(|c| if c == '\\' { '_' } else { c })
+        .take(megabytes << 20)
+        .collect()
+    };
+    for (at, megabytes) in [1, 1, 6, 0].into_iter().enumerate() {
+        let create = serde_json::json!([{"create": {
+            "_id": format!("d{at}"), "_type": "t", "text": noise(megabytes),
+        }}]);
+        let committed = lake.commit(&format!("t{at}"), &create.to_string()).await;
+        committed.unwrap();
+    }
+    lake.sequenced().await;
+    let mut pages = Vec::new();
+    let mut after = Seq::ORIGIN;
+    loop {
+        let page = lake.store.follow_log(&lake.ds, after, 100).await.unwrap();
+        pages.push(page.len());
+        after = page.last().unwrap().seq;
+        if !page.more {
+            break;
+        }
+    }
+    assert_eq!(pages, [2, 1, 1]);
+    let full = lake.store.follow_log(&lake.ds, Seq::from(3), 1).await;
+    assert!(full.unwrap().more, "a page at its row limit");
+    let end = lake.store.follow_log(&lake.ds, after, 1).await.unwrap();
+    assert!(end.is_empty() && !end.more);
+}
+
 /// Each document of a transaction gets its own effects and the mutations
 /// that name it; both as stored compact text.
 #[sqlx::test(migrator = "crate::fixture::MIGRATOR")]

@@ -54,7 +54,13 @@ async fn assert_readers_stop_at_seq_1(lake: &Lake, scope_issuer: &ScopeIssuer) {
         [Seq::from(1)]
     );
     assert_eq!(
-        seqs(lake.store.follow_log(ds, Seq::ORIGIN, 10).await.unwrap()),
+        seqs(
+            lake.store
+                .follow_log(ds, Seq::ORIGIN, 10)
+                .await
+                .unwrap()
+                .entries
+        ),
         [Seq::from(1)]
     );
 

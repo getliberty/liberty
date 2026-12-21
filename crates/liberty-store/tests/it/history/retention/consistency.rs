@@ -242,6 +242,7 @@ async fn log_since_uses_index_range_scan_with_retention(
     .bind(lake.ds.id)
     .bind(250_i64)
     .bind(10_i64)
+    .bind(i64::MAX)
     .fetch_all(&lake.db)
     .await
     .unwrap();

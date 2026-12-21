@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "-- Multi-node safe due release claim (`FOR UPDATE OF rs SKIP LOCKED`;\n-- migration `0010_release_schedules.sql`, M5 Task R2).\n-- Reads `public.live_datasets` (never `public.datasets`) so deleted datasets\n-- are never claimed, and locks only `release_schedules` (`OF rs`).\n-- Uses the unconditional `release_schedules_due (publish_at, claimed_until)`\n-- B-tree index (`Index Cond: publish_at <= $1`, filtering unclaimed or\n-- lease-expired rows with `attempts < $3`).\nWITH due AS (\n  SELECT rs.dataset_id, rs.release_id\n    FROM public.release_schedules rs\n    JOIN public.live_datasets d ON d.dataset_id = rs.dataset_id\n   WHERE rs.publish_at <= $1\n     AND (rs.claimed_until IS NULL OR rs.claimed_until <= $1)\n     AND rs.attempts < $3\n     AND NOT EXISTS (SELECT 1 FROM public.mirror_state m WHERE m.dataset_id = rs.dataset_id)\n   ORDER BY rs.publish_at, rs.dataset_id, rs.release_id\n   LIMIT $4\n   FOR UPDATE OF rs SKIP LOCKED\n)\nUPDATE public.release_schedules rs\n   SET claimed_until = $2,\n       attempts = rs.attempts + 1\n  FROM due, public.live_datasets d\n WHERE rs.dataset_id = due.dataset_id\n   AND rs.release_id = due.release_id\n   AND d.dataset_id = rs.dataset_id\nRETURNING rs.dataset_id AS \"dataset_id!\",\n          d.project_id AS \"project_id!\",\n          d.name AS \"dataset_name!\",\n          d.acl_mode AS \"acl_mode!\",\n          rs.release_id AS \"release_id!\",\n          rs.publish_at AS \"publish_at!\",\n          rs.scheduled_by AS \"scheduled_by!\",\n          rs.release_rev AS \"release_rev!\",\n          rs.attempts AS \"attempts!\"\n",
+  "query": "-- Multi-node safe due release claim (`FOR UPDATE OF rs SKIP LOCKED`;\n-- migration `0010_release_schedules.sql`, M5 Task R2).\n-- Reads `public.live_datasets` (never `public.datasets`) so deleted datasets\n-- are never claimed, and locks only `release_schedules` (`OF rs`).\n-- Uses the unconditional `release_schedules_due (publish_at, claimed_until)`\n-- B-tree index (`Index Cond: publish_at <= $1`, filtering unclaimed or\n-- lease-expired rows). A parked row holds an infinite lease; a row whose\n-- attempts are spent without being parked lost its worker, and is claimed\n-- once more so its error is recorded.\nWITH due AS (\n  SELECT rs.dataset_id, rs.release_id\n    FROM public.release_schedules rs\n    JOIN public.live_datasets d ON d.dataset_id = rs.dataset_id\n   WHERE rs.publish_at <= $1\n     AND (rs.claimed_until IS NULL OR rs.claimed_until <= $1)\n     AND NOT EXISTS (SELECT 1 FROM public.mirror_state m WHERE m.dataset_id = rs.dataset_id)\n   ORDER BY rs.publish_at, rs.dataset_id, rs.release_id\n   LIMIT $3\n   FOR UPDATE OF rs SKIP LOCKED\n)\nUPDATE public.release_schedules rs\n   SET claimed_until = $2,\n       attempts = rs.attempts + 1\n  FROM due, public.live_datasets d\n WHERE rs.dataset_id = due.dataset_id\n   AND rs.release_id = due.release_id\n   AND d.dataset_id = rs.dataset_id\nRETURNING rs.dataset_id AS \"dataset_id!\",\n          d.project_id AS \"project_id!\",\n          d.name AS \"dataset_name!\",\n          d.acl_mode AS \"acl_mode!\",\n          rs.release_id AS \"release_id!\",\n          rs.publish_at AS \"publish_at!\",\n          rs.scheduled_by AS \"scheduled_by!\",\n          rs.release_rev AS \"release_rev!\",\n          rs.attempts AS \"attempts!\"\n",
   "describe": {
     "columns": [
       {
@@ -107,7 +107,6 @@
       "Left": [
         "Timestamptz",
         "Timestamptz",
-        "Int4",
         "Int8"
       ]
     },
@@ -123,5 +122,5 @@
       false
     ]
   },
-  "hash": "27831cfe9b06f1b2368ad3f7040834fb0df757bf72b770c21beed72542df2083"
+  "hash": "2deea693da09588e8a8c6a084946292796f6500c9dc8c612e2e445e778f1f654"
 }

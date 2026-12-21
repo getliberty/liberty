@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH written AS (\n                 INSERT INTO public.documents\n                   (dataset_id, id, type, rev, created_at, updated_at, body, idx)\n                 SELECT $1, d.id, d.doc_type, d.rev, d.created_at, d.updated_at, d.body,\n                        d.idx::jsonb\n                 FROM UNNEST($2::text[], $3::text[], $4::text[], $5::timestamptz[],\n                             $6::timestamptz[], $7::text[], $8::text[])\n                      AS d(id, doc_type, rev, created_at, updated_at, body, idx)\n                 ON CONFLICT (dataset_id, id) DO UPDATE SET\n                   type = excluded.type, rev = excluded.rev,\n                   updated_at = excluded.updated_at, body = excluded.body, idx = excluded.idx\n                 RETURNING old.id AS replaced)\n               SELECT replaced AS \"replaced!\" FROM written WHERE replaced IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "replaced!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TimestamptzArray",
+        "TimestamptzArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "be17b591d047f6126c0dd7c8d401ae1efc8b653b699a5e3348a9d9001112cca9"
+}

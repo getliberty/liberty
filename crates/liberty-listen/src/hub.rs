@@ -8,19 +8,18 @@ use std::collections::VecDeque;
 use std::sync::{Arc, OnceLock};
 
 use liberty_core::ListenLimits;
-use liberty_store::{DatasetHandle, Seq, Store};
+use liberty_store::{DatasetHandle, Materializer, Seq, Store};
 use tokio::sync::oneshot;
 
 use crate::core::delivery::{NodeBudget, SubBudget};
-use crate::core::slots::Key;
 use crate::core::subscriber::{Live, Subscriber};
 use crate::error::ListenError;
 use crate::event::ResumeToken;
 use crate::spec::ListenerSpec;
-use crate::subscribe::resume::Backfill;
+use crate::subscribe::resume::{Backfill, PageRows};
 use crate::subscribe::{Opening, Registration, Source, Subscription};
 use crate::tail::actor::{self, Command, Start, Tailer};
-use crate::tail::bodies::NodeBodies;
+use crate::tail::bodies::{NodeBodies, ReplayBodies};
 use crate::tail::registry::Tailers;
 use crate::tail::wake;
 
@@ -41,8 +40,7 @@ struct Inner {
 
 /// A subscriber registered with its dataset's tailer.
 struct Registered {
-    tailer: Tailer,
-    key: Key,
+    registration: Registration,
     /// The tailer's position when it registered: live deliveries follow.
     head: Seq,
     live: Live,
@@ -105,14 +103,15 @@ impl Hub {
                 // backfill reads through `at`, and live deliveries up to it
                 // are skipped.
                 let through = head.max(at);
+                let bodies = Arc::new(ReplayBodies::new(Arc::clone(&inner.cache)));
                 let backfill = Backfill {
                     store: inner.store.clone(),
                     ds: ds.clone(),
                     spec: spec.clone(),
-                    bodies: Arc::clone(&registered.tailer.bodies),
+                    bodies: Materializer::new(inner.store.clone(), ds.clone(), bodies),
                     after: Seq::from(at.get().saturating_sub(1)),
                     through,
-                    page: inner.limits.tail_page,
+                    page: PageRows::new(inner.limits.tail_page),
                     resumed: (at, token.document),
                     budget: registered.budget.clone(),
                 };
@@ -130,10 +129,7 @@ impl Hub {
                 skip_through,
                 current: None,
                 done: false,
-                _registration: Registration {
-                    commands: registered.tailer.commands.clone(),
-                    key: registered.key,
-                },
+                _registration: registered.registration,
             },
         ))
     }
@@ -157,7 +153,11 @@ impl Hub {
             let (reply, registered) = oneshot::channel();
             if tailer
                 .commands
-                .send(Command::Subscribe { sub, reply })
+                .send(Command::Subscribe {
+                    sub,
+                    commands: tailer.commands.clone(),
+                    reply,
+                })
                 .is_err()
             {
                 continue;
@@ -169,10 +169,9 @@ impl Hub {
                 );
                 continue;
             };
-            let (key, head) = registered?;
+            let (registration, head) = registered?;
             return Ok(Registered {
-                tailer,
-                key,
+                registration,
                 head,
                 live,
                 budget,

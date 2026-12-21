@@ -1,10 +1,21 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT rev, body FROM public.documents WHERE dataset_id = $1 AND id = $2",
+  "query": "SELECT id, rev, body FROM public.documents WHERE dataset_id = $1 AND id = ANY($2)",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
         "name": "rev",
         "type_info": "Text",
         "origin": {
@@ -15,7 +26,7 @@
         }
       },
       {
-        "ordinal": 1,
+        "ordinal": 2,
         "name": "body",
         "type_info": "Text",
         "origin": {
@@ -29,13 +40,14 @@
     "parameters": {
       "Left": [
         "Int4",
-        "Text"
+        "TextArray"
       ]
     },
     "nullable": [
       false,
+      false,
       false
     ]
   },
-  "hash": "a223ae09922ef38c6006db661e494d05df3e63f60331665e2c7c4e18ac36606b"
+  "hash": "251f6fab64f52f3c27cc13ef0dc26f59f1be0703d82211c68aca4a820a847b37"
 }

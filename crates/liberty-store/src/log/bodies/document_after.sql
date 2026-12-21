@@ -10,6 +10,10 @@
 -- part 0 (`seq = 0`) is the current row (`public.documents`) and part 2 is
 -- every sequenced write from $3 on plus pending transactions.
 --
+-- The transaction itself is a row too (the walk checks that it wrote the
+-- document), with an empty text: it is not reverted, so its effects stay
+-- unread.
+--
 -- $1 dataset id, $2 document ids in request order, $3 the transaction's seq.
 -- Discover pending keys once per batch. Only a walk without a snapshot
 -- demands this CTE. Keep just the matching metadata here. Fetch effects
@@ -35,7 +39,7 @@ SELECT u.part AS "part!", u.seq AS "seq!", u.txn_id AS "txn_id!", u.text AS "tex
           FROM snap s
         UNION ALL
         SELECT 1, 0, w.seq, NULL::pg_lsn, w.txn_id,
-               (l.effects::json -> requested.id -> 'revert')::text
+               CASE WHEN w.seq > $3 THEN (l.effects::json -> requested.id -> 'revert')::text ELSE '' END
           FROM snap s
           JOIN public.txn_docs w
             ON w.dataset_id = $1 AND w.base_id = liberty_sql.base_id(requested.id)
@@ -50,7 +54,7 @@ SELECT u.part AS "part!", u.seq AS "seq!", u.txn_id AS "txn_id!", u.text AS "tex
            AND NOT EXISTS (SELECT 1 FROM snap)
         UNION ALL
         SELECT 2, later.pending, later.seq, later.lsn, later.txn_id,
-               (l.effects::json -> requested.id -> 'revert')::text
+               CASE WHEN later.pending = 1 OR later.seq > $3 THEN (l.effects::json -> requested.id -> 'revert')::text ELSE '' END
           FROM (SELECT 0 AS pending, w.seq, NULL::pg_lsn AS lsn, w.txn_id, w.committed_at
                   FROM public.txn_docs w
                  WHERE w.dataset_id = $1 AND w.base_id = liberty_sql.base_id(requested.id)

@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use liberty_core::DocumentId;
-use liberty_mutate::{Action, ActionErrorKind, DeleteHistory, VersionAction, decode_patch_ops};
+use liberty_mutate::{Action, ActionErrorKind, ActionPatch, DeleteHistory, VersionAction};
 use liberty_store::CommitError;
 use liberty_value::Value;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
@@ -21,7 +21,7 @@ pub(crate) fn edit(published: &str, ops: &str) -> Action {
     Action::Edit {
         target: id(&format!("drafts.{published}")),
         published: id(published),
-        patch: decode_patch_ops(&ops).unwrap(),
+        patch: ActionPatch::decode(&ops).unwrap(),
     }
 }
 

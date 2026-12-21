@@ -12,12 +12,17 @@
 use super::error::{Corruption, LogError};
 use crate::catalog::DatasetHandle;
 use crate::history::retention_watermark;
-use crate::log::{LogEntry, Seq};
+use crate::log::{LogEntry, LogRead, Seq, log_page};
 use crate::store::Store;
+
+/// The stored (compressed) bytes of transactions a page holds at most; one
+/// larger transaction is a page of its own.
+const PAGE_BYTES: i64 = 8 << 20;
 
 impl Store {
     /// At most `limit` sequenced transactions of `ds` right after `after`,
-    /// in seq order and gap-free: one statement, three when the first page
+    /// fewer when they are large ([`LogRead::more`] tells whether the log
+    /// goes on), in seq order and gap-free: one statement, three when the first page
     /// has a gap (the second read, the retention watermark). A failed read
     /// is [`LogError::Transient`].
     pub async fn follow_log(
@@ -25,9 +30,9 @@ impl Store {
         ds: &DatasetHandle,
         after: Seq,
         limit: u32,
-    ) -> Result<Vec<LogEntry>, LogError> {
+    ) -> Result<LogRead, LogError> {
         let read = || async {
-            self.log_since(ds, after, limit)
+            log_page(&self.pool, ds.id, after, limit, PAGE_BYTES)
                 .await
                 .map_err(LogError::Transient)
         };
@@ -48,20 +53,21 @@ impl Store {
 
 /// A gap at `at` (before `found`) in a page read after `after`: pruned
 /// when it is the page's start and the retention watermark `through` (the
-/// last pruned position) sits right before `found`; corrupt otherwise.
+/// last pruned position, read after the page, so possibly further on)
+/// covers every position missing before `found`; corrupt otherwise.
 fn gap_or_pruned((after, at, found): (Seq, Seq, Seq), through: i64) -> LogError {
-    let pruned = u64::try_from(through)
-        .is_ok_and(|through| at == after && through > after.get() && found.get() == through + 1);
-    if pruned {
-        LogError::Pruned {
-            after: after.get(),
-            through: found.get() - 1,
+    let missing = after.get() + 1..found.get();
+    match u64::try_from(through) {
+        Ok(through) if at == after && !missing.is_empty() && through + 1 >= missing.end => {
+            LogError::Pruned {
+                after: after.get(),
+                through,
+            }
         }
-    } else {
-        LogError::Corrupt(Corruption::LogGap {
+        _ => LogError::Corrupt(Corruption::LogGap {
             after: at.get(),
             found: found.get(),
-        })
+        }),
     }
 }
 
@@ -113,6 +119,15 @@ mod tests {
             LogError::Pruned {
                 after: 3,
                 through: 10
+            }
+        ));
+        // Retention went on between reading the page and the watermark.
+        let further = gap_or_pruned((at(3), at(3), at(11)), 15);
+        assert!(matches!(
+            further,
+            LogError::Pruned {
+                after: 3,
+                through: 15
             }
         ));
         for (gap, through) in [

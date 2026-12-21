@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH d1 AS (DELETE FROM public.release_schedules WHERE dataset_id = $1),\n              d2 AS (DELETE FROM public.webhook_cursors WHERE dataset_id = $1),\n              d3 AS (DELETE FROM public.import_jobs WHERE dataset_id = $1),\n              d4 AS (DELETE FROM public.history_snapshots WHERE dataset_id = $1),\n              d5 AS (\n                INSERT INTO public.history_retention AS r\n                  (dataset_id, pruned_through_seq, pruned_before, snapshot_scanned_seq)\n                SELECT $1, old.head + 1, clock_timestamp(), old.head + 1\n                  FROM (SELECT GREATEST(\n                          (SELECT max(seq) FROM public.txn_seq WHERE dataset_id = $1),\n                          (SELECT pruned_through_seq FROM public.history_retention\n                            WHERE dataset_id = $1),\n                          0) AS head) old\n                ON CONFLICT (dataset_id) DO UPDATE SET\n                  pruned_through_seq = excluded.pruned_through_seq,\n                  pruned_before = GREATEST(r.pruned_before, excluded.pruned_before),\n                  snapshot_scanned_seq = excluded.snapshot_scanned_seq),\n              d6 AS (DELETE FROM public.sequencer_pending_flush WHERE dataset_id = $1),\n              d7 AS (DELETE FROM public.txn_docs WHERE dataset_id = $1),\n              d8 AS (DELETE FROM public.txn_seq WHERE dataset_id = $1),\n              d9 AS (DELETE FROM public.txn_pending WHERE dataset_id = $1),\n              d10 AS (DELETE FROM public.txn_log WHERE dataset_id = $1),\n              d11 AS (DELETE FROM public.txn_index WHERE dataset_id = $1)\n         DELETE FROM public.documents WHERE dataset_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "275ed8435be6495283182b0a6afdf2d7cc39eb5ea548f8caec4a254ba0c2f8b7"
+}

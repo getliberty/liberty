@@ -12,22 +12,27 @@ use serde::Deserialize;
 use serde_json::value::RawValue;
 
 use crate::error::StoreError;
-use crate::log::{LogDocument, LogEntry, Seq};
+use crate::log::{LogDocument, LogEntry, LogRead, Seq};
 use crate::pool::TrackedPool;
 
 /// At most `limit` sequenced transactions of dataset `ds` after `after`,
-/// in seq order: one statement, O(rows + stored text).
-pub(crate) async fn log_since(
+/// and at most `bytes` stored bytes of them but always the first, in seq
+/// order: one statement, O(rows + stored text returned).
+pub(crate) async fn log_page(
     pool: &TrackedPool,
     ds: i32,
     after: Seq,
     limit: u32,
-) -> Result<Vec<LogEntry>, StoreError> {
+    bytes: i64,
+) -> Result<LogRead, StoreError> {
     let after =
         i64::try_from(after.get()).map_err(|error| invalid("txn_seq.seq", after.get(), error))?;
-    let rows = sqlx::query_file!("src/log/since.sql", ds, after, i64::from(limit))
+    let rows = sqlx::query_file!("src/log/since.sql", ds, after, i64::from(limit), bytes)
         .fetch_all(pool)
         .await?;
+    let readable = rows.first().map_or(0, |row| row.readable);
+    let cut = i64::try_from(rows.len()).is_ok_and(|kept| kept < readable);
+    let more = cut || readable >= i64::from(limit);
     let mut entries = Vec::with_capacity(rows.len());
     for row in rows {
         let seq = u64::try_from(row.seq).map_err(|error| invalid("txn_seq.seq", row.seq, error))?;
@@ -45,7 +50,7 @@ pub(crate) async fn log_since(
             documents: documents(&row.doc_ids, &row.prev_revs, &row.mutations, &row.effects)?,
         });
     }
-    Ok(entries)
+    Ok(LogRead { entries, more })
 }
 
 /// The position of transaction `txn` in dataset `ds`'s durable, unpruned

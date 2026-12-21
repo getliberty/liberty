@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE public.release_schedules\n            SET attempts = GREATEST(attempts - 1, 0)\n          WHERE dataset_id = $1 AND release_id = $2 AND release_rev = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "70e611cc8e7084ff91773c57016c3545ae94a267f600559af7e3ca3858083ccb"
+}

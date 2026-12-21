@@ -9,7 +9,7 @@
 //! - `sequencer`: the node-local, coalescing sequencer.
 //! - `sweeper`: stamps what no node scheduled (`sweeper.sql`).
 //! - `notify`: the cluster wake-up after a cycle.
-//! - `read`: `log_since` (`since.sql`), `seq_of` and `log_head`.
+//! - `read`: `log_page` (`since.sql`), `seq_of` and `log_head`.
 //! - `wakes`: [`LogWakes`], the tailers' `LISTEN` session.
 //! - `store`: the log side of `Store`.
 //! - `bodies`: document bodies across the log: effects and a document
@@ -34,11 +34,9 @@ pub use change::{
     Bodies, Body, BodyCache, COLD_BATCH, ChangeKind, ChangedDoc, ChangedTxn, Corruption, LogError,
     Materializer, NoCache,
 };
-pub use entry::{LogDocument, LogEntry};
+pub use entry::{LogDocument, LogEntry, LogRead};
 pub(crate) use notify::{PRESENCE_CHANNEL, send as send_notify};
-pub(crate) use read::{
-    effects_by_document, invalid, log_head, log_since, mutations_naming, seq_of,
-};
+pub(crate) use read::{effects_by_document, invalid, log_head, log_page, mutations_naming, seq_of};
 pub use seq::Seq;
 pub(crate) use sequencer::Sequencer;
 pub use sweeper::SequencerSweeper;

@@ -4,7 +4,8 @@
 //! For each live dataset (`public.live_datasets`), scans up to
 //! `SNAPSHOT_SCAN_BATCH` newly sequenced transactions past
 //! `history_retention.snapshot_scanned_seq`, collects their distinct touched
-//! document ids, replays each due document's `apply` patches forward once in
+//! document ids, asks in one statement which are due, replays each due
+//! document's `apply` patches forward once in
 //! memory via [`crate::log::apply_effect`] without holding locks, and persists
 //! the batch under shared `dataset_lock_class` → `seq_lock_class` locks
 //! (`io::persist_batch`).
@@ -21,8 +22,8 @@ use liberty_mendoza::Patch;
 use liberty_value::Value;
 
 use super::io::{
-    DocWrite, NewSnapshot, current_scanned_seq, fetch_doc_writes, latest_snapshot, live_datasets,
-    persist_batch, scan_docs,
+    DocWrite, NewSnapshot, current_scanned_seq, due_documents, fetch_doc_writes, latest_snapshot,
+    live_datasets, persist_batch, scan_docs,
 };
 use crate::error::StoreError;
 use crate::log::{Seq, apply_effect, document_after, invalid};
@@ -80,7 +81,7 @@ async fn build_dataset_snapshots(
     }
     let mut pending = Vec::new();
     let mut doc_capped = false;
-    for raw_id in &doc_ids {
+    for raw_id in &due_documents(pool, ds, &doc_ids, every).await? {
         let (doc_snaps, capped) = compute_doc_snapshots(pool, ds, raw_id, every).await?;
         pending.extend(doc_snaps);
         doc_capped |= capped;

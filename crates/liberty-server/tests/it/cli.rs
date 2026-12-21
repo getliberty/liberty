@@ -1,9 +1,11 @@
 //! Command-line parsing and local commands that need no services.
 //! `harness` runs the built binary for all one-shot CLI tests; `hook`
-//! runs `liberty hook allow-network` against PostgreSQL.
+//! runs `liberty hook allow-network`, `index` runs `liberty index`, both
+//! against PostgreSQL.
 
 pub(crate) mod harness;
 mod hook;
+mod index;
 
 use harness::invoke as liberty;
 
@@ -15,6 +17,7 @@ fn help_lists_every_command() {
     for command in [
         "serve",
         "migrate",
+        "index",
         "mcp",
         "seed",
         "token",

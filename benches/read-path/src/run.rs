@@ -110,7 +110,7 @@ pub(crate) async fn run(env: &Env, settings: &Settings) -> Result<Output> {
         unindexed::measure(&env.on, &layout, settings).await?
     };
     let (indexes, sort_keys) = load::create_indexes(&env.pool).await?;
-    let indexed = env.on.clone().with_sort_key_indexes(sort_keys);
+    let indexed = env.on.clone().with_indexes(sort_keys);
 
     // Parity before timing (a hard failure), indexed: split orders too.
     progress("parity");

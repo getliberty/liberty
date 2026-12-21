@@ -3,12 +3,13 @@
 
 use std::sync::Arc;
 
+use super::walk::Walk;
 use crate::Error;
 use crate::eval::{Evaluator, Site, member, operand};
 use crate::functions::Call;
 use crate::semantics::Equality;
 use crate::source::DocumentSource;
-use crate::value::{Value, scalar_values};
+use crate::value::Value;
 
 /// Whether `@` holds a reference (`_ref`) to one of the ids named by the
 /// arguments: strings, or arrays whose string elements count (groq-js
@@ -172,6 +173,19 @@ fn record_search<S: DocumentSource + ?Sized>(
     Ok(found)
 }
 
+/// The string ids among the arguments of `references(…)`, in order.
+pub(crate) fn reference_ids<'v>(ids: impl IntoIterator<Item = &'v Value>) -> Vec<Arc<str>> {
+    let mut strings = Vec::new();
+    for ids in ids {
+        for id in ids.as_array().unwrap_or(std::slice::from_ref(ids)) {
+            if let Value::String(id) = id {
+                strings.push(Arc::clone(id));
+            }
+        }
+    }
+    strings
+}
+
 /// The elements of the id arguments: an array's elements, or the argument
 /// itself. `O(arguments)`.
 fn id_elements(ids: &[Value]) -> usize {
@@ -195,89 +209,4 @@ fn id_stats(ids: &[Value]) -> (usize, usize) {
         }
     }
     stats
-}
-
-/// What a [`Walk`] calls with each id a `_ref` names: `true` stops it.
-type Found<'f, 'v> = dyn FnMut(&mut Walk, &'v Arc<str>) -> Result<bool, Error> + 'f;
-
-/// A depth-first search for `_ref`, counting the values it walks, up to a
-/// limit. The one definition of which ids a value references.
-struct Walk {
-    /// Values entered, the one the limit stopped at included.
-    entered: usize,
-    limit: usize,
-}
-
-impl Walk {
-    const fn new() -> Self {
-        Self {
-            entered: 0,
-            limit: usize::MAX,
-        }
-    }
-
-    /// The values walked.
-    fn walked(&self) -> usize {
-        self.entered.min(self.limit)
-    }
-
-    /// Lets the walk visit at most `more` further values.
-    fn limit(&mut self, more: usize) {
-        self.limit = self.walked().saturating_add(more);
-    }
-
-    /// Whether the limit stopped the walk.
-    fn stopped(&self) -> bool {
-        self.entered > self.limit
-    }
-
-    /// Searches `value`: `found` is called with each id a `_ref` names
-    /// until it returns `true`, which stops the search (so does the
-    /// limit). Like groq-js `hasReference`, an object with a truthy `_ref`
-    /// decides by that `_ref` alone: its other attributes are not
-    /// searched. `O(nodes)`.
-    fn search<'v>(&mut self, value: &'v Value, found: &mut Found<'_, 'v>) -> Result<bool, Error> {
-        self.entered += 1;
-        if self.stopped() {
-            return Ok(true);
-        }
-        match value {
-            Value::Array(items) => {
-                for item in items.iter() {
-                    if self.search(item, found)? {
-                        return Ok(true);
-                    }
-                }
-                Ok(false)
-            }
-            Value::Object(attributes) => match attributes.get("_ref") {
-                // The object's own `_ref` decides: a string names an id,
-                // any other truthy value names none.
-                Some(reference) if truthy(reference) => match reference {
-                    Value::String(reference) => found(self, reference),
-                    _ => Ok(false),
-                },
-                _ => {
-                    for item in attributes.values() {
-                        if self.search(item, found)? {
-                            return Ok(true);
-                        }
-                    }
-                    Ok(false)
-                }
-            },
-            scalar_values!() => Ok(false),
-        }
-    }
-}
-
-/// JavaScript truthiness of a JSON value (`if (value._ref)`).
-fn truthy(value: &Value) -> bool {
-    match value {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => *n != 0.0,
-        Value::String(text) => !text.is_empty(),
-        Value::Array(_) | Value::Object(_) | Value::DateTime(_) | Value::Path(_) => true,
-    }
 }

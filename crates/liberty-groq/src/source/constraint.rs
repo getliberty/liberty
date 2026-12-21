@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use super::AttrPath;
+use crate::functions::references_any;
 use crate::semantics::{BinaryOp, LogicOp, UnaryOp, binary, equal, logical, unary};
 use crate::value::{PathPattern, Value};
 
@@ -32,6 +33,8 @@ pub enum Constraint {
     },
     /// `defined(path)`.
     Defined(AttrPath),
+    /// `references([...])`.
+    References(Vec<Arc<str>>),
     Not(Box<Constraint>),
     And(Vec<Constraint>),
     Or(Vec<Constraint>),
@@ -81,6 +84,7 @@ impl Constraint {
             | Self::IdMatches(_)
             | Self::Compare { .. }
             | Self::Defined(_)
+            | Self::References(_)
             | Self::Not(_) => true,
         }
     }
@@ -123,6 +127,7 @@ impl Constraint {
                 &value.to_value(),
             ),
             Self::Defined(path) => Value::Bool(path.get(doc).is_some_and(|v| !v.is_null())),
+            Self::References(ids) => Value::Bool(references_any(doc, ids)),
             Self::Not(inner) => unary(UnaryOp::Not, &inner.truth(doc)),
             Self::And(parts) => fold(LogicOp::And, parts, doc),
             Self::Or(parts) => fold(LogicOp::Or, parts, doc),
@@ -212,6 +217,23 @@ mod tests {
         assert!(!compare("n", CompareOp::Lt, Scalar::String("x".into())).matches(&doc));
         assert!(Constraint::Defined(path("n")).matches(&doc));
         assert!(!Constraint::Defined(path("missing")).matches(&doc));
+    }
+
+    #[test]
+    fn references_are_found_at_any_depth() {
+        let doc = Value::from(json!({"a": [{"b": {"_ref": "x", "_weak": true}}], "_ref": 1}));
+        let references = |ids: &[&str]| {
+            Constraint::References(ids.iter().map(|id| Arc::from(*id)).collect()).matches(&doc)
+        };
+        // A truthy `_ref` that is no string decides for its object alone.
+        assert!(!references(&["x"]));
+        let doc = Value::from(json!({"a": [{"b": {"_ref": "x", "_weak": true}}]}));
+        let references = |ids: &[&str]| {
+            Constraint::References(ids.iter().map(|id| Arc::from(*id)).collect()).matches(&doc)
+        };
+        assert!(references(&["y", "x"]));
+        assert!(!references(&["y"]));
+        assert!(!references(&[]));
     }
 
     #[test]

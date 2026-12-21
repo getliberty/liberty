@@ -67,6 +67,7 @@ fn json_value() -> impl Strategy<Value = Json> {
         select(UTF16.as_slice()).prop_map(Json::from),
         Just(json!([1])),
         Just(json!({})),
+        select(["a", "b", "é"].as_slice()).prop_map(|id| json!([{"_ref": id}])),
     ]
 }
 
@@ -143,6 +144,7 @@ fn constraint() -> impl Strategy<Value = Constraint> {
             value
         }),
         path.prop_map(Constraint::Defined),
+        strings(&["a", "b"]).prop_map(Constraint::References),
     ];
     leaf.prop_recursive(3, 12, 3, |inner| {
         prop_oneof![

@@ -19,10 +19,10 @@ use super::sql::{Term, order_expression};
 use crate::perspective::Shape;
 
 /// Suffix of the index of a `jsonb` key's long values.
-const LONG_SUFFIX: &str = "_long";
+pub(crate) const LONG_SUFFIX: &str = "_long";
 
 /// Suffix of the statistics of a `jsonb` key's length.
-const STATISTICS_SUFFIX: &str = "_bytes";
+pub(crate) const STATISTICS_SUFFIX: &str = "_bytes";
 
 /// PostgreSQL's longest identifier (`NAMEDATALEN - 1`); it truncates a
 /// longer one, so two names could collide.
@@ -41,7 +41,8 @@ pub struct SortKeyIndex {
 }
 
 impl SortKeyIndex {
-    /// The statements, in order (run them all, or none).
+    /// The statements, in order: run them all, each outside a transaction
+    /// (the indexes are built without blocking writes).
     pub fn statements(&self) -> &[String] {
         &self.statements
     }
@@ -89,7 +90,7 @@ pub fn index_ddl(name: &str, key: &OrderKey) -> Option<SortKeyIndex> {
         descending: is_descending(key),
     };
     let ordered = format!(
-        "CREATE INDEX {name} ON public.documents (dataset_id, type, {}, id)",
+        "CREATE INDEX CONCURRENTLY {name} ON public.documents (dataset_id, type, {}, id)",
         term.spell(&term.expression)
     );
     let statements = match &long {
@@ -97,7 +98,7 @@ pub fn index_ddl(name: &str, key: &OrderKey) -> Option<SortKeyIndex> {
         Some(e) => vec![
             format!("{ordered} WHERE {}", fits(e)),
             format!(
-                "CREATE INDEX {name}{LONG_SUFFIX} ON public.documents (dataset_id, type, id) \
+                "CREATE INDEX CONCURRENTLY {name}{LONG_SUFFIX} ON public.documents (dataset_id, type, id) \
                  WHERE {}",
                 too_long(e)
             ),
@@ -138,12 +139,12 @@ mod tests {
             index_ddl("by_title", &key(&["title"], false)).map(|index| index.statements),
             Some(vec![
                 format!(
-                    "CREATE INDEX by_title ON public.documents (dataset_id, type, \
+                    "CREATE INDEX CONCURRENTLY by_title ON public.documents (dataset_id, type, \
                      liberty_sql.groq_sort_key_exact(((body::jsonb) -> 'title')), id) \
                      WHERE {bytes} <= {max}"
                 ),
                 format!(
-                    "CREATE INDEX by_title_long ON public.documents (dataset_id, type, id) \
+                    "CREATE INDEX CONCURRENTLY by_title_long ON public.documents (dataset_id, type, id) \
                      WHERE {bytes} > {max}"
                 ),
                 format!("CREATE STATISTICS by_title_bytes ON ({bytes}) FROM public.documents"),
@@ -152,7 +153,7 @@ mod tests {
         assert_eq!(
             index_ddl("by_upd", &key(&["_updatedAt"], true)).map(|index| index.statements),
             Some(vec![
-                "CREATE INDEX by_upd ON public.documents \
+                "CREATE INDEX CONCURRENTLY by_upd ON public.documents \
                  (dataset_id, type, ((idx ->> '_updatedAt') COLLATE \"C\") DESC, id)"
                     .to_owned()
             ])

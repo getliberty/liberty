@@ -1,6 +1,5 @@
 //! Long sort keys: values whose GROQ sort key is longer than a B-tree
-//! index row holds (audit `store/long-sort-key-index`, decision
-//! 2026-12-05-long-sort-key-split, migration 0043).
+//! index row holds (audit `store/long-sort-key-index`, migration 0043).
 //!
 //! [`index_ddl`](super::index_ddl) indexes a `jsonb` order key in two
 //! partial indexes: the key where it [`fits`], the id where it is
@@ -26,6 +25,12 @@ const MAX_KEY_BYTES: usize = KeyColumnBounds::MAX_SORT_KEY_BYTES;
 /// The length of `e`'s sort key (`liberty_sql.groq_sort_key_bytes`).
 fn key_bytes(expression: &str) -> String {
     format!("liberty_sql.groq_sort_key_bytes({expression})")
+}
+
+/// The key of the string `text` fits an index row: its two marker bytes and
+/// its UTF-8 length (`liberty_sql.utf16_order_bytes` keeps the length).
+pub(crate) fn string_fits(text: &str) -> bool {
+    text.len() + 2 <= MAX_KEY_BYTES
 }
 
 /// The key of `e` fits an index row: the predicate of the key index and of

@@ -14,6 +14,7 @@
 use liberty_groq::{AttrPath, CompareOp, Constraint, PathPattern, Scalar};
 use liberty_value::bytes_sort_like_utf16;
 
+use super::literal::{json_literal, mentions, text};
 use super::order::utf16_order;
 use super::planner::{Bind, Binds};
 use super::view::{Operand, RowTarget, ScanView};
@@ -81,6 +82,7 @@ pub(crate) fn push_on(
             Some(operand) => compare(&operand, *op, value, binds),
             None => Pushed::Superset(None),
         },
+        Constraint::References(ids) => Pushed::Superset(mentions(&target.body(), ids, binds)),
         Constraint::And(parts) => push_all_on(parts, target, binds),
         Constraint::Or(parts) => {
             let mark = binds.len();
@@ -228,18 +230,13 @@ fn json_equality(e: &str, equal: bool, value: &Scalar, binds: &mut Binds) -> Str
                 format!("(({eq}) IS NOT TRUE)")
             };
         }
-        Scalar::Bool(b) => format!("to_jsonb({}::bool)", binds.push(Bind::Bool(*b))),
-        Scalar::String(s) => format!("to_jsonb({}::text)", binds.push(text(s))),
+        Scalar::Bool(_) | Scalar::String(_) => json_literal(value, binds),
     };
     if equal {
         format!("{e} = {literal}")
     } else {
         format!("({e} IS NULL OR {e} <> {literal})")
     }
-}
-
-fn text(value: &str) -> Bind {
-    Bind::Text(value.to_owned())
 }
 
 /// `_id in path(pattern)` on the presented-id column: an anchored regular

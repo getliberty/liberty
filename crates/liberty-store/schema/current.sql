@@ -1076,6 +1076,12 @@ BEGIN
 END
 $function$;
 
+CREATE OR REPLACE FUNCTION liberty_sql.document_refs(p_dataset_id integer, p_body text)
+ RETURNS bigint[]
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 1000
+RETURN COALESCE((SELECT array_agg(DISTINCT hashtextextended((ref.id #>> '{}'::text[]), (document_refs.p_dataset_id)::bigint)) AS array_agg FROM jsonb_path_query((document_refs.p_body)::jsonb, '$.**."_ref"?(@.type() == "string")'::jsonpath) ref(id)), '{}'::bigint[]);
+
 CREATE OR REPLACE FUNCTION liberty_sql.float8_sort_bytes(x double precision)
  RETURNS bytea
  LANGUAGE sql

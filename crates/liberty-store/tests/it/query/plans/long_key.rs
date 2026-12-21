@@ -26,11 +26,13 @@ async fn create_split_indexes(fixture: &Fixture, name: &str, key: &OrderKey) -> 
     let index = index_ddl(name, key).unwrap();
     let ddl = index.statements();
     assert_eq!(ddl.len(), 3, "{ddl:?}");
-    let sql = format!("{}; ANALYZE documents", ddl.join("; "));
-    sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
-        .execute(&fixture.pool)
-        .await
-        .unwrap();
+    // One by one: a concurrent build refuses a transaction.
+    for sql in ddl.iter().map(String::as_str).chain(["ANALYZE documents"]) {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql.to_owned()))
+            .execute(&fixture.pool)
+            .await
+            .unwrap();
+    }
     SortKeyIndexes::new([&index])
 }
 
@@ -248,7 +250,7 @@ fn request() -> impl Strategy<Value = ScanRequest> {
 async fn split_order_equals_the_oracle(pool: PgPoolOptions, connect: PgConnectOptions) {
     let fixture = Arc::new(Fixture::new(pool, connect).await);
     let indexes = create_split_indexes(&fixture, "documents_type_s", &order("s", false)).await;
-    let split: Store = fixture.on.clone().with_sort_key_indexes(indexes);
+    let split: Store = fixture.on.clone().with_indexes(indexes);
     let other = fixture
         .create_datasets(&["other".to_owned()])
         .await

@@ -78,6 +78,12 @@ impl SortKeyIndexes {
         self.find(key).is_some() && one_type(constraints)
     }
 
+    /// Whether `path` has an index, in either direction: equality reads it
+    /// in both.
+    pub(crate) fn covers(&self, path: &AttrPath) -> bool {
+        self.0.iter().any(|indexed| indexed.path == *path)
+    }
+
     fn find(&self, key: &OrderKey) -> Option<&Indexed> {
         self.0
             .iter()

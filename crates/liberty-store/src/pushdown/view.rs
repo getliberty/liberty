@@ -112,6 +112,11 @@ impl<'a> RowTarget<'a> {
         format!("{}type", self.row.qualifier)
     }
 
+    /// The stored JSON text.
+    pub(crate) fn body(&self) -> String {
+        format!("{}body", self.row.qualifier)
+    }
+
     pub(crate) fn presented_id(&self) -> String {
         let col = match self.shape {
             Shape::Raw | Shape::Published => "id",
@@ -152,6 +157,10 @@ impl ScanView {
             shape: Shape::of(perspective),
             access,
         }
+    }
+
+    pub(crate) fn dataset_id(&self) -> i32 {
+        self.dataset_id
     }
 
     pub(crate) fn shape(&self) -> &Shape {

@@ -10,6 +10,7 @@ use liberty_core::{DatabaseLimits, Limits};
 use crate::cli::dataset::DatasetCommand;
 use crate::cli::hooks::HookCommand;
 use crate::cli::import::ImportConfig;
+use crate::cli::index::IndexCommand;
 use crate::cli::instance::{AdminCommand, AuditCommand};
 use crate::cli::keys::KeyCommand;
 use crate::cli::member::MemberCommand;
@@ -21,8 +22,8 @@ use crate::cli::seed::SeedConfig;
 use crate::cli::token::TokenCommand;
 use crate::cli::user::UserCommand;
 use crate::cli::{
-    assets, console, dataset, hooks, import, import_compare, instance, keys, mcp, member, migrate,
-    org, project, role, sanity, seed, serve, shadow, token, user,
+    assets, console, dataset, hooks, import, import_compare, index, instance, keys, mcp, member,
+    migrate, org, project, role, sanity, seed, serve, shadow, token, user,
 };
 use crate::config::{self, ServeConfig};
 use crate::database::DatabaseConfig;
@@ -39,6 +40,9 @@ pub(crate) enum Command {
     Console(Box<console::Config>),
     /// Apply pending schema migrations, then exit.
     Migrate(DatabaseConfig),
+    /// Manage optional indexes for the attributes queries filter and order by.
+    #[command(subcommand)]
+    Index(IndexCommand),
     /// Create a project and dataset when missing and import NDJSON documents
     /// into an empty dataset (or any, with `--replace`).
     Seed(Box<SeedConfig>),
@@ -126,6 +130,7 @@ pub(crate) async fn dispatch(
             let _lines = log_to_stdout(logging)?;
             migrate::run(config).await.map(|()| ExitCode::SUCCESS)
         }
+        Command::Index(command) => run_operator(logging, index::run(command)).await,
         Command::Seed(config) => {
             let _lines = log_to_stdout(logging)?;
             seed::run(*config).await.map(|()| ExitCode::SUCCESS)

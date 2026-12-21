@@ -5,7 +5,8 @@
 //! # Modules
 //!
 //! - `serve`: `liberty serve`: checks, dev project, login URL, serving.
-//! - `migrate`: `liberty migrate`: applies pending schema migrations.
+//! - `schema`: `liberty migrate` applies pending schema migrations,
+//!   `liberty index create|list|drop` manages optional document indexes.
 //! - `seed`: `liberty seed`: a project, a dataset and an NDJSON import.
 //! - `import`: `liberty import`: a `sanity dataset export` archive into a
 //!   dataset, or `liberty import-check` for offline inspection (`liberty-import`).
@@ -28,9 +29,9 @@ pub(crate) mod import;
 pub(crate) mod import_compare;
 mod management;
 pub(crate) mod member;
-pub(crate) mod migrate;
 pub(crate) mod role;
 pub(crate) mod sanity;
+mod schema;
 pub(crate) mod seed;
 pub(crate) mod serve;
 pub(crate) mod shadow;
@@ -38,3 +39,4 @@ pub(crate) mod token;
 pub(crate) mod user;
 
 pub(crate) use management::{console, dataset, hooks, instance, keys, mcp, operator, org, project};
+pub(crate) use schema::{index, migrate};

@@ -12,7 +12,7 @@ use liberty_value::NumberText;
 
 use super::references::references;
 use super::round::round;
-use crate::eval::{Evaluator, Flow, text_bytes};
+use crate::eval::{Consumer, Evaluator, Flow, text_bytes};
 use crate::functions::{Call, Library, datetime};
 use crate::ir::Node;
 use crate::source::DocumentSource;
@@ -139,11 +139,12 @@ fn count<S: DocumentSource + ?Sized>(
     let mut n: u64 = 0;
     // A step per element (SEC-15), as `math::*` pays: the array may be a
     // value built once and counted per document.
-    let is_array = ev.each(node, call.scope, &mut |ev, _| {
+    let mut add = |ev: &mut Evaluator<'_, S>, _: Value| {
         ev.visit(1)?;
         n += 1;
         Ok(Flow::Continue(()))
-    })?;
+    };
+    let is_array = ev.each(node, call.scope, &mut add, Consumer::Whole)?;
     #[expect(clippy::cast_precision_loss, reason = "counts stay below 2^53")]
     let n = n as f64;
     Ok(if is_array {

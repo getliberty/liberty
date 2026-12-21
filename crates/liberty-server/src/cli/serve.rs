@@ -197,7 +197,7 @@ fn log_listening(
 
 /// The transport `config` sets, its certificate and key read now. Plain
 /// HTTP is logged once at info, pointing to what Studio needs instead
-/// (HTTP/2, which browsers speak only over TLS; decision 2026-12-06-native-tls-and-http2).
+/// (HTTP/2, which browsers speak only over TLS).
 fn transport(config: &ServeConfig) -> anyhow::Result<Transport> {
     let transport = config
         .tls
@@ -214,7 +214,8 @@ fn transport(config: &ServeConfig) -> anyhow::Result<Transport> {
     Ok(transport)
 }
 
-/// The API state over `store`: fails unless the schema is current, and
+/// The API state over `store`, reading the document indexes that exist:
+/// fails unless the schema is current, and
 /// upserts the dev project (idempotent) when one is configured.
 async fn start(
     config: &ServeConfig,
@@ -229,6 +230,10 @@ async fn start(
         .ensure_migrated()
         .await
         .context("the database schema is not current; run `liberty migrate`")?;
+    let store = store
+        .with_existing_indexes()
+        .await
+        .context("cannot read which document indexes exist")?;
     if let Some(project) = &dev.project {
         store
             .catalog()

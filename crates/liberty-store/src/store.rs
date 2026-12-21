@@ -19,7 +19,7 @@ use crate::log::Sequencer;
 use crate::manage::ManageCatalog;
 use crate::migrations;
 use crate::pool::{PRIMARY_POOL_NAME, PoolObserver, PoolStats, TrackedPool, pool_options, session};
-use crate::pushdown::{SortKeyIndexes, SqlPlanner};
+use crate::pushdown::{DocumentIndexes, SqlPlanner};
 use crate::seed::import;
 use crate::source::PgSource;
 use crate::write::{
@@ -121,13 +121,12 @@ impl Store {
         self.pool.stats()
     }
 
-    /// This store, ordering through the sort-key indexes of `indexes`
-    /// ([`index_ddl`](crate::index_ddl)), split ones in two branches.
-    /// Without it only the built-in indexes order (scan order, `_id`,
-    /// `_updatedAt` of one type), which is right for a database without
-    /// them.
+    /// This store, filtering and ordering through `indexes`, which exist
+    /// ([`Store::document_indexes`] reads them). Without it only the
+    /// built-in indexes serve (scan order, `_id`, `_type`, `_updatedAt`),
+    /// which is right for a database without them.
     #[must_use]
-    pub fn with_sort_key_indexes(mut self, indexes: SortKeyIndexes) -> Self {
+    pub fn with_indexes(mut self, indexes: impl Into<DocumentIndexes>) -> Self {
         self.planner = Arc::new(SqlPlanner::new(indexes));
         self
     }

@@ -121,10 +121,10 @@
 //! `NdjsonDocuments`, `NdjsonError`,
 //! `NdjsonErrorKind`, `read_ndjson`, `PgSource`, `PushdownPlanner`, `SqlPlanner`, `SqlPlan`,
 //! `ScanView`, `ScanExplain`, `ScanSummary`, `ScanSummaries`, `Coverage`, `Fallback`, `PlanMode`, `index_ddl`,
-//! `SortKeyIndex`, `SortKeyIndexes`,
+//! `SortKeyIndex`, `SortKeyIndexes`, `DocumentIndex`, `DocumentIndexes`, `InvalidDocumentIndex`,
 //! `overlay`, `present`, the commit API (`CommitRequest`, `CommitBody`,
 //! `MutationBatch`, `ActionBatch`, `ReleaseBatch`, `VariantBatch`, `Author`, `CommitMode`, `CommitOutcome`, `CommitReceipt`, `CommitError`,
-//! `InvalidWrite`, `WriteGrants`), the log (`Seq`, `LogEntry`, `LogDocument`, `LogWakes`, `LogWake`, `PresenceNotifications`, `PresenceNotification`, `apply_effect`, `effects_of`, `effects_value`; the change model listeners and webhooks share: `ChangedTxn`, `ChangedDoc`, `ChangeKind`, `Body`, `Bodies`, `Materializer`, `BodyCache`, `NoCache`, `COLD_BATCH`, `LogError`, `Corruption`), the history reads (`HistoryPoint`, `EventsRequest`,
+//! `InvalidWrite`, `WriteGrants`), the log (`Seq`, `LogEntry`, `LogRead`, `LogDocument`, `LogWakes`, `LogWake`, `PresenceNotifications`, `PresenceNotification`, `apply_effect`, `effects_of`, `effects_value`; the change model listeners and webhooks share: `ChangedTxn`, `ChangedDoc`, `ChangeKind`, `Body`, `Bodies`, `Materializer`, `BodyCache`, `NoCache`, `COLD_BATCH`, `LogError`, `Corruption`), the history reads (`HistoryPoint`, `EventsRequest`,
 //! `EventsPage`, `DocumentEvent`, `DocumentEventKind`, `PublishCause`,
 //! `ScheduleState`, `ReleaseActivityEvent`, `ReleaseActivityKind`, `ReleaseEventsCursor`,
 //! `ReleaseEventsCursorError`, `ReleaseEventsPage`, `ReleaseEventsRequest`, `SquashedDocument`, `squash_transactions`, `TransactionsRequest`,
@@ -158,6 +158,10 @@
     clippy::todo,
     clippy::unimplemented
 )]
+
+// Declared first, so every module below sees `column_text!`.
+#[macro_use]
+mod column_text;
 
 mod access;
 mod assets;
@@ -240,34 +244,27 @@ pub use liberty_mutate::ArrayKeys;
 pub use locks::LockClass;
 pub use log::{
     Bodies, Body, BodyCache, COLD_BATCH, ChangeKind, ChangedDoc, ChangedTxn, Corruption,
-    LogDocument, LogEntry, LogError, LogWake, LogWakes, Materializer, NoCache,
+    LogDocument, LogEntry, LogError, LogRead, LogWake, LogWakes, Materializer, NoCache,
     PresenceNotification, PresenceNotifications, Seq, SequencerSweeper, apply_effect, effects_of,
     effects_value,
 };
 pub use manage::{
     AccessRequestCreation, AccessRequestDraft, AccessRequestKind, AccessRequestLock,
-    AccessRequestStanding, AccessRequestStatus, AuditActivity, AuditActorKind, AuditCutoff,
-    AuditFrontEnd, AuditRecord, AuditRowOutcome, ChangedTenant, CorsGeneration, CorsOriginRow,
-    DEFAULT_DATASET_PURGE_BATCH, DatasetChange, DatasetPurgeOptions, DeployedGraphqlApi,
-    FirstMember, FirstOrigin, ForkDataset, ForkPoint, ForkedDataset, GraphqlApiRow,
-    InvitationAcceptance, InvitationDraft, InvitationInviter, InvitationIssue, Inviter,
-    LockedInvitation, LockedMember, LockedRobot, ManageCatalog, ManifestHeader, MemberRow,
-    MemberWrite, NewDataset, OrganizationChange, OrganizationDeleteBlocker, OrganizationDraft,
-    OrganizationGrant, OrganizationName, OrganizationRow, OrganizationStanding, ProjectCors,
-    ProjectDeleteBlocker, ProjectDraft, ProjectRobot, PurgeReport, RobotDraft, ScopeGrants,
-    ScopeIssuer, ScopedOrganization, ScopedProject, SealedChange, StoredAccessRequest,
-    StoredSettings, TenantScope, Visibility, WebhookRow, WebhookSettings,
-};
-pub use manage::{
-    AttemptFilter, AttemptRecord, ClaimedMessage, CursorLock, DeliveryHook, FailureReason, LogPage,
-    MessageStatus, NewMessage, NextState, StoredAttempt, StoredMessage, WebhookOutbox,
-};
-pub use manage::{
-    CappedCount, DatasetActivityRow, MemberCountRow, ProjectStorageRow, QueueHealthRow,
-    WebhookHealthRow,
-};
-pub use manage::{
-    KeyRecord, KeyRegistration, KeyRetirement, KeyRotation, KeyState, RewrapKeys, SealedRow,
+    AccessRequestStanding, AccessRequestStatus, AttemptFilter, AttemptRecord, AuditActivity,
+    AuditActorKind, AuditCutoff, AuditFrontEnd, AuditRecord, AuditRowOutcome, CappedCount,
+    ChangedTenant, ClaimedMessage, CorsGeneration, CorsOriginRow, CursorLock,
+    DEFAULT_DATASET_PURGE_BATCH, DatasetActivityRow, DatasetChange, DatasetPurgeOptions,
+    DeliveryHook, DeployedGraphqlApi, FailureReason, FirstMember, FirstOrigin, ForkDataset,
+    ForkPoint, ForkedDataset, GraphqlApiRow, InvitationAcceptance, InvitationDraft,
+    InvitationInviter, InvitationIssue, Inviter, KeyRecord, KeyRegistration, KeyRetirement,
+    KeyRotation, KeyState, LockedInvitation, LockedMember, LockedRobot, LogPage, ManageCatalog,
+    ManifestHeader, MemberCountRow, MemberRow, MemberWrite, MessageStatus, NewDataset, NewMessage,
+    NextState, OrganizationChange, OrganizationDeleteBlocker, OrganizationDraft, OrganizationGrant,
+    OrganizationName, OrganizationRow, OrganizationStanding, ProjectCors, ProjectDeleteBlocker,
+    ProjectDraft, ProjectRobot, ProjectStorageRow, PurgeReport, QueueHealthRow, RewrapKeys,
+    RobotDraft, ScopeGrants, ScopeIssuer, ScopedOrganization, ScopedProject, SealedChange,
+    SealedRow, StoredAccessRequest, StoredAttempt, StoredMessage, StoredSettings, TenantScope,
+    Visibility, WebhookHealthRow, WebhookOutbox, WebhookRow, WebhookSettings,
 };
 pub use mirror::{
     MirrorApplyOutcome, MirrorBaselineDoc, MirrorConfigRow, MirrorDaemonLease, MirrorOp,
@@ -278,8 +275,9 @@ pub use pool::{
     DbOperation, PRIMARY_POOL_NAME, PoolObserver, PoolStats, StatementEvent, StatementOutcome,
 };
 pub use pushdown::{
-    Coverage, Fallback, PlanMode, PushdownPlanner, ScanExplain, ScanSummaries, ScanSummary,
-    ScanView, SortKeyIndex, SortKeyIndexes, SqlPlan, SqlPlanner, index_ddl,
+    Coverage, DocumentIndex, DocumentIndexes, Fallback, InvalidDocumentIndex, PlanMode,
+    PushdownPlanner, ScanExplain, ScanSummaries, ScanSummary, ScanView, SortKeyIndex,
+    SortKeyIndexes, SqlPlan, SqlPlanner, index_ddl,
 };
 pub use release::{
     AllowAllScheduledPublish, PublishAuthorization, ReleaseSchedulerReport,

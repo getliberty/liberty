@@ -43,7 +43,10 @@ fn constraint_requests_system_groups(constraint: &Constraint) -> bool {
         Constraint::And(parts) | Constraint::Or(parts) => {
             parts.iter().any(constraint_requests_system_groups)
         }
-        Constraint::Compare { .. } | Constraint::Defined(_) | Constraint::Not(_) => false,
+        Constraint::Compare { .. }
+        | Constraint::Defined(_)
+        | Constraint::References(_)
+        | Constraint::Not(_) => false,
     }
 }
 

@@ -20,7 +20,8 @@ use sqlx::query::Query;
 
 use super::constraint_sql::{Pushed, push_all};
 use super::explain::{Coverage, has_residual};
-use super::order::{Order, SortKeyIndexes, index_driven, order_by, split_select};
+use super::indexes::DocumentIndexes;
+use super::order::{Order, index_driven, order_by, split_select};
 use super::slice::limit;
 use super::view::ScanView;
 
@@ -33,18 +34,19 @@ pub trait PushdownPlanner: fmt::Debug + Send + Sync {
 }
 
 /// The SQL planner (pushdown v1, see the crate's `pushdown` module).
-/// `SqlPlanner::default()` knows of no [`index_ddl`](super::index_ddl)
-/// index.
+/// `SqlPlanner::default()` knows of no optional index.
 #[derive(Debug, Clone, Default)]
 pub struct SqlPlanner {
-    indexes: SortKeyIndexes,
+    indexes: DocumentIndexes,
 }
 
 impl SqlPlanner {
-    /// A planner that orders through the indexes of `indexes`
-    /// ([`index_ddl`](super::index_ddl)), split ones in two branches.
-    pub fn new(indexes: SortKeyIndexes) -> Self {
-        Self { indexes }
+    /// A planner that filters and orders through `indexes`, split ones in
+    /// two branches.
+    pub fn new(indexes: impl Into<DocumentIndexes>) -> Self {
+        Self {
+            indexes: indexes.into(),
+        }
     }
 }
 
@@ -147,20 +149,27 @@ impl PushdownPlanner for SqlPlanner {
             };
         }
         let from = candidates.sql;
-        let (filter, exact) = match push_all(&request.constraints, view, &mut binds) {
+        let (mut filter, exact) = match push_all(&request.constraints, view, &mut binds) {
             Pushed::Exact { sql, .. } => (format!(" AND ({sql})"), true),
             Pushed::Superset(Some(sql)) => (format!(" AND ({sql})"), false),
             Pushed::Superset(None) => (String::new(), false),
         };
+        self.indexes
+            .narrow(&mut filter, &request.constraints, view, &mut binds);
         let filtered = exact && !has_residual(request);
-        let order = order_by(&request.order, view)
-            .filter(|_| index_driven(&request.order, &request.constraints, &self.indexes));
+        let order = order_by(&request.order, view).filter(|_| {
+            index_driven(
+                &request.order,
+                &request.constraints,
+                &self.indexes.sort_keys,
+            )
+        });
         let ordered = order.is_some();
         let order = order.unwrap_or_else(|| Order::scan(view));
         let split = request
             .order
             .first()
-            .is_some_and(|key| self.indexes.serve(key, &request.constraints));
+            .is_some_and(|key| self.indexes.sort_keys.serve(key, &request.constraints));
         let mut sql = match &order.long_key {
             Some(operand) if split => split_select(&from, &filter, &order.terms, operand),
             _ => select(&from, &filter, &order.sql()),

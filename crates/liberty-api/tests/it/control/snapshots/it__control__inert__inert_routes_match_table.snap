@@ -36,9 +36,36 @@ expression: answers
     "body": null
   },
   {
+    "request": "GET /v2025-02-19/journey/content-releases",
+    "status": 200,
+    "body": null
+  },
+  {
+    "request": "GET /v2025-02-19/journey/scheduled-drafts",
+    "status": 200,
+    "body": null
+  },
+  {
+    "request": "GET /v2025-02-19/journey/tasks",
+    "status": 200,
+    "body": null
+  },
+  {
+    "request": "GET /v2025-02-19/journey/comments",
+    "status": 200,
+    "body": null
+  },
+  {
     "request": "GET /v2025-02-19/help",
     "status": 200,
     "body": {}
+  },
+  {
+    "request": "GET /vX/projects/p1/applications?type=studio&limit=none",
+    "status": 200,
+    "body": {
+      "data": []
+    }
   },
   {
     "request": "GET /v2025-02-19/projects/p1/user-applications",

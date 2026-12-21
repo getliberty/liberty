@@ -9,9 +9,6 @@ use super::model::SpecModel;
 use super::revision::SchemaRevision;
 use crate::error::SpecError;
 
-/// The only generation Liberty serves (plan Q19).
-const GENERATION: &str = "gen3";
-
 /// A parsed gen3 deploy specification. The text is kept byte for byte as
 /// sent (what is stored and listed); the model is what the schema is built
 /// from.
@@ -23,6 +20,9 @@ pub struct ApiSpec {
 }
 
 impl ApiSpec {
+    /// The only generation Liberty deploys and serves (plan Q19).
+    pub const GENERATION: &str = "gen3";
+
     /// Parses `text`, refusing a specification over
     /// `limits.max_spec_bytes`, one that is not a
     /// `GeneratedApiSpecification`, or one of another generation than gen3.
@@ -38,7 +38,7 @@ impl ApiSpec {
             column: e.column(),
             problem: e.to_string(),
         })?;
-        if model.generation != GENERATION {
+        if model.generation != Self::GENERATION {
             return Err(SpecError::Generation {
                 found: model.generation,
             });

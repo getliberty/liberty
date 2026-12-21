@@ -7,9 +7,10 @@
 //! call answers, that is after the commit.
 
 use futures_util::future::BoxFuture;
+use liberty_graphql::ApiSpec;
 use liberty_store::ManageCatalog;
 
-use super::{Api, Deploy, GENERATION, located, scope_of};
+use super::{Api, Deploy, located, scope_of};
 use crate::audit::{Change, Subject};
 use crate::error::{Result, ValidationError};
 use crate::service::{Applied, Call, Handler, ManageTx, Validate, target_gone};
@@ -51,7 +52,7 @@ impl Handler for Deploy {
                 call.scope(),
                 &scope,
                 &self.tag,
-                GENERATION,
+                ApiSpec::GENERATION,
                 self.enable_playground,
                 self.schema.raw(),
             )

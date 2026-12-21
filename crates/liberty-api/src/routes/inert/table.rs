@@ -94,7 +94,17 @@ pub(crate) const ROWS: &[InertRow] = &[
     // INV#35: announcements, free trial, help.
     get("/{version}/journey/announcements", Answer::Json("[]")),
     get("/{version}/journey/trial", Answer::Json("null")),
+    // Studio 7 useUpsellData: this instance has no hosted upgrade offers.
+    get("/{version}/journey/content-releases", Answer::Json("null")),
+    get("/{version}/journey/scheduled-drafts", Answer::Json("null")),
+    get("/{version}/journey/tasks", Answer::Json("null")),
+    get("/{version}/journey/comments", Answer::Json("null")),
     get("/{version}/help", Answer::Json("{}")),
+    // Studio 7 useStudioAppIdStore maps the data array to hosted Studio URLs.
+    get(
+        "/{version}/projects/{project}/applications",
+        Answer::Json(r#"{"data":[]}"#),
+    ),
     // INV#33: deployed applications and the live manifest.
     get(
         "/{version}/projects/{project}/user-applications",
@@ -134,8 +144,7 @@ pub(crate) const ROWS: &[InertRow] = &[
     get("/{version}/descriptors/{*rest}", Answer::NotFound),
     // The `@sanity/client` resources other than a dataset
     // (`resourceDataBase` in its `data/dataMethods.ts`, including
-    // Studio's Media Library): none is hosted here (decision
-    // `2026-12-18-unhosted-client-resources`).
+    // Studio's Media Library): none is hosted here.
     missing(
         "/{version}/media-libraries/{*rest}",
         NotFoundKind::MediaLibrary,

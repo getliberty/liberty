@@ -13,7 +13,12 @@ const CASES: &[(&str, &str)] = &[
     ("POST", "/v2025-02-19/intake/feedback"),
     ("GET", "/v2025-02-19/journey/announcements"),
     ("GET", "/v2025-02-19/journey/trial"),
+    ("GET", "/v2025-02-19/journey/content-releases"),
+    ("GET", "/v2025-02-19/journey/scheduled-drafts"),
+    ("GET", "/v2025-02-19/journey/tasks"),
+    ("GET", "/v2025-02-19/journey/comments"),
     ("GET", "/v2025-02-19/help"),
+    ("GET", "/vX/projects/p1/applications?type=studio&limit=none"),
     ("GET", "/v2025-02-19/projects/p1/user-applications"),
     (
         "GET",
@@ -121,6 +126,8 @@ async fn inert_routes_answer_their_method_only() {
         ("DELETE", "/v2025-02-19/help"),
         ("GET", "/v2025-02-19/intake/batch"),
         ("PUT", "/v2025-02-19/projects/p1/user-applications"),
+        ("POST", "/vX/projects/p1/applications"),
+        ("POST", "/v2025-02-19/journey/comments"),
     ] {
         let response = server.request(method, HOST, path, &[BEARER]).await;
         assert_eq!(

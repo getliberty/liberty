@@ -26,7 +26,7 @@ fn fixture_set_is_complete() {
 /// `{"a", "\u{FFFF}", "\u{1F600}"}`, which is U+FFFF in byte order but the
 /// emoji in UTF-16 order. (The preceding example mixes the same keys, but its
 /// Go patches only address field 0, `"a"`, which both orders agree on.)
-const GO_FORWARD_NOT_MENDOZA_JS_COMPATIBLE: &[&str] = &["openlake extra 12"];
+const GO_FORWARD_NOT_MENDOZA_JS_COMPATIBLE: &[&str] = &["liberty extra 12"];
 
 #[test]
 fn go_patches_apply_to_the_expected_documents() {

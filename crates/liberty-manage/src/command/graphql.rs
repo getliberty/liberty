@@ -23,9 +23,6 @@ pub use spec::Specification;
 use crate::audit::Fields;
 use crate::service::{Call, ManageTx, ReadCommand};
 
-/// The one API generation Liberty deploys and serves (plan Q19).
-const GENERATION: &str = "gen3";
-
 /// `graphql.list`: the deployed APIs of a project.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

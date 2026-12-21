@@ -1,5 +1,5 @@
-//! Webhook delivery (decision `2026-12-17-webhook-delivery`): two
-//! periodic workers over the store's outbox (`WebhookOutbox`).
+//! Webhook delivery: two periodic workers over the store's outbox
+//! (`WebhookOutbox`).
 //!
 //! - `enqueue`: [`WebhookEnqueue`], the committed transaction log turned
 //!   into messages, per dataset, behind a cursor.
@@ -21,6 +21,7 @@
 mod deliver;
 mod enqueue;
 mod evaluate;
+mod failures;
 mod profiles;
 mod request;
 mod rows;

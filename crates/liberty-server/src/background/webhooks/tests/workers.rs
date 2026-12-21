@@ -26,8 +26,17 @@ pub(super) struct Workers {
 }
 
 impl Workers {
-    /// One enqueue pass and one delivery pass; whether either has more.
+    /// One enqueue pass and one delivery pass, its attempts finished;
+    /// whether either has more.
     pub(super) async fn pass(&mut self) -> bool {
+        let more = self.step().await;
+        self.deliver.drain().await.expect("the attempts in flight");
+        more
+    }
+
+    /// One enqueue pass and one delivery pass, as a node runs them: slow
+    /// attempts stay in flight.
+    pub(super) async fn step(&mut self) -> bool {
         let enqueued = self.enqueue.tick().await.expect("enqueue pass");
         let delivered = self.deliver.tick().await.expect("delivery pass");
         enqueued == TickOutcome::MoreWork || delivered == TickOutcome::MoreWork

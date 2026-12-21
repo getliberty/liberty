@@ -2,9 +2,11 @@
 //! head of each hook's queue only, leased: one request in flight per hook,
 //! so a hook receives its messages in order), sends each once through the
 //! [`Transport`], records the attempt and moves the message on by the
-//! [`RetryPolicy`]. At most `in_flight` requests at once per node; a pass
-//! ends when its requests have, so shutdown waits for them (each bounded
-//! by the request timeout). Each pass also cancels the messages of
+//! [`RetryPolicy`]. At most `in_flight` requests at once per node, carried
+//! from pass to pass: a pass fills the free slots and ends when a request
+//! does, so a receiver that never answers holds its own slot and nobody
+//! else's. Shutdown waits for the requests in flight (each bounded by the
+//! request timeout). Once per poll a pass also cancels the messages of
 //! disabled or deleted hooks and deletes finished messages past their
 //! retention.
 //!
@@ -17,12 +19,13 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use liberty_core::{Clock, ClockError, WebhookLimits};
+use liberty_core::{Clock, WebhookLimits};
 use liberty_manage::webhook::{HookProfile, NetworkPolicy, Outcome, RetryPolicy, stored_policy};
-use liberty_store::{AttemptRecord, ClaimedMessage, NextState, StoreError, WebhookOutbox};
+use liberty_store::{AttemptRecord, ClaimedMessage, NextState, WebhookOutbox};
 use tokio::task::JoinSet;
 
 use super::super::{PeriodicTask, TickOutcome, WorkerKind, WorkerMetrics};
+use super::failures::{DeliveryError, Failures};
 use super::profiles::{Profiles, unopened};
 use super::request;
 use super::transport::{Attempt, Transport};
@@ -39,17 +42,10 @@ pub(crate) struct WebhookDelivery {
     token: String,
     /// Records each attempt (`None`: metrics are not exported).
     metrics: Option<WorkerMetrics>,
-}
-
-/// Why a pass failed.
-#[derive(Debug, thiserror::Error)]
-pub(crate) enum DeliveryError {
-    #[error(transparent)]
-    Store(#[from] StoreError),
-    #[error(transparent)]
-    Clock(#[from] ClockError),
-    #[error("a webhook attempt task failed: {0}")]
-    Task(#[from] tokio::task::JoinError),
+    /// The requests in flight, at most `limits.in_flight`.
+    attempts: JoinSet<Result<(), DeliveryError>>,
+    /// When the queue is swept next (canceled, pruned).
+    sweep_at: Instant,
 }
 
 /// One claimed message, ready to send.
@@ -76,7 +72,76 @@ impl WebhookDelivery {
             clock,
             token: uuid::Uuid::now_v7().to_string(),
             metrics,
+            attempts: JoinSet::new(),
+            sweep_at: Instant::now(),
         }
+    }
+
+    /// Cancels and prunes, once per poll however often passes run.
+    async fn sweep(&mut self) -> Result<(), DeliveryError> {
+        if Instant::now() < self.sweep_at {
+            return Ok(());
+        }
+        self.outbox.cancel_inactive().await?;
+        let limits = &self.limits;
+        self.outbox
+            .prune(limits.retention, limits.prune_batch)
+            .await?;
+        self.sweep_at = Instant::now() + limits.poll;
+        Ok(())
+    }
+
+    /// Claims a due message for each free slot and starts its attempt;
+    /// whether it claimed any. A message that cannot be prepared never
+    /// keeps the others from starting.
+    async fn fill(&mut self, failures: &mut Failures) -> Result<bool, DeliveryError> {
+        let Ok(in_flight) = u32::try_from(self.attempts.len()) else {
+            return Ok(false);
+        };
+        let free = self.limits.in_flight.saturating_sub(in_flight);
+        if free == 0 {
+            return Ok(false);
+        }
+        // Read before claiming: a pass that fails here holds no lease.
+        let policy = stored_policy(self.outbox.allowed_networks().await?)?;
+        let lease = self.limits.lease;
+        let claimed = self.outbox.claim(&self.token, free, lease).await?;
+        if claimed.is_empty() {
+            return Ok(false);
+        }
+        let shared = Arc::new(Shared {
+            outbox: self.outbox.clone(),
+            transport: self.transport.clone(),
+            policy,
+            retry: self.retry,
+            clock: Arc::clone(&self.clock),
+            token: self.token.clone(),
+            metrics: self.metrics.clone(),
+        });
+        for message in claimed {
+            match self.prepare(message).await {
+                Ok(Some(ready)) => {
+                    self.attempts.spawn(attempt(ready, Arc::clone(&shared)));
+                }
+                Ok(None) => {}
+                Err(error) => failures.push(error),
+            }
+        }
+        Ok(true)
+    }
+
+    /// Waits until an attempt ends, at most one poll (a message may have
+    /// come due for a free slot), and takes every one that has.
+    async fn reap(&mut self, failures: &mut Failures) {
+        let ended = tokio::select! {
+            ended = self.attempts.join_next() => ended,
+            () = tokio::time::sleep(self.limits.poll) => None,
+        };
+        let more = std::iter::from_fn(|| self.attempts.try_join_next());
+        ended
+            .into_iter()
+            .chain(more)
+            .for_each(|e| failures.joined(e));
     }
 
     /// The hook of `message`, opened; `None` when the message is settled
@@ -166,7 +231,7 @@ async fn settle(
     Ok(())
 }
 
-/// What every attempt of one pass shares.
+/// What the attempts one pass starts share.
 struct Shared {
     outbox: WebhookOutbox,
     transport: Transport,
@@ -189,67 +254,25 @@ impl PeriodicTask for WebhookDelivery {
     }
 
     async fn tick(&mut self) -> Result<TickOutcome, DeliveryError> {
-        self.outbox.cancel_inactive().await?;
-        let limits = &self.limits;
-        self.outbox
-            .prune(limits.retention, limits.prune_batch)
-            .await?;
-        // Read before claiming: a pass that fails here holds no lease.
-        let policy = stored_policy(self.outbox.allowed_networks().await?)?;
-        let claimed = self
-            .outbox
-            .claim(&self.token, limits.in_flight, limits.lease)
-            .await?;
-        if claimed.is_empty() {
-            return Ok(TickOutcome::Idle);
+        let mut failures = Failures::default();
+        self.sweep().await?;
+        let claimed = self.fill(&mut failures).await?;
+        let working = !self.attempts.is_empty();
+        if working {
+            self.reap(&mut failures).await;
         }
-        let full = u64::try_from(claimed.len()).is_ok_and(|n| n >= u64::from(limits.in_flight));
-        let shared = Arc::new(Shared {
-            outbox: self.outbox.clone(),
-            transport: self.transport.clone(),
-            policy,
-            retry: self.retry,
-            clock: Arc::clone(&self.clock),
-            token: self.token.clone(),
-            metrics: self.metrics.clone(),
-        });
-        // A message that cannot be prepared never cuts the attempts already
-        // in flight short: every one is awaited (dropping the set would
-        // abort them mid-request, leaving their leases to expire).
-        let mut attempts = JoinSet::new();
-        let mut failed = None;
-        for message in claimed {
-            match self.prepare(message).await {
-                Ok(Some(ready)) => {
-                    attempts.spawn(attempt(ready, Arc::clone(&shared)));
-                }
-                Ok(None) => {}
-                Err(error) => first_failure(&mut failed, error),
-            }
-        }
-        while let Some(joined) = attempts.join_next().await {
-            if let Err(error) = joined.map_err(DeliveryError::from).and_then(|done| done) {
-                first_failure(&mut failed, error);
-            }
-        }
-        match failed {
+        match failures.first {
             Some(error) => Err(error),
-            None if full => Ok(TickOutcome::MoreWork),
+            None if claimed || working => Ok(TickOutcome::MoreWork),
             None => Ok(TickOutcome::Idle),
         }
     }
-}
 
-/// Keeps the first failure of a pass, which ends it once every attempt is
-/// done; any later one is logged here.
-fn first_failure(failed: &mut Option<DeliveryError>, error: DeliveryError) {
-    if failed.is_some() {
-        tracing::error!(
-            liberty.worker = %WorkerKind::WEBHOOK_DELIVERY,
-            %error,
-            "a webhook message could not be prepared or its attempt recorded"
-        );
-    } else {
-        *failed = Some(error);
+    async fn drain(&mut self) -> Result<(), DeliveryError> {
+        let mut failures = Failures::default();
+        while let Some(ended) = self.attempts.join_next().await {
+            failures.joined(ended);
+        }
+        failures.first.map_or(Ok(()), Err)
     }
 }

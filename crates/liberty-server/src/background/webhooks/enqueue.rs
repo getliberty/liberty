@@ -100,7 +100,7 @@ impl WebhookEnqueue {
         let per_pass = self.limits.transactions_per_pass;
         // Gap-free: the cursor never moves past a position it did not
         // read, except one history retention deleted.
-        let entries = match self.store.follow_log(ds, cursor.seq(), per_pass).await {
+        let page = match self.store.follow_log(ds, cursor.seq(), per_pass).await {
             Err(LogError::Pruned { after, through }) => {
                 pruned(ds, after, through);
                 cursor.commit(Seq::from(through)).await?;
@@ -108,7 +108,7 @@ impl WebhookEnqueue {
             }
             read => read?,
         };
-        let Some(last) = entries.last().map(|entry| entry.seq) else {
+        let Some(last) = page.last().map(|entry| entry.seq) else {
             // Touching the cursor rotates the dataset to the back of the
             // visit order.
             let at = cursor.seq();
@@ -118,9 +118,8 @@ impl WebhookEnqueue {
         let hooks = self.hooks(ds).await?;
         // Each transaction is read once: no document cache (`NoCache`).
         let bodies = Materializer::new(self.store.clone(), ds.clone(), Arc::new(NoCache));
-        let read = entries.len();
         let mut rows = Rows::default();
-        for entry in entries {
+        for entry in page.entries {
             let txn = Arc::new(ChangedTxn::decode(entry)?);
             self.transaction((ds, &bodies), &txn, &hooks, &mut rows)
                 .await?;
@@ -128,7 +127,7 @@ impl WebhookEnqueue {
         let mut cursor = cursor;
         cursor.enqueue(&rows.messages()).await?;
         cursor.commit(last).await?;
-        Ok(u64::try_from(read).is_ok_and(|read| read >= u64::from(per_pass)))
+        Ok(page.more)
     }
 
     /// The enabled hooks of `ds`: opened, or (one failing never holds the

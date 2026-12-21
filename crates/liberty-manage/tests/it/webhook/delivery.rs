@@ -8,8 +8,8 @@ use super::{base, config, doc, id, millis};
 
 #[test]
 fn signature_matches_sanity_webhook_package_vector() {
-    // MGMT-R §5.1: computed with `@sanity/webhook` 4.0.4's own
-    // `encodeSignatureHeader`, which its `isValidSignature` accepts.
+    // MGMT-R §5.1: the construction of `@sanity/webhook` 4.0.4's
+    // `encodeSignatureHeader`, computed for this input with Node's `crypto`.
     let hook = config(
         json!({"dataset": "*", "url": "https://a.example", "apiVersion": "v1",
         "rule": {"on": ["create"]}, "secret": "liberty-test-secret"}),
@@ -23,7 +23,7 @@ fn signature_matches_sanity_webhook_package_vector() {
         .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(
         header.to_str().ok(),
-        Some("t=1700000000000,v1=c20BZLp1rRsiuy60Kmcczb0e1DoVBzllZqJ61uY1zEE")
+        Some("t=1700000000000,v1=iAxsUD8XANk0Q5B7DndTftIhJuBEylPaIn-Zs1kfGP0")
     );
     assert!(header.is_sensitive());
 }

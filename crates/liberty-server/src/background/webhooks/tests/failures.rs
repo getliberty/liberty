@@ -246,3 +246,32 @@ async fn the_cursor_goes_on_after_transactions_retention_pruned(
     assert_eq!(cursor(&lake).await, at + 3);
     assert_eq!(messages(&lake, &hook).await.len(), 2, "t1 and t4");
 }
+
+/// A message that can never be read fails by itself: the other hooks'
+/// messages of the same claim are sent.
+#[sqlx::test(migrations = false)]
+async fn an_unreadable_message_fails_alone(pool: PgPoolOptions, connect: PgConnectOptions) {
+    let lake = Lake::new(pool, connect).await;
+    lake.resolver.answer(&["8.8.8.8".parse().expect("address")]);
+    let broken = lake
+        .hook(json!({"name": "one", "url": "http://hooks.test/a"}))
+        .await;
+    let sound = lake
+        .hook(json!({"name": "two", "url": "http://hooks.test/b"}))
+        .await;
+    let mut node = lake.workers();
+    lake.commit("t1", create("a", "post", "A")).await;
+    node.enqueue.tick().await.expect("enqueue");
+    lake.execute(
+        "UPDATE webhook_messages SET dataset_name = 'Not A Dataset' WHERE webhook_id = $1",
+        &broken,
+    )
+    .await;
+    let outbox = lake.store.webhook_outbox();
+    let lease = Duration::from_secs(60);
+    let claimed = outbox.claim("this", 16, lease).await.expect("claim");
+    let hooks: Vec<_> = claimed.iter().map(|m| m.webhook.to_string()).collect();
+    assert_eq!(hooks, [sound.to_string()]);
+    let again = outbox.claim("other", 16, lease).await.expect("claim");
+    assert!(again.is_empty(), "settled, not leased: {again:?}");
+}

@@ -29,7 +29,8 @@ fn signature(secret: &str, millis: &str, body: &[u8]) -> String {
 
 #[test]
 fn the_independent_signature_matches_the_sanity_webhook_vector() {
-    // `@sanity/webhook` 4.0.4's `encodeSignatureHeader` for this input.
+    // The construction of `@sanity/webhook` 4.0.4's `encodeSignatureHeader`,
+    // computed for this input with Node's `crypto`.
     let header = signature(
         SECRET,
         "1700000000000",
@@ -37,7 +38,7 @@ fn the_independent_signature_matches_the_sanity_webhook_vector() {
     );
     assert_eq!(
         header,
-        "t=1700000000000,v1=c20BZLp1rRsiuy60Kmcczb0e1DoVBzllZqJ61uY1zEE"
+        "t=1700000000000,v1=iAxsUD8XANk0Q5B7DndTftIhJuBEylPaIn-Zs1kfGP0"
     );
 }
 

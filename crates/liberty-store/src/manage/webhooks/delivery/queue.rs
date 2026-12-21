@@ -113,7 +113,8 @@ impl TryFrom<ClaimedRow> for ClaimedMessage {
 impl WebhookOutbox {
     /// Claims at most `limit` due heads of distinct hooks' queues, leasing
     /// each to `token` for `lease`. O(unfinished messages) to find the
-    /// heads (`webhook_messages_pending`), then one row each.
+    /// heads (`webhook_messages_pending`), then one row each. A message
+    /// that cannot be read fails for good and is not returned.
     pub async fn claim(
         &self,
         token: &str,
@@ -156,7 +157,20 @@ impl WebhookOutbox {
         )
         .fetch_all(&self.pool)
         .await?;
-        rows.into_iter().map(ClaimedMessage::try_from).collect()
+        let mut claimed = Vec::with_capacity(rows.len());
+        for row in rows {
+            let id = row.message_id.clone();
+            match ClaimedMessage::try_from(row) {
+                Ok(message) => claimed.push(message),
+                // Reading it again gives the same answer: it must not hold
+                // up its hook, nor the other messages of this claim.
+                Err(error) => {
+                    tracing::error!(message = %id, %error, "an unreadable webhook message failed");
+                    self.finish(&id, token, None, NextState::Failed).await?;
+                }
+            }
+        }
+        Ok(claimed)
     }
 
     /// Records `attempt` (when one was made) and moves message `id` to

@@ -10,7 +10,7 @@
 //! - `fires`: what fires, with which headers and body (signature,
 //!   filter, projection, update, delete, work counts).
 //! - `retries`: retry with the same key, giving up, the log reads.
-//! - `network`: DNS rebinding and redirects.
+//! - `network`: DNS rebinding and redirects, a receiver that never answers.
 //! - `nodes`: restart, two workers on one database, order per hook; races
 //!   (a hook created while transactions commit, one request in flight per
 //!   hook, a cursor two nodes reach at once).
@@ -18,7 +18,7 @@
 //! - `matching`: over random transactions, a hook fires exactly where a
 //!   listener with the same filter sees the change (one change model).
 //! - `failures`: a hook that does not open, a rule over its budget, a
-//!   failed hook read beside attempts in flight.
+//!   failed hook read beside attempts in flight, an unreadable message.
 
 mod failures;
 mod fires;

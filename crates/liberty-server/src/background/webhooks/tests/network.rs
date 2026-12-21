@@ -6,8 +6,10 @@
 use serde_json::json;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use std::net::{IpAddr, Ipv4Addr};
+use std::time::Duration;
 
 use http::StatusCode;
+use liberty_core::WebhookLimits;
 use liberty_manage::hooks::Attempts;
 
 use super::harness::*;
@@ -78,4 +80,33 @@ async fn a_redirect_is_not_followed(pool: PgPoolOptions, connect: PgConnectOptio
         "the redirect was not followed"
     );
     assert_eq!(messages(&lake, &hook).await, [("failure".to_owned(), 1)]);
+}
+
+/// One receiver that never answers holds one slot, not the pass: other
+/// hooks, and the next messages of the same fast hook, go on meanwhile.
+#[sqlx::test(migrations = false)]
+async fn a_slow_receiver_delays_no_other_hook(pool: PgPoolOptions, connect: PgConnectOptions) {
+    let lake = Lake::new(pool, connect).await;
+    lake.allow(LOOPBACK).await;
+    lake.resolver.answer(&["8.8.8.8".parse().expect("address")]);
+    let receiver = Receiver::start(Vec::new()).await;
+    lake.hook(json!({"name": "slow", "url": "http://hooks.test/a"}))
+        .await;
+    let fast = lake
+        .hook(json!({"name": "fast", "url": receiver.url("/fast")}))
+        .await;
+    for id in ["a", "b", "c"] {
+        lake.commit(id, create(id, "post", id)).await;
+    }
+    // The slow hook's host never resolves while this is held.
+    let _held = lake.resolver.gate.write().await;
+    let mut node = lake.workers_with(WebhookLimits::DEFAULT, None);
+    let all_fast = async {
+        while messages(&lake, &fast).await != vec![("success".to_owned(), 0); 3] {
+            node.step().await;
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(10), all_fast)
+        .await
+        .expect("the fast hook does not wait for the slow one");
 }

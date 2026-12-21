@@ -68,6 +68,12 @@ pub(crate) trait PeriodicTask: Send {
     fn kind(&self) -> WorkerKind;
     fn period(&self) -> Duration;
     fn tick(&mut self) -> impl Future<Output = Result<TickOutcome, Self::Error>> + Send;
+
+    /// Finishes what the task still runs between ticks: called once, after
+    /// the last tick. Most tasks finish within each tick.
+    fn drain(&mut self) -> impl Future<Output = Result<(), Self::Error>> + Send {
+        async { Ok(()) }
+    }
 }
 
 /// A rate-limited batch pass: one bounded batch per [`Self::BATCH_PERIOD`]
@@ -191,6 +197,9 @@ pub(super) async fn run_periodic_with_backoff<T: PeriodicTask, S: JitterSource>(
         }
     }
 
+    if let Err(error) = task.drain().await {
+        tracing::error!(liberty.worker = %kind, %error, "background worker failed as it stopped");
+    }
     tracing::info!(liberty.worker = %kind, "background worker stopped");
 }
 

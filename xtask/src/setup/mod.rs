@@ -33,6 +33,7 @@ mod user_tools;
 
 pub(crate) use command::Step;
 pub use command::{Args, report_postgres_config, run, services_up};
+pub(crate) use dev_password::demo_password;
 pub(crate) use node::{PREVIEW_IFRAME_DIST, ensure_preview_iframe_build};
 pub(crate) use pinned::{CARGO_MUTANTS, JSCPD, installed as installed_tool};
 pub use services::psql;

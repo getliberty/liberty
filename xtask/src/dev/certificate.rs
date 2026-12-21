@@ -1,8 +1,7 @@
 //! The dev server's TLS certificate, issued by `mkcert` (an external dev
 //! tool, not a dependency): `cargo xtask dev` serves the API over TLS so
-//! the browser speaks HTTP/2 to it (decision
-//! 2026-12-06-native-tls-and-http2), and mkcert's local CA is one the
-//! browser already trusts, without flags.
+//! the browser speaks HTTP/2 to it, and mkcert's local CA is one the browser
+//! already trusts, without flags.
 //!
 //! Each run issues a fresh certificate for `localhost`, the dev project's
 //! host (`<project>.localhost`: browsers do not accept a `*.localhost`
@@ -53,6 +52,11 @@ impl DevCertificate {
             ("LIBERTY_TLS_KEY", self.key.to_string()),
         ]
     }
+}
+
+/// Check for the public CA certificate without issuing a leaf or reading a key.
+pub(super) fn has_local_ca() -> bool {
+    ca_root(MKCERT.as_ref()).is_ok_and(|dir| dir.join(ROOT_CA).is_file())
 }
 
 /// Issues the dev certificate into `<target>/dev-tls/`.

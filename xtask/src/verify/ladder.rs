@@ -94,8 +94,10 @@ fn run_stage(
                     .map(|r| own_suite(runner.id(), r))
                     .filter(|r| is_selected(&filter, r));
                 let kept: Vec<CaseResult> = match &selection.cases {
-                    Some(cases) => listed(runner.id(), cases, own),
-                    None => own.collect(),
+                    Some(cases) if !cases.replay || !filter.is_all() => {
+                        listed(runner.id(), cases, own)
+                    }
+                    _ => own.collect(),
                 };
                 retain_timings(&mut timings, run.timings, &kept);
                 results.extend(kept);
@@ -138,7 +140,15 @@ pub(super) fn run_info(selection: Selection, base: Option<GitRev>, reports: usiz
         stages: selection.stages,
         suite: selection.suite,
         filter: selection.filter.describe(),
-        cases_from: selection.cases.map(|cases| cases.path),
+        replay: selection
+            .cases
+            .as_ref()
+            .filter(|c| c.replay)
+            .map(|c| c.ids.clone()),
+        cases_from: selection
+            .cases
+            .filter(|c| !c.replay)
+            .map(|cases| cases.path),
         base,
     }
 }
@@ -146,7 +156,8 @@ pub(super) fn run_info(selection: Selection, base: Option<GitRev>, reports: usiz
 /// The filter `runner` gets: the selection's (`--filter` and the exact
 /// `--cases-from` ids), or none for a runner that cannot filter.
 fn runner_filter(runner: &dyn Suite, selection: &Selection) -> Filter {
-    if runner.filterable() {
+    let replay = selection.cases.as_ref().is_some_and(|cases| cases.replay);
+    if runner.filterable() && !(replay && runner.id() == super::unit::SUITE) {
         selection.filter.clone()
     } else {
         Filter::all()
@@ -326,6 +337,7 @@ mod tests {
     #[test]
     fn cases_from_selects_listed_cases_and_errors_on_unknown_ones() {
         let cases = super::CaseSet {
+            replay: false,
             path: "brief.cases".into(),
             ids: ["fixed:a", "fixed:gone"]
                 .iter()
@@ -498,6 +510,7 @@ mod tests {
         );
 
         let cases = super::CaseSet {
+            replay: false,
             path: "brief.cases".into(),
             ids: [a.clone()].into_iter().collect(),
         };

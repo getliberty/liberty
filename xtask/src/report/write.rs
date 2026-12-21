@@ -51,6 +51,9 @@ pub struct RunInfo {
     pub filter: Option<String>,
     /// `--cases-from`, when only the cases listed in that file ran.
     pub cases_from: Option<Utf8PathBuf>,
+    /// Unexpected case ids that prompted a `--failed` replay.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub replay: Option<std::collections::BTreeSet<super::CaseId>>,
     /// `--base`, the revision tidy compared the expectations against.
     pub base: Option<crate::tidy::GitRev>,
     /// Every selected stage ran, with every suite and every case.

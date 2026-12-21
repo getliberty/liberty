@@ -27,6 +27,16 @@ pub struct Args {
     /// `deploy/dev/devenv.toml` is touched.
     #[arg(long)]
     fresh: bool,
+    #[command(flatten)]
+    target: Target,
+}
+
+#[derive(Debug, clap::Args)]
+#[group(multiple = false)]
+struct Target {
+    /// Start a temporary Console with sample posts and authors, without Studio.
+    #[arg(long, conflicts_with = "fresh")]
+    demo: bool,
     /// Run the admin Console against an isolated, temporary test database instead of Studio.
     #[arg(long, conflicts_with = "fresh")]
     console: bool,
@@ -55,7 +65,7 @@ pub fn run(
     Args {
         release,
         fresh,
-        console,
+        target,
     }: Args,
 ) -> anyhow::Result<()> {
     let mode = if release { Mode::Release } else { Mode::Dev };
@@ -67,8 +77,8 @@ pub fn run(
     let root = workspace::root()?;
     let env = DevEnv::load()?;
     let runtime = tokio::runtime::Runtime::new().context("starting the Tokio runtime")?;
-    if console {
-        return runtime.block_on(super::console::run(&root, &env, mode));
+    if target.console || target.demo {
+        return runtime.block_on(super::console::run(&root, &env, mode, target.demo));
     }
     runtime.block_on(refuse_taken_ports(&env))?;
     setup::services_up(&root)?;

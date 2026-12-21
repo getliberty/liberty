@@ -55,7 +55,17 @@ impl Ports {
     }
 }
 
-pub(super) async fn run(root: &Utf8Path, env: &DevEnv, mode: Mode) -> anyhow::Result<()> {
+/// Check both local listeners without starting the Console.
+pub(super) async fn check_console_ports(env: &DevEnv) -> anyhow::Result<()> {
+    Ports::new(env)?.check().await
+}
+
+pub(super) async fn run(
+    root: &Utf8Path,
+    env: &DevEnv,
+    mode: Mode,
+    demo: bool,
+) -> anyhow::Result<()> {
     ensure!(
         std::env::var_os(testdb::EXTERNAL_URL_ENV).is_none(),
         "unset {} for the local Console demo",
@@ -65,6 +75,10 @@ pub(super) async fn run(root: &Utf8Path, env: &DevEnv, mode: Mode) -> anyhow::Re
     ports.check().await?;
     let target = workspace::metadata(root)?.target_directory;
     let cert = certificate::issue(&target, env)?;
+    let documents = demo.then(|| root.join("deploy/dev/seed/demo.ndjson"));
+    if demo {
+        crate::setup::demo_password(root)?;
+    }
     let web = frontend(root, &cert, &ports, mode)?;
     let binary = database::build(root, &target, mode)?;
     let (_scope, mut interrupt) = process::interrupt_scope()?;
@@ -74,6 +88,7 @@ pub(super) async fn run(root: &Utf8Path, env: &DevEnv, mode: Mode) -> anyhow::Re
         db: &db,
         ports,
         identity: &env.identity,
+        documents: documents.as_deref(),
     };
     let login = target.join(format!("console-login-{}", db.name));
     let outcome = match session.provision(&login) {
@@ -128,6 +143,7 @@ struct Session<'a> {
     db: &'a Database,
     ports: Ports,
     identity: &'a Identity,
+    documents: Option<&'a Utf8Path>,
 }
 
 impl Session<'_> {
@@ -137,11 +153,9 @@ impl Session<'_> {
         cmd
     }
 
-    fn provision(&self, login: &Utf8Path) -> anyhow::Result<()> {
+    fn seed(&self) -> anyhow::Result<()> {
         let id = self.identity;
-        let password = login_secret(&self.binary)?;
-        process::run(&mut self.command(&["migrate"]))?;
-        process::run(&mut self.command(&[
+        let mut seed = self.command(&[
             "seed",
             "--project",
             &id.project,
@@ -149,7 +163,18 @@ impl Session<'_> {
             &id.dataset,
             "--acl-mode",
             "private",
-        ]))?;
+        ]);
+        if let Some(path) = self.documents {
+            seed.arg("--documents").arg(path);
+        }
+        process::run(&mut seed)
+    }
+
+    fn provision(&self, login: &Utf8Path) -> anyhow::Result<()> {
+        let id = self.identity;
+        let password = login_secret(&self.binary)?;
+        process::run(&mut self.command(&["migrate"]))?;
+        self.seed()?;
         process::run_with_stdin(
             &mut self.command(&[
                 "user",
@@ -210,6 +235,13 @@ impl Session<'_> {
         let api = Child::spawn("liberty console", vec![self.ports.api], server)?;
         let frontend = || Child::spawn("Console Vite", vec![self.ports.app], web);
         children::pair(api, frontend, interrupt, || {
+            if self.documents.is_some() {
+                writeln!(
+                    std::io::stdout().lock(),
+                    "Open Projects → {} → GROQ and run count(*[_type == \"post\"]).\nExpect 3 posts. More queries in deploy/dev/demo.md.",
+                    self.identity.project
+                )?;
+            }
             writeln!(
                 std::io::stdout().lock(),
                 "\nConsole: https://{}/console/\nEmail and password: {}\nCtrl-C stops both servers and removes this temporary database.\n",
@@ -222,6 +254,18 @@ impl Session<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn demo_cannot_select_another_target_or_drop_dev_data() {
+        use crate::cli::Cli;
+        use clap::Parser as _;
+
+        assert!(Cli::try_parse_from(["xtask", "dev", "--demo"]).is_ok());
+        for other in ["--console", "--fresh"] {
+            let error = Cli::try_parse_from(["xtask", "dev", "--demo", other]).unwrap_err();
+            assert_eq!(error.kind(), clap::error::ErrorKind::ArgumentConflict);
+        }
+    }
 
     #[test]
     fn override_both_ports_and_refuse_collisions() {

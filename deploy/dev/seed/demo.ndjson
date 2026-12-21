@@ -1,0 +1,5 @@
+{"_id":"author-mira","_type":"author","name":"Mira Vos"}
+{"_id":"author-eli","_type":"author","name":"Eli Park"}
+{"_id":"post-light","_type":"post","title":"First light on the ridge","publishedAt":"2026-03-15T07:00:00Z","author":{"_type":"reference","_ref":"author-mira"}}
+{"_id":"post-trails","_type":"post","title":"A field guide to alpine trails","publishedAt":"2026-03-16T12:00:00Z","author":{"_type":"reference","_ref":"author-eli"}}
+{"_id":"post-hike","_type":"post","title":"The quiet hike home","publishedAt":"2026-03-17T17:00:00Z","author":{"_type":"reference","_ref":"author-mira"}}

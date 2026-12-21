@@ -226,8 +226,15 @@ fn relative_test_file(
     (raw, canonical): &(String, String),
     checkout: &Utf8Path,
 ) -> anyhow::Result<String> {
+    // Named by its revision, a checkout holds the same tests wherever the
+    // repository was when they were recorded.
+    let moved = || {
+        let (_, inside) = file.split_once(&format!("/{}/", checkout.file_name()?))?;
+        Some(inside)
+    };
     file.strip_prefix(raw)
         .or_else(|| file.strip_prefix(canonical))
+        .or_else(moved)
         .with_context(|| format!("test file {file} is outside {checkout}"))
         .map(str::to_owned)
 }
@@ -341,6 +348,25 @@ mod tests {
         std::fs::write(&other, line(1, 0, "https://cdn.elsewhere.test/x")).unwrap();
         let error = read(&other, root).unwrap_err().to_string();
         assert!(error.contains("cdn.elsewhere.test"), "{error}");
+    }
+
+    #[test]
+    fn reads_a_recording_made_before_the_checkout_moved() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = Utf8Path::from_path(dir.path()).unwrap().join("5829");
+        std::fs::create_dir(&root).unwrap();
+        let read_file = |file: &str| {
+            let path = root.join("r.ndjson");
+            let line = format!(
+                r#"{{"file":"{file}","test":"t","run":1,"ordinal":0,"method":"get","url":"https://p1.api.x.y/v1/ping","headers":{{}},"body":null,"answer":null}}"#
+            );
+            std::fs::write(&path, line).unwrap();
+            read(&path, &root).map(|recording| recording.fixtures[0].file.clone())
+        };
+        let moved = read_file("/old/place/vendor/client-unit/5829/test/a.test.ts");
+        assert_eq!(moved.unwrap(), "test/a.test.ts");
+        // Another revision's checkout is another suite.
+        assert!(read_file("/old/place/vendor/client-unit/1111/test/a.test.ts").is_err());
     }
 
     #[test]

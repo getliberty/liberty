@@ -11,7 +11,7 @@ use serde::Deserialize;
 use syn::visit::Visit;
 
 use crate::tidy::model::{History, RustFile};
-use crate::tidy::{Finding, Rule};
+use crate::tidy::{DECISIONS, Finding, Rule};
 
 /// The fact registry, relative to the workspace root.
 pub(crate) const FACTS_PATH: &str = ".config/facts.toml";
@@ -167,10 +167,6 @@ pub(super) fn loosened(
         .chain(removed.map(|f| error(format!("removed fact `{}`", f.name))))
         .collect())
 }
-
-/// The decisions' directory: a registry loosening is recorded in a decision
-/// there (`cargo xtask new decision`).
-const DECISIONS: &str = "docs/decisions/";
 
 /// The values of `fact`, read from its home: `rust` when the home is a
 /// Rust file (parsed by the model), else its `text`.

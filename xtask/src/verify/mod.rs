@@ -3,6 +3,7 @@
 //! - `affected`: run only what a diff reaches.
 //! - `cargo_step`: running `cargo` subcommands as cases of the own-code suites.
 //! - `command`: runs the verification ladder.
+//! - `failed`: select unexpected cases from the previous reports.
 //! - `junit`: reads the `JUnit` report of `cargo nextest run --profile ci` into case results.
 //! - `ladder`: climbs the ladder: runs the selected stages in order and judges each one.
 //! - `lint`: the `lint` suite.
@@ -16,6 +17,7 @@
 mod affected;
 mod cargo_step;
 mod command;
+mod failed;
 mod junit;
 mod ladder;
 mod lint;

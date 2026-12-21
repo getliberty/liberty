@@ -13,6 +13,7 @@
 //! - `check`: runs every rule of the registry over one model of the workspace, then applies the
 //!   baseline.
 //! - `command`: one line per error (`path:line: rule: fix`), silent when clean; fails on any error.
+//! - `decisions`: where decision records live.
 //! - `finding`: what tidy reports: a `Finding` names the `Rule` it breaks and how badly.
 //! - `ratchet`: the count ratchet behind every shrink-only baseline: allowed counts per key, judged
 //!   against a run and against the base revision.
@@ -28,6 +29,7 @@
 mod baseline;
 mod check;
 mod command;
+mod decisions;
 mod finding;
 #[cfg(test)]
 pub(crate) mod git_fixture;
@@ -42,6 +44,7 @@ pub use baseline::{BASELINE_PATH, apply_baseline};
 pub use check::{Scope, check, check_changed, check_scoped};
 pub(crate) use command::regenerate;
 pub use command::{Args, run};
+use decisions::DECISIONS;
 pub use finding::{Finding, Severity};
 pub(crate) use merge_base::selection_base_warned;
 pub use merge_base::{Base, BaseSource, GitRev, changed_files, integrity_base, selection_base};

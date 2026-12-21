@@ -53,6 +53,17 @@ pub struct Args {
     /// available core).
     #[arg(long, short = 'j')]
     jobs: Option<Jobs>,
+    #[command(flatten)]
+    focus: Focus,
+}
+
+/// Automatic selections are mutually exclusive.
+#[derive(Debug, clap::Args)]
+#[group(multiple = false)]
+struct Focus {
+    /// Replay unexpected cases from the last report. Lint and unit run whole.
+    #[arg(long, conflicts_with_all = ["suite", "stages", "up_to", "filter", "cases_from", "bless"])]
+    failed: bool,
     /// Run only what the diff against `--base` reaches: the changed crates and
     /// their dependents, and the suites that exercise them (the agent loop;
     /// the full `verify` is the merge gate).
@@ -77,7 +88,7 @@ pub fn run(args: Args) -> anyhow::Result<()> {
     let mut expectations = Expectations::load(&expectations_dir, &suites::ids())?;
 
     SuiteLock::load(&root)?.check_registered(&suites::ids())?;
-    let plan = if args.affected {
+    let plan = if args.focus.affected {
         Some(affected::load(&root, args.base.as_ref())?)
     } else {
         None
@@ -92,18 +103,11 @@ pub fn run(args: Args) -> anyhow::Result<()> {
     }
     let own = own_suites(args.base.clone(), scope);
     let runners = ladder(&own);
-    let cases = args.cases_from.as_deref().map(CaseSet::load).transpose()?;
-    let suite = only_suite(args.suite.as_deref(), cases.as_ref(), &runners)?;
-    let selection = Selection {
-        stages: select_stages(&args.stages, args.up_to, suite.as_ref().map(|s| s.1))?,
-        suite: suite.map(|s| s.0),
-        filter: match &cases {
-            Some(cases) => Filter::containing(args.filter).with_cases(cases.ids.iter().cloned()),
-            None => Filter::containing(args.filter),
-        },
-        cases,
-        only: scope.map(affected::Scope::suite_ids),
-        keep_going: args.keep_going,
+    let selection = if args.focus.failed {
+        let dir = reports_dir(&workspace::metadata(&root)?.target_directory);
+        super::failed::selection(&dir, &runners)?
+    } else {
+        select(&args, scope, &runners)?
     };
     let mut ctx = RunContext::new(&root)?;
     if let Some(jobs) = args.jobs {
@@ -122,6 +126,28 @@ pub fn run(args: Args) -> anyhow::Result<()> {
         snapshot_build(scope, &reports).regenerate(&root)?;
     }
     publish(&root, &run, &reports, &expectations)
+}
+
+fn select(
+    args: &Args,
+    scope: Option<&affected::Scope>,
+    runners: &[&dyn Suite],
+) -> anyhow::Result<Selection> {
+    let cases = args.cases_from.as_deref().map(CaseSet::load).transpose()?;
+    let suite = only_suite(args.suite.as_deref(), cases.as_ref(), runners)?;
+    Ok(Selection {
+        stages: select_stages(&args.stages, args.up_to, suite.as_ref().map(|s| s.1))?,
+        suite: suite.map(|s| s.0),
+        filter: match &cases {
+            Some(cases) => {
+                Filter::containing(args.filter.clone()).with_cases(cases.ids.iter().cloned())
+            }
+            None => Filter::containing(args.filter.clone()),
+        },
+        cases,
+        only: scope.map(affected::Scope::suite_ids),
+        keep_going: args.keep_going,
+    })
 }
 
 /// A passing unit case proves nextest finished compiling. A selected

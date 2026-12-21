@@ -22,6 +22,8 @@ pub struct Cli {
 enum Command {
     /// Install the tools and upstream checkouts the ladder needs.
     Setup(setup::Args),
+    /// Check local Console prerequisites without installing tools or starting services.
+    Doctor(dev::doctor::Args),
     /// Download the pinned upstream suites (checksum-verified, idempotent).
     Fetch(fetch::Args),
     /// Run the verification ladder and write reports.
@@ -70,6 +72,7 @@ impl Cli {
         crate::workspace::refuse_foreign_checkout()?;
         match self.command {
             Command::Setup(args) => setup::run(args),
+            Command::Doctor(args) => dev::doctor::run(args),
             Command::Fetch(args) => fetch::run(args),
             Command::Verify(args) => verify::run(args),
             Command::Tidy(args) => tidy::run(args),

@@ -12,10 +12,7 @@ use camino::Utf8Path;
 use crate::mutants::{BASELINE_PATH, Baseline, growth, orphans, sanctioned};
 use crate::tidy::model::Model;
 use crate::tidy::rules::{Reach, TidyRule};
-use crate::tidy::{Finding, Rule};
-
-/// Where the decisions that sanction a seeding live.
-const DECISIONS: &str = "docs/decisions/";
+use crate::tidy::{DECISIONS, Finding, Rule};
 
 pub(crate) struct MutantsBaseline;
 

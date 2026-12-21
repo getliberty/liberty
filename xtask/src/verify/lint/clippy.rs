@@ -138,7 +138,9 @@ mod tests {
     }
 
     /// A one-crate workspace whose build script warns (`unused_variables`,
-    /// baselined) and then exits with `exit_code`.
+    /// baselined) and then exits with `exit_code`. The package is named by
+    /// that code: runs that share a `CARGO_TARGET_DIR` never reuse the
+    /// other's build.
     fn workspace_with_build_script(root: &Utf8Path, exit_code: u8) {
         write(
             root,
@@ -148,7 +150,7 @@ mod tests {
         write(
             root,
             "a/Cargo.toml",
-            "[package]\nname = \"a\"\nedition = \"2024\"\n",
+            &format!("[package]\nname = \"exits-{exit_code}\"\nedition = \"2024\"\n"),
         );
         write(root, "a/src/lib.rs", "pub fn f() {}\n");
         write(

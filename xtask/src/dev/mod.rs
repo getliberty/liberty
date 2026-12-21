@@ -23,6 +23,7 @@
 //! - `command`: the `cargo xtask dev` command: checks, preparation, then the session.
 //! - `database`: the dev database.
 //! - `studio`: the dev Studio.
+//! - `doctor`: read-only prerequisite checks for the local Console.
 //! - `console`: HTTPS Vite and a temporary project with a local operator.
 
 mod certificate;
@@ -30,6 +31,7 @@ mod children;
 mod command;
 mod console;
 mod database;
+pub(crate) mod doctor;
 mod studio;
 
 pub use command::{Args, run};

@@ -14,6 +14,7 @@ enum Kind {
 const ALLOWED: &[(&str, Kind)] = &[
     ("Cargo.toml", Kind::File),
     ("Cargo.lock", Kind::File),
+    ("compose.yaml", Kind::File),
     ("rust-toolchain.toml", Kind::File),
     ("README.md", Kind::File),
     ("AGENTS.md", Kind::File),

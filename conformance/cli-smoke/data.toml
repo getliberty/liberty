@@ -20,7 +20,7 @@ exit = "zero"
 
 [[scenario.step.check]]
 kind = "json-subset"
-expected = '{"_id": "article-hello", "_type": "article", "title": "Hello OpenLake", "status": "published"}'
+expected = '{"_id": "article-hello", "_type": "article", "title": "Hello Liberty", "status": "published"}'
 
 [[scenario.step]]
 id = "query"
@@ -29,7 +29,7 @@ exit = "zero"
 
 [[scenario.step.check]]
 kind = "json-equals"
-expected = '[{"_id": "article-hello", "_type": "article", "title": "Hello OpenLake", "status": "published"}]'
+expected = '[{"_id": "article-hello", "_type": "article", "title": "Hello Liberty", "status": "published"}]'
 
 [[scenario.step]]
 id = "delete"
@@ -828,7 +828,7 @@ exit = "zero"
 
 [[scenario.step.check]]
 kind = "json-equals"
-expected = '{"status":200,"data":{"allArticle":[{"_id":"article-hello","title":"Hello OpenLake"}]}}'
+expected = '{"status":200,"data":{"allArticle":[{"_id":"article-hello","title":"Hello Liberty"}]}}'
 
 [[scenario.step]]
 id = "undeploy"

@@ -11,6 +11,7 @@ use crate::report::{CaseId, Stage};
 /// lines and lines starting with `#` are ignored.
 #[derive(Clone, Debug)]
 pub(super) struct CaseSet {
+    pub(super) replay: bool,
     pub(super) path: Utf8PathBuf,
     pub(super) ids: BTreeSet<CaseId>,
 }
@@ -20,6 +21,7 @@ impl CaseSet {
         let text = std::fs::read_to_string(path).with_context(|| format!("reading {path}"))?;
         let ids = Self::parse(&text).with_context(|| format!("in {path}"))?;
         Ok(Self {
+            replay: false,
             path: path.to_owned(),
             ids,
         })
@@ -106,6 +108,7 @@ mod tests {
     #[test]
     fn case_set_names_its_single_suite() {
         let set = |text: &str| CaseSet {
+            replay: false,
             path: "x".into(),
             ids: CaseSet::parse(text).unwrap(),
         };

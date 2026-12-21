@@ -47,7 +47,7 @@ toml-key = "suites.*.rev"
 # - `MAX_DEPTH` in crates/liberty-value/src/json/parse.rs
 # - `MAX_SAFE_INTEGER` in crates/liberty-value/src/number.rs
 # - `WORK_PER_VALUE` in crates/liberty-mendoza/src/diff/differ.rs
-# - `DEFAULT` operational budgets in crates/liberty-core/src/limits.rs
+# - `DEFAULT` operational budgets in crates/liberty-core/src/limits/
 # - identifier `MAX_LEN` constants in crates/liberty-core/src/id/*.rs
 
 # The dev environment (deploy/dev/devenv.toml, read by xtask::devenv). Not yet

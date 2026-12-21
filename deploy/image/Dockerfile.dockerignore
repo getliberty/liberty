@@ -1,0 +1,19 @@
+# Release staging tree or checkout. Keep local secrets and build outputs out.
+**
+!dist/*/liberty
+!notices/**
+!Cargo.toml
+!Cargo.lock
+!LICENSE
+!.sqlx/**
+!apps/console/brand/icons/favicon-32.png
+!apps/console/emails/generated/**
+!benches/**
+!fuzz/**
+!xtask/**
+!crates/**
+!docs/third-party-notices.md
+!deploy/image/stage-notices.sh
+**/target
+**/node_modules
+**/.env*

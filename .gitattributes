@@ -1,0 +1,6 @@
+# Collapse generated implementation files in GitHub reviews. Keep the public
+# API schema, migrations, conformance expectations and coverage diffs visible.
+/.sqlx/query-*.json linguist-generated=true
+/apps/console/src/generated/** linguist-generated=true
+/apps/console/src/routeTree.gen.ts linguist-generated=true
+/apps/console/emails/generated/** linguist-generated=true

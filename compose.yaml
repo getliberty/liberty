@@ -1,0 +1,64 @@
+# Local public demo. For an HTTPS deployment with S3 see deploy/compose/.
+name: liberty-quickstart
+
+services:
+  postgres:
+    image: postgres:18
+    entrypoint: ["/bin/sh", "/quickstart/postgres.sh"]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - database-login:/run/liberty
+      - assets:/quickstart/assets
+      - ./deploy/quickstart/postgres.sh:/quickstart/postgres.sh:ro
+      - ./deploy/compose/init.sql:/docker-entrypoint-initdb.d/10-liberty.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "liberty", "-d", "liberty"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  server:
+    # Empty by default so Compose builds the checkout. For a release, set
+    # LIBERTY_IMAGE to the pinned digest and pass --no-build.
+    image: ${LIBERTY_IMAGE:-}
+    build:
+      context: .
+      dockerfile: deploy/image/Dockerfile
+      target: runtime
+      args:
+        ARTIFACTS: source
+        PROFILE: dev
+        JOBS: "4"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/quickstart/run.sh"]
+    command: ["serve"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+    environment:
+      LIBERTY_BLOB_URL: file:///var/lib/liberty
+      LIBERTY_PUBLIC_CDN_URL: http://demo.localhost:7350
+      LIBERTY_CORS_ORIGINS:
+    ports:
+      - "127.0.0.1:7350:7350"
+    volumes:
+      - database-login:/run/liberty:ro
+      - assets:/var/lib/liberty
+      - ./deploy/quickstart/run.sh:/quickstart/run.sh:ro
+      - ./deploy/dev/seed/demo.ndjson:/quickstart/demo.ndjson:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:7350/health"]
+      interval: 3s
+      timeout: 4s
+      start_period: 10s
+      retries: 10
+
+volumes:
+  postgres-data:
+  database-login:
+  assets:

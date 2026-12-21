@@ -6,10 +6,25 @@ private external S3-compatible bucket and a reverse proxy on the host. A
 deployment needs Docker and curl. The local database recipe also needs Docker
 Compose v2 or newer with `up --wait` support.
 
-## Package the image
+## Use a published image
 
-If you have a release image, use its registry reference including the
-`@sha256:…` digest and skip this section.
+For a published release, find the `LIBERTY_IMAGE=ghcr.io/…@sha256:…` line
+in the release notes or the successful tag workflow summary. Copy the whole
+line into `deploy/compose/.env` when configuring Compose below. The digest
+selects the same release for both `migrate` and `server` on Linux amd64 or
+arm64. For a shell check, paste the same assignment into your terminal and run
+
+```sh
+docker pull "$LIBERTY_IMAGE"
+docker run --rm --network none "$LIBERTY_IMAGE" --version
+```
+
+Check the output against the release version. A Git tag such as
+`v0.1.0-alpha.1` maps to the image tag `0.1.0-alpha.1` and leaves `latest`
+unchanged. [Configure storage and routing](#configure-storage-and-routing)
+once you have the image. If no image is available, build one below.
+
+## Package the image
 
 To package a checkout, use a native Debian 13 Linux builder matching the
 deployment architecture, with rustup, build-essential, pkg-config, NASM,

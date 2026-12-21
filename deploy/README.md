@@ -816,6 +816,19 @@ permit, a password check a verify permit), so the cap never makes gated work wai
 counts. Idle blocking threads exit after 10 seconds. When the CPUs cannot be read the plan assumes one and logs a
 warning; set both flags then.
 
+## Document indexes
+
+Queries that filter or sort a large dataset by an attribute such as `slug.current` need an index for it.
+Add one with the database online, then restart the servers, which read the list of indexes at startup:
+
+```sh
+liberty index create slug.current
+liberty index list
+```
+
+The [performance guide](../docs/performance.md#index-the-attributes-you-query) lists what each kind serves
+and costs. Indexes belong to the database and cover every dataset in it.
+
 ## Behind a reverse proxy
 
 Every connection then comes from the proxy's address, so without more the per-client caps

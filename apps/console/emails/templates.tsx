@@ -95,7 +95,7 @@ const templates = {
 
 export async function compile(preview = false) {
   const mark = preview
-    ? `data:image/png;base64,${await readFile("../../docs/brand/icons/favicon-32.png", "base64")}`
+    ? `data:image/png;base64,${await readFile("brand/icons/favicon-32.png", "base64")}`
     : "cid:mark@liberty";
   const files: Record<string, string> = {};
   for (const [name, template] of Object.entries(templates)) {

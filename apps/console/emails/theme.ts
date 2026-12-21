@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const css = readFileSync("../../docs/brand/brand.css", "utf8");
+const css = readFileSync("brand/brand.css", "utf8");
 
 // Email clients need literal colors. Resolve the kit's semantic aliases at build time.
 function color(token: string, dark: boolean) {

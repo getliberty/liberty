@@ -22,7 +22,6 @@ export function Collection<T>({
   empty: ReactNode;
   render: (item: T) => ReactNode;
 }) {
-  if (query.error) throw query.error;
   if (!pages[0]?.result.length) return empty;
   return (
     <div className="grid gap-3">

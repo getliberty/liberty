@@ -5,7 +5,6 @@ export type Pagination = {
   hasNextPage: boolean;
   isFetching: boolean;
   fetchNextPage: () => unknown;
-  error: Error | null;
 };
 
 /** The button under a paged list that loads its next page, while there is one. */

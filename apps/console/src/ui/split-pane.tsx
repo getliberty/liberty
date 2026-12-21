@@ -43,7 +43,6 @@ type SplitPaneProps<T> = {
  */
 export function SplitPane<T>(props: SplitPaneProps<T>) {
   const { query, selection } = props;
-  if (query?.error) throw query.error;
   const wide = useMedia(wideScreen, true);
   const detail = useRef<HTMLElement>(null);
   const items = props.pages.flatMap((page) => page.result);

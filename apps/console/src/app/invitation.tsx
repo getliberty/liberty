@@ -3,8 +3,8 @@ import { Field } from "@/ui/field";
 import { Input } from "@/ui/input";
 import { Password } from "./password";
 
-export default function Invitation({ project, signup }: { project: boolean; signup?: boolean }) {
-  const [creating, create] = useState(signup ?? false);
+export default function Invitation({ project }: { project: boolean }) {
+  const [creating, create] = useState(false);
   return (
     <>
       <Field

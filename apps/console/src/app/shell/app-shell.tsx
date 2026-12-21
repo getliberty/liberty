@@ -8,6 +8,7 @@ import { Sheet } from "@/ui/sheet";
 import { TooltipProvider } from "@/ui/tooltip";
 import { Breadcrumb } from "./breadcrumb";
 import { CompactNavigation } from "./nav-link";
+import { RefreshNotice } from "./refresh-notice";
 import { useSectionFilter } from "./section-access";
 import { Sidebar } from "./sidebar";
 import { UserMenu } from "./user-menu";
@@ -59,6 +60,7 @@ export function AppShell() {
             <WorkspaceActions />
           </header>
           <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-7 sm:py-7 xl:px-10 2xl:px-12">
+            <RefreshNotice />
             <Outlet />
           </main>
         </div>

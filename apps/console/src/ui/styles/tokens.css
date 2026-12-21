@@ -33,11 +33,11 @@
   --border: var(--liberty-line);
   --input: var(--liberty-control);
   --ring: var(--liberty-focus);
-  --sidebar: light-dark(var(--liberty-glacier), color-mix(in srgb, black 18%, var(--background)));
+  --sidebar: light-dark(var(--liberty-surface), color-mix(in srgb, black 18%, var(--background)));
   --sidebar-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --overlay: color-mix(in srgb, var(--liberty-midnight) 45%, transparent);
-  --shadow-color: light-dark(rgb(16 21 44 / 0.065), rgb(0 0 0 / 0.35));
+  --shadow-color: light-dark(rgb(7 25 76 / 0.065), rgb(0 0 0 / 0.35));
 }
 
 [data-theme="light"] {

@@ -1,0 +1,22 @@
+/* Liberty Peak. The Console and offline email compiler share semantic colors. */
+:root {
+  --liberty-midnight: #07194C;
+  --liberty-cobalt: #104CCA;
+  --liberty-sky: #15B7FF;
+  --liberty-ice: #DBF2FF;
+  --liberty-white: #FFFFFF;
+  --liberty-page: light-dark(var(--liberty-white), #09132B);
+  --liberty-surface: light-dark(#F4F8FD, #111F3C);
+  --liberty-text: light-dark(var(--liberty-midnight), #F4F8FD);
+  --liberty-muted: light-dark(#4A5C79, #B3C4DF);
+  --liberty-line: light-dark(#D9E3F0, #2C405F);
+  --liberty-control: light-dark(#74849E, #8197BA);
+  --liberty-action: light-dark(var(--liberty-cobalt), #91CEFF);
+  --liberty-hover: light-dark(#09399F, var(--liberty-ice));
+  --liberty-on-action: light-dark(var(--liberty-white), var(--liberty-midnight));
+  --liberty-focus: light-dark(var(--liberty-cobalt), var(--liberty-sky));
+  --liberty-selected: light-dark(var(--liberty-ice), #14345E);
+  --liberty-success: light-dark(#10674D, #72DFB0);
+  --liberty-warning: light-dark(#8A4B08, #FFC375);
+  --liberty-danger: light-dark(#B32336, #FF98A7);
+}

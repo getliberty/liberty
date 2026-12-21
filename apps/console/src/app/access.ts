@@ -4,7 +4,7 @@ import type { openWorkspace } from "./workspace";
 type Access =
   | { kind: "pending" }
   | { kind: "load-failed" }
-  | { kind: "signed-out"; message?: string; invited?: boolean; signup?: boolean }
+  | { kind: "signed-out"; message?: string; busy?: boolean }
   | { kind: "logout-failed" | "check-failed"; message: string }
   | { kind: "ready"; version: string | null; workspace: ReturnType<typeof openWorkspace> };
 
@@ -39,7 +39,8 @@ export function createAccess(origin: string, changed: () => void) {
 
   async function run(input: AuthRequest) {
     const current = ++generation;
-    publish({ kind: "pending" });
+    // A sign-in keeps its form: a refused one is corrected, not retyped.
+    publish(input.action === "login" ? { kind: "signed-out", busy: true } : { kind: "pending" });
     const result = await authenticate(input);
     if (current !== generation) return;
     if (result.kind === "failed") {
@@ -50,11 +51,6 @@ export function createAccess(origin: string, changed: () => void) {
             : input.action === "logout"
               ? "logout-failed"
               : "check-failed",
-        ...(input.action === "login" &&
-          input.credentials.invitationCode && {
-            invited: true,
-            ...(input.credentials.createAccount && { signup: true }),
-          }),
         message: result.message,
       });
       return;

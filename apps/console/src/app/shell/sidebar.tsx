@@ -5,6 +5,7 @@ import { FolderClosed, FolderOpen, RotateCw, X } from "lucide-react";
 import { useContext } from "react";
 import { OrganizationName } from "@/app/shell/organization-names";
 import { readAccess } from "@/features/me/access";
+import type { CommandName } from "@/features/me/commands";
 import { projects } from "@/features/projects/queries";
 import type { PrincipalStanding } from "@/generated/types.gen";
 import { Button, IconButton } from "@/ui/button";
@@ -151,7 +152,8 @@ function OrganizationEntry(props: {
   standing: Standing;
   onNavigate?: () => void;
 }) {
-  const access = (read: string) => readAccess(props.standing, { organization: props.id }, read);
+  const access = (read: CommandName) =>
+    readAccess(props.standing, { organization: props.id }, read);
   const heading = "font-medium";
   const OrganizationIcon = organizationOverview.icon;
   const name = (

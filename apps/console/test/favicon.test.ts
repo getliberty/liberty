@@ -6,7 +6,7 @@ import { favicon, faviconPlugin } from "../plugins/favicon.ts";
 
 it("serves the Liberty kit unchanged, as SVG and as a 32 pixel PNG", async () => {
   const { svg, png } = await favicon();
-  const asset = new URL("../../../docs/brand/icons/favicon.svg", import.meta.url);
+  const asset = new URL("../brand/icons/favicon.svg", import.meta.url);
   expect(svg).toBe(await readFile(asset, "utf8"));
   expect(svg).toContain("<rect");
   expect(svg).not.toContain("prefers-color-scheme");
@@ -17,7 +17,7 @@ it("serves the Liberty kit unchanged, as SVG and as a 32 pixel PNG", async () =>
 });
 
 it("distributes the shared font license with the production assets", async () => {
-  const fonts = new URL("../../../docs/brand/fonts/", import.meta.url);
+  const fonts = new URL("../brand/fonts/", import.meta.url);
   const output = await build({
     configFile: false,
     logLevel: "silent",

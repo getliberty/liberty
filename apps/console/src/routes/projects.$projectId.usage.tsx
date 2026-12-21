@@ -30,6 +30,5 @@ function Snapshot() {
   const { api } = Route.useRouteContext();
   const { projectId } = Route.useParams();
   const query = useSuspenseQuery(overview(api, projectId));
-  if (query.error) throw query.error;
   return <CurrentUsage project={projectId} overview={query.data.result} />;
 }

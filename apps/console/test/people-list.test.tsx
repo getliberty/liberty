@@ -28,7 +28,7 @@ it("filters loaded people by name, email, id and role while keeping the page cur
     <PeopleList
       {...base}
       pages={[{ result: profiles }]}
-      query={{ hasNextPage: true, isFetching: false, error: null, fetchNextPage: next }}
+      query={{ hasNextPage: true, isFetching: false, fetchNextPage: next }}
     />,
   );
   expect(search().placeholder).toContain("loaded");

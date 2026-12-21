@@ -29,7 +29,6 @@ function OrganizationMembers() {
   const standing = useSuspenseQuery(me(api));
   const selection = useSelection(Route);
   const allow = useOrgCanWrite(orgId);
-  if (standing.error) throw standing.error;
   const ceiling = organizationCeiling(standing.data.result, orgId);
   return (
     <section>

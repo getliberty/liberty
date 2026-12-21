@@ -34,10 +34,11 @@ it("shows the brand on the page before sign-in", () => {
   expect(element.querySelector("main")?.textContent).toContain("LibertyConsole");
   expect(element.textContent).toContain("Checking access…");
   const logo = element.querySelector("main img");
-  expect(logo?.getAttribute("src")).toContain("logo-color.svg");
+  expect(logo?.getAttribute("src")).toContain("peak-symbol.svg");
   expect(logo?.getAttribute("aria-hidden")).toBe("true");
   act(() => theme.choose("dark"));
-  expect(logo?.getAttribute("src")).toContain("logo-reverse.svg");
+  expect(logo?.getAttribute("src")).toContain("peak-symbol.svg");
+  expect(logo?.classList.contains("dark:invert")).toBe(true);
   expect(element.querySelector("main")?.textContent).not.toMatch(/sanity/i);
   act(() => root.unmount());
 });
@@ -107,6 +108,10 @@ it.each(["/console/", "/console/?invite=1", "/console/?invite=admin"])(
     expect(document.body.innerHTML).not.toContain("private-invite");
     expect(location.href).not.toContain("private-invite");
     await settle(() => expect(code()?.value).toBe(""));
+    // What was refused is corrected, not retyped: only the secrets are gone.
+    expect(email.isConnected).toBe(true);
+    expect(email.value).toBe("person@example.test");
+    expect(password.isConnected && password.value).toBe("");
     await click(document.querySelector("form button[aria-expanded=true]"));
     expect(code()).toBeNull();
   },

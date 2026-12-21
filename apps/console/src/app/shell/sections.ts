@@ -17,6 +17,7 @@ import {
   Users,
   Webhook,
 } from "lucide-react";
+import type { CommandName } from "@/features/me/commands";
 import type { FileRouteTypes } from "@/routeTree.gen";
 
 /** A place in the console: its route, its name and its icon. */
@@ -33,7 +34,7 @@ export type Section<To extends FileRouteTypes["to"] = FileRouteTypes["to"]> = {
  * access `principal.me` answers (`features/me/access.ts`).
  */
 export type TenantSection<To extends FileRouteTypes["to"] = FileRouteTypes["to"]> = Section<To> & {
-  read: string;
+  read: CommandName;
 };
 
 /** A place inside a project. */

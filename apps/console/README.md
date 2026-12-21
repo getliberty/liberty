@@ -24,7 +24,10 @@ Node.js 26 and the pnpm version pinned in [package.json](package.json). Install
 [mkcert](https://github.com/FiloSottile/mkcert#installation) and run `mkcert -install`
 once to trust its local certificate authority.
 
-On a new machine, run `cargo xtask setup --services` from the repository root to create
+For three example posts and two authors, follow the [seeded demo](../../deploy/dev/demo.md).
+Run `cargo xtask dev --demo` instead of the two commands below.
+
+For an empty private dataset on a new machine, run `cargo xtask setup --services` from the repository root to create
 the local PostgreSQL password and start the development services. Skip this if you
 already ran `cargo xtask setup`. Start the Console from the same directory.
 
@@ -49,15 +52,15 @@ default development mode supports hot reload.
 
 ### If startup or sign-in fails
 
-| Symptom                   | What to check                                                                                                                                                        |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Symptom                   | What to check                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Port in use               | The browser connects to `LIBERTY_CONSOLE_PORT` (5173). Vite proxies API requests to `LIBERTY_CONSOLE_API_PORT` (7351) on loopback. Choose two distinct free ports. |
-| Certificate warning       | Run `mkcert -install` as the user running the browser, restart the browser and open the printed HTTPS URL.                                                           |
-| Database override refused | Unset `LIBERTY_TEST_DATABASE_URL` in the launching shell. Check that Docker is running.                                                                             |
-| 401                       | A session check before sign-in can return 401. If login fails, check the current run's login file.                                                                   |
-| 403                       | Use the exact printed host and port. On a deployed instance, also verify the account's membership or instance grant and the proxy headers.                           |
-| Signed in but no projects | Check project memberships. Instance administration alone grants no project role.                                                                                     |
-| A command returns 404     | Check the resource and the caller’s permissions. A missing resource and a denied command can both return 404.                                                        |
+| Certificate warning       | Run `mkcert -install` as the user running the browser, restart the browser and open the printed HTTPS URL.                                                         |
+| Database override refused | Unset `LIBERTY_TEST_DATABASE_URL` in the launching shell. Check that Docker is running.                                                                            |
+| 401                       | A session check before sign-in can return 401. If login fails, check the current run's login file.                                                                 |
+| 403                       | Use the exact printed host and port. On a deployed instance, also verify the account's membership or instance grant and the proxy headers.                         |
+| Signed in but no projects | Check project memberships. Instance administration alone grants no project role.                                                                                   |
+| A command returns 404     | Check the resource and the caller’s permissions. A missing resource and a denied command can both return 404.                                                      |
 
 For a second checkout, override the [local defaults](../../deploy/dev/devenv.toml) for
 one run. Use separate browser profiles for concurrent logins on the same host because
@@ -188,7 +191,7 @@ directly.
   Test access changes and cancellation. A session change discards the router and
   query client and aborts in-flight requests.
 - Keep the workspace behind the sign-in import boundary. Use `src/ui/` primitives
-  and [theme tokens](src/ui/styles/tokens.css). Include the [brand kit](../../docs/brand/README.md)
+  and [theme tokens](src/ui/styles/tokens.css). Include the [console assets](brand/)
   in the build context for signatures, favicons and local Geist fonts. Check light
   and dark themes, narrow layouts, focus, reduced motion and code alignment on touch.
 

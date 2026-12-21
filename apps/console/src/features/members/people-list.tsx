@@ -81,7 +81,6 @@ function usePeople<T>({ person, pages, filters }: PeopleProps<T>) {
 export function PeopleList<T>(props: PeopleProps<T>) {
   const { query, selection, label } = props;
   const { matched, filters } = usePeople(props);
-  if (query?.error) throw query.error;
   const filtered = filters.search.length > 0 || filters.role !== "";
   const localPages = !props.filters && query?.hasNextPage === true;
   if (!props.filters && !filtered && !matched.length) return props.empty;

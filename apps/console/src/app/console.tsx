@@ -23,31 +23,33 @@ function SessionError({ message }: { message: string }) {
 function SignIn({
   access,
   message,
-  invited,
-  signup: initial,
+  busy,
 }: {
   access: ConsoleAccess;
   message?: string;
-  invited?: boolean;
-  signup?: boolean;
+  busy?: boolean;
 }) {
   const invite = new URLSearchParams(location.search).get("invite");
-  const [inviting, toggle] = useState(invited || invite === "1" || invite === "admin");
+  const [inviting, toggle] = useState(invite === "1" || invite === "admin");
 
   return (
     <form
       method="post"
       className="grid gap-5"
-      onSubmit={(event) => {
+      aria-busy={busy}
+      onSubmit={async (event) => {
         event.preventDefault();
-
-        const data = new FormData(event.currentTarget);
-        return access.login(
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        await access.login(
           String(data.get("email")),
           String(data.get("password")),
           data.get("invitationCode")?.toString().trim(),
           data.has("createAccount") || undefined,
         );
+        // Refused secrets leave the page; everything else stays to be corrected.
+        for (const secret of form.querySelectorAll<HTMLInputElement>("input[type=password]"))
+          secret.value = "";
       }}
     >
       <div className="grid gap-1">
@@ -68,7 +70,7 @@ function SignIn({
           <Input {...control} type="email" name="email" autoComplete="username" required />
         )}
       </Field>
-      {inviting ? <Invitation project={invite === "1"} signup={initial} /> : <Password />}
+      {inviting ? <Invitation project={invite === "1"} /> : <Password />}
       <button
         type="button"
         className="cursor-pointer justify-self-start text-[0.8125rem] font-medium text-brand hover:underline"
@@ -77,8 +79,8 @@ function SignIn({
       >
         {inviting ? "Sign in without a code" : "Have an invitation code?"}
       </button>
-      <Button type="submit" className="mt-1 min-h-10">
-        {inviting ? "Accept invitation" : "Sign in"}
+      <Button type="submit" className="mt-1 min-h-10" disabled={busy}>
+        {busy ? "Checking access…" : inviting ? "Accept invitation" : "Sign in"}
       </Button>
     </form>
   );
@@ -97,7 +99,7 @@ function Interlude(props: { message: string; children: ReactNode }) {
 /** A single, quiet surface for all session states. */
 function Gate(props: { children: ReactNode; signOut?: () => void }) {
   return (
-    <div className="relative grid min-h-dvh place-items-center bg-background px-5 py-20 sm:bg-sidebar">
+    <div className="relative grid min-h-dvh place-items-center bg-background px-5 py-20 sm:bg-linear-to-b sm:from-brand-subtle sm:to-sidebar">
       <div className="absolute top-5 right-5 flex gap-1">
         <ThemeSwitch />
         {props.signOut && (

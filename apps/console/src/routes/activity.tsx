@@ -40,7 +40,6 @@ function ActivityFeed() {
   const { api, queryClient } = Route.useRouteContext();
   const options = activity(api);
   const query = useSuspenseInfiniteQuery(options);
-  if (query.error) throw query.error;
 
   return (
     <div className="grid gap-6">

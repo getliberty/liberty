@@ -94,7 +94,9 @@ export function createSession(
         staleTime: 15_000,
         retry: false,
         refetchOnWindowFocus: "always",
-        throwOnError: true,
+        // Only a view with nothing to show gives way to the error page. A failed refresh keeps
+        // it, and what only it holds (a one-time secret, a draft): `RefreshNotice` reports it.
+        throwOnError: (_error, query) => query.state.data === undefined,
       },
       // Attempt once now. A disconnected browser must never replay a write on reconnect.
       mutations: { networkMode: "always", retry: false, gcTime: 0 },

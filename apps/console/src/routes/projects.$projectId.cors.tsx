@@ -21,7 +21,6 @@ function ProjectCors() {
   const { projectId } = Route.useParams();
   const query = useSuspenseQuery(origins(api, projectId));
   const allow = useProjectCanWrite(projectId);
-  if (query.error) throw query.error;
   const listed = query.data.result;
   return (
     <section>

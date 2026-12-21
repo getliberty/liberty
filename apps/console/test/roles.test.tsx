@@ -235,9 +235,11 @@ describe("read access", () => {
   it("hides a read no role opens", () => {
     const instanceOnly = {
       ...organizationAdmin,
-      readRequirements: [{ command: "x.list", needs: null }],
+      readRequirements: [{ command: "audit.list", needs: null }],
     };
-    expect(readAccess(instanceOnly, { organization: "acme" }, "x.list")).toEqual({ kind: "never" });
+    expect(readAccess(instanceOnly, { organization: "acme" }, "audit.list")).toEqual({
+      kind: "never",
+    });
   });
 
   it("names a command of the console API for every section", () => {

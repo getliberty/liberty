@@ -1,6 +1,6 @@
 @import "tailwindcss" source("..");
-@import "../../../../docs/brand/brand.css";
-@import "../../../../docs/brand/fonts/fonts.css";
+@import "../../brand/brand.css";
+@import "../../brand/fonts/fonts.css";
 @import "../ui/styles/tokens.css";
 @import "../ui/styles/base.css";
 

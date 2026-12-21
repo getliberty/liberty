@@ -22,7 +22,5 @@ export function fetchProjectRoles(queryClient: QueryClient, client: Client, proj
 export function useProjectRoles(client: Client, project: string) {
   const labels = useSuspenseQuery(roles(client, project));
   const standing = useSuspenseQuery(me(client));
-  if (labels.error) throw labels.error;
-  if (standing.error) throw standing.error;
   return { roles: labels.data.result, ceiling: projectCeiling(standing.data.result, project) };
 }

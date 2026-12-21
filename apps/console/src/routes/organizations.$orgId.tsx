@@ -4,7 +4,7 @@ import { is } from "valibot";
 import { organization } from "@/features/organizations/queries";
 import { vOrgGet } from "@/generated/valibot.gen";
 import { Ident } from "@/ui/ident";
-import { loadResource, PageHeading, Unavailable } from "./-feedback";
+import { loadResource, missingResource, PageHeading, Unavailable } from "./-feedback";
 
 export const Route = createFileRoute("/organizations/$orgId")({
   params: {
@@ -23,7 +23,7 @@ function OrganizationLayout() {
   const { api } = Route.useRouteContext();
   const { orgId } = Route.useParams();
   const details = useSuspenseQuery(organization(api, orgId));
-  if (details.error) throw details.error;
+  if (missingResource(details.error)) throw details.error;
   return (
     <div className="grid min-w-0 gap-6">
       <header className="grid gap-1.5 border-b border-border pb-5">

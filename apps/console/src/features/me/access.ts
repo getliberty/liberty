@@ -1,4 +1,5 @@
 import type { PrincipalRequiredRole, PrincipalStanding } from "@/generated/types.gen";
+import type { CommandName } from "./commands";
 
 /**
  * Whether the signed-in principal may run a console read or write, from `principal.me`. A hint
@@ -38,7 +39,7 @@ function allowedCommands(standing: PrincipalStanding, target: ReadTarget, kind: 
 function commandAccess(
   standing: PrincipalStanding | undefined,
   target: ReadTarget,
-  command: string,
+  command: CommandName,
   kind: AccessKind,
 ): ReadAccess {
   if (!standing) return { kind: "unknown" };
@@ -53,7 +54,7 @@ function commandAccess(
 export function readAccess(
   standing: PrincipalStanding | undefined,
   target: ReadTarget,
-  read: string,
+  read: CommandName,
 ): ReadAccess {
   return commandAccess(standing, target, read, "read");
 }
@@ -61,7 +62,7 @@ export function readAccess(
 export function writeAccess(
   standing: PrincipalStanding | undefined,
   target: ReadTarget,
-  write: string,
+  write: CommandName,
 ): ReadAccess {
   return commandAccess(standing, target, write, "write");
 }
@@ -70,7 +71,7 @@ export function writeAccess(
 export function canWrite(
   standing: PrincipalStanding | undefined,
   target: ReadTarget,
-  write: string,
+  write: CommandName,
 ): boolean {
   return writeAccess(standing, target, write).kind === "allowed";
 }
@@ -78,7 +79,7 @@ export function canWrite(
 /** Organizations where the caller's standing permits `command` (e.g. `project.create`). */
 export function organizationsAllowing(
   standing: PrincipalStanding | undefined,
-  command: string,
+  command: CommandName,
 ): string[] {
   if (!standing) return [];
   return standing.organizations

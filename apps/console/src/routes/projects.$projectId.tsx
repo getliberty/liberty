@@ -6,7 +6,7 @@ import { OrganizationLink } from "@/app/shell/organization-names";
 import { project } from "@/features/projects/queries";
 import { vProjectGet } from "@/generated/valibot.gen";
 import { Ident } from "@/ui/ident";
-import { loadResource, PageHeading, Unavailable } from "./-feedback";
+import { loadResource, missingResource, PageHeading, Unavailable } from "./-feedback";
 
 export const Route = createFileRoute("/projects/$projectId")({
   params: {
@@ -25,7 +25,7 @@ function ProjectLayout() {
   const { api } = Route.useRouteContext();
   const { projectId } = Route.useParams();
   const details = useSuspenseQuery(project(api, projectId));
-  if (details.error) throw details.error;
+  if (missingResource(details.error)) throw details.error;
   const { displayName, organizationId } = details.data.result;
   return (
     <div className="grid min-w-0 gap-6">

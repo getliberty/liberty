@@ -18,7 +18,7 @@ pub(super) enum Notice<'a> {
 #[error("invalid email template field")]
 pub(super) struct InvalidTemplate;
 
-const MARK: &[u8] = include_bytes!("../../../../../../docs/brand/icons/favicon-32.png");
+const MARK: &[u8] = include_bytes!("../../../../../../apps/console/brand/icons/favicon-32.png");
 
 struct Layout {
     html: &'static str,

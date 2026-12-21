@@ -22,12 +22,18 @@ it("keeps paging available when no loaded project matches and searches new pages
   await typeInto(input, "north");
   expect(document.querySelector("main table")).toBeNull();
   expect(calls).toBe(1);
+  expect(document.querySelector("main img")?.getAttribute("src")).toContain("peak-empty.svg");
+  expect(document.querySelector("main")?.textContent).toContain("No matches");
   await click(
     [...document.querySelectorAll("main button")].find((b) => b.textContent === "Load more"),
   );
   await settle(() => expect(document.querySelector("main tbody")?.textContent).toContain("north"));
   expect(document.querySelectorAll("main tbody tr")).toHaveLength(1);
-  await typeInto(input, "");
+  await typeInto(input, "unmatched");
+  await click(
+    [...document.querySelectorAll("main button")].find((b) => b.textContent === "Clear filter"),
+  );
+  expect(input.value).toBe("");
   expect(document.querySelectorAll("main tbody tr")).toHaveLength(projects.length);
   expect(calls).toBe(2);
 });

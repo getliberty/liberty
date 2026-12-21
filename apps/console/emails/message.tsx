@@ -62,7 +62,7 @@ export function Message({ preview, title, children, action, link, footer, mark }
                           style={{
                             fontWeight: 700,
                             fontSize: 23,
-                            letterSpacing: "-1.1px",
+                            letterSpacing: "-0.6px",
                             lineHeight: "32px",
                           }}
                         >

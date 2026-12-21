@@ -32,7 +32,8 @@ export function PageHeading({ children }: { children: string }) {
   );
 }
 
-function missingResource(error: unknown) {
+/** The server says the resource is not there: its cached copy must not outlive it. */
+export function missingResource(error: unknown) {
   return error instanceof ConsoleError && error.status === 404;
 }
 

@@ -2,6 +2,7 @@ import { useMatches, useParams, useRouteContext } from "@tanstack/react-router";
 import { useMemo } from "react";
 import type { SectionFilter } from "@/app/palette/entries";
 import { canWrite, type ReadAccess, type ReadTarget, readAccess } from "@/features/me/access";
+import type { CommandName } from "@/features/me/commands";
 import { useCurrentStanding } from "@/features/me/queries";
 import { useCachedNames } from "./cached";
 import { sectionOf, type TenantSection } from "./sections";
@@ -52,13 +53,13 @@ export function useSectionAccess(): { section?: TenantSection; access: SectionAc
 function allowsWrite(
   standing: ReturnType<typeof useStanding>,
   target: ReadTarget,
-  command: string,
+  command: CommandName,
 ): boolean {
   return !standing.isError && canWrite(standing.data?.result, target, command);
 }
 
 /** Whether the current principal's standing allows a write command at `target`. */
-export function useCanWrite(command: string, target: ReadTarget): boolean {
+export function useCanWrite(command: CommandName, target: ReadTarget): boolean {
   const standing = useStanding();
   return allowsWrite(standing, target, command);
 }
@@ -68,14 +69,14 @@ export function useProjectCanWrite(projectId: string) {
   const names = useCachedNames({ projectId });
   const standing = useStanding();
   const target: ReadTarget = { project: projectId, organization: names.project?.organizationId };
-  return (command: string) => allowsWrite(standing, target, command);
+  return (command: CommandName) => allowsWrite(standing, target, command);
 }
 
 /** Returns a predicate checking whether a write command is allowed on an organization. */
 export function useOrgCanWrite(organization: string) {
   const standing = useStanding();
   const target: ReadTarget = { organization };
-  return (command: string) => allowsWrite(standing, target, command);
+  return (command: CommandName) => allowsWrite(standing, target, command);
 }
 
 type Standing = Pick<ReturnType<typeof useStanding>, "data" | "isError">;

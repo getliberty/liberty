@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Plugin } from "vite";
 
-const kit = new URL("../../../docs/brand/icons/", import.meta.url);
+const kit = new URL("../brand/icons/", import.meta.url);
 
 /** The favicon's files, served at the app's base: the SVG, and a PNG where SVG is not supported. */
 export const faviconFiles = { svg: "liberty-tab.svg", png: "liberty-tab.png" } as const;

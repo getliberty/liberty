@@ -6,6 +6,7 @@
       "!!src/generated",
       "!!codegen/openapi.json",
       "!!dist",
+      "!!brand/brand.css",
       "!!emails/generated"
     ]
   },

@@ -3,7 +3,10 @@
 @layer utilities {
   .nav-logo {
     overflow: hidden;
-    width: 136px;
+    width: 110px;
+    padding-inline: 3px;
+    min-height: 36px;
+    align-items: center;
     transition:
       width 160ms ease-out,
       translate 160ms ease-out;

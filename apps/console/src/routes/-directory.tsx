@@ -13,6 +13,7 @@ import { Input } from "@/ui/input";
 import { LoadMore, type Pagination } from "@/ui/load-more";
 import { useCreation } from "@/ui/section-header";
 import { Table, TableBody, TableCell, TableColumns, TableRow } from "@/ui/table";
+import empty from "../../brand/illustrations/peak-empty.svg?no-inline";
 import { PageHeading } from "./-feedback";
 
 type Place = ProjectSummary | OrgSummary;
@@ -52,7 +53,6 @@ export function Directory(props: {
   const creation = useCreation(create);
   const entries = useEntries(pages);
   const result = rank(entries, filter);
-  if (query.error) throw query.error;
 
   const label = query.hasNextPage
     ? `Filter loaded ${title.toLowerCase()}`
@@ -99,7 +99,19 @@ export function Directory(props: {
               </TableBody>
             </Table>
           ) : (
-            <p className="text-muted-foreground">No matches in the {title.toLowerCase()} shown.</p>
+            <div className="grid justify-items-center gap-3 py-6 text-center">
+              <img src={empty} alt="" width="144" height="86" />
+              <p className="text-muted-foreground">
+                No matches in the {title.toLowerCase()} shown.
+              </p>
+              <button
+                type="button"
+                className="text-link cursor-pointer"
+                onClick={() => setFilter("")}
+              >
+                Clear filter
+              </button>
+            </div>
           )}
           <LoadMore query={query} />
         </div>

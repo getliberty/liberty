@@ -33,8 +33,6 @@ function ProjectWebhooks() {
   const named = useSuspenseInfiniteQuery(datasets(api, projectId));
   const selection = useSelection(Route);
   const allow = useProjectCanWrite(projectId);
-  if (query.error) throw query.error;
-  if (named.error) throw named.error;
   // The only copy of a new webhook's secret: it ends with this view.
   const [signed, setSigned] = useState<Signed>();
   // The datasets loaded so far; a webhook can still name any other, or every dataset.

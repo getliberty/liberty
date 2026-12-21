@@ -1,22 +1,31 @@
-import primary from "../../../../../docs/brand/logos/logo-color.svg?no-inline";
-import reverse from "../../../../../docs/brand/logos/logo-reverse.svg?no-inline";
-import { useTheme } from "../theme/context";
+import symbol from "../../../brand/logos/peak-symbol.svg?no-inline";
 
-/** Liberty lettering stays outlined. Load only the local artwork for the resolved theme. */
 export function Wordmark({ product, size = "md" }: { product?: string; size?: "md" | "lg" }) {
-  const { theme } = useTheme();
+  const large = size === "lg";
+  const pixels = large ? 30 : 22;
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       <img
-        src={theme === "dark" ? reverse : primary}
+        src={symbol}
         aria-hidden="true"
         alt=""
-        width={size === "lg" ? 139 : 110}
-        className="aspect-[485/100] shrink-0"
+        width={pixels}
+        height={pixels}
+        className="shrink-0 dark:brightness-0 dark:invert"
       />
-      <span className="sr-only">Liberty</span>
+      <span
+        className={
+          large
+            ? "text-[1.75rem] font-[650] tracking-[-0.026em]"
+            : "text-xl font-[625] tracking-[-0.024em]"
+        }
+      >
+        Libe<span className="mr-[0.02em]">r</span>ty
+      </span>
       {product && (
-        <span className="border-l pl-2.5 text-sm font-medium text-muted-foreground">{product}</span>
+        <span className="ml-1.5 border-l pl-3 text-sm font-medium text-muted-foreground">
+          {product}
+        </span>
       )}
     </span>
   );

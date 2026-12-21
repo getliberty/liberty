@@ -1,7 +1,6 @@
-//! The write path D* (decision 2026-12-04-m2-write-path-provisional): plan
-//! a transaction over the documents it names, commit it with
-//! `liberty_write.commit_txn`, sequence it later (`crate::log`). Human
-//! review: transactions and concurrency.
+//! The write path D*: plan a transaction over the documents it names, commit
+//! it with `liberty_write.commit_txn`, sequence it later (`crate::log`).
+//! Human review: transactions and concurrency.
 //!
 //! # Modules
 //!

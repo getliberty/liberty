@@ -140,7 +140,7 @@ async fn a_removed_project_session_is_not_synthesized_as_a_token_member(
     set_title(&fx.store, "q0", &"x".repeat(OUTPUT_BYTES + 1)).await;
     fx.member("bob", STAFF, &["q0"]).await;
     // Both refuse the stranger the session now is, as the project host's
-    // membership rule does (decision 2026-12-18-session-admission-fix).
+    // membership rule does.
     for (user, path) in [("alice", "/v1/projects"), ("carol", "/v1/projects/q0")] {
         let bearer = fx.member(user, "viewer", &["q0"]).await;
         let auth = [("authorization", bearer.as_str())];

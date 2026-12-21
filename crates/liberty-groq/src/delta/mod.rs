@@ -1,6 +1,5 @@
 //! Testing one changed document (`Mode::Delta`): the one evaluation
-//! listener filters and webhook rules share (decision
-//! `2026-12-18-one-change-model`).
+//! listener filters and webhook rules share.
 //!
 //! - `predicate`: [`DeltaPredicate`], a filter as a selection (`*[P]`,
 //!   listeners) or an expression (`P` at `@`, webhook rules), tested on

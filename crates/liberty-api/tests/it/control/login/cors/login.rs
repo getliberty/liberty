@@ -1,10 +1,9 @@
-//! A project's stored origins and the Studio login redirect (owner
-//! decisions `2026-12-18-owner-decisions-resolved` F5; human review: auth):
-//! an origin stored with credentials admits the redirect on its own
-//! project's host, as on the hosted service; one stored without
-//! credentials, another project's, and any on the global host do not. A
-//! session handed to a stored origin is bound to its project; the dev
-//! login, whose token no project can bind, never redirects to one.
+//! A project's stored origins and the Studio login redirect (human review:
+//! auth): an origin stored with credentials admits the redirect on its own
+//! project's host, as on the hosted service; one stored without credentials,
+//! another project's, and any on the global host do not. A session handed to
+//! a stored origin is bound to its project; the dev login, whose token no
+//! project can bind, never redirects to one.
 
 use std::time::Duration;
 
@@ -136,8 +135,7 @@ async fn studio_token(fx: &LoginFixture, host: &str, origin: &str) -> String {
 }
 
 /// A session handed to an origin the project stores (not one the operator
-/// lists) authenticates on that project only (decision
-/// `2026-12-18-session-admission-fix`): another project, and the global
+/// lists) authenticates on that project only: another project, and the global
 /// host without one, refuse it as unknown credentials (401), on the data
 /// plane and for management alike. The operator's origins keep user-wide
 /// sessions.
@@ -203,8 +201,8 @@ async fn a_session_through_a_stored_origin_is_bound_to_its_project(
 }
 
 /// The dev login hands out the operator's dev token, which no project can
-/// bind, so an origin only the project stores never receives it (decision
-/// `2026-12-18-session-admission-fix`); the operator's list still does.
+/// bind, so an origin only the project stores never receives it; the
+/// operator's list still does.
 #[sqlx::test(migrator = "crate::MIGRATOR")]
 async fn the_dev_login_never_redirects_to_a_stored_origin(
     pool: PgPoolOptions,

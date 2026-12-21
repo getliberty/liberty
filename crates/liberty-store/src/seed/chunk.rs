@@ -20,9 +20,8 @@
 //! by PostgreSQL's 1 GiB field limit, which `ImportLimits::chunk_bytes`
 //! keeps a chunk well under.
 //!
-//! Runtime statements (static text, decision `2026-12-12-sql-structure-rules`
-//! rule 2 exception): they read the transaction's temp table, which
-//! `query!` cannot check at build time, or are `COPY`.
+//! Runtime statements (static text): they read the transaction's temp table,
+//! which `query!` cannot check at build time, or are `COPY`.
 
 use liberty_core::TransactionId;
 use sqlx::PgConnection;

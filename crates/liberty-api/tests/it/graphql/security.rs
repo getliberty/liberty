@@ -73,8 +73,7 @@ async fn cross_project_isolation_on_graphql_list(pool: PgPoolOptions, connect: P
 
     // A foreign project's token does not authenticate on p1 (401); a
     // session is user-wide, so a non-member's signs in but holds no role
-    // there and is refused as a signed-in caller without access (403,
-    // owner decisions F6).
+    // there and is refused as a signed-in caller without access (403).
     for (token, refused) in [
         (&p2_token, StatusCode::UNAUTHORIZED),
         (&other_user_session, StatusCode::FORBIDDEN),

@@ -3,7 +3,7 @@
 //!
 //! Regression guard: over HTTP/1.1 Studio's listen streams fill a
 //! browser's connections and Studio hangs; over HTTP/2 they share one
-//! connection (decision 2026-12-06-native-tls-and-http2).
+//! connection.
 
 use std::sync::Arc;
 

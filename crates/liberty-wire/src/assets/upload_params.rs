@@ -2,7 +2,7 @@
 //!
 //! Parameters the endpoint does not name are ignored: the reference's
 //! answer to them is not recorded, and refusing them could break client
-//! code that works against it (decision `2026-12-04-m4-a9-upload-service`).
+//! code that works against it.
 
 use std::fmt;
 

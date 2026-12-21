@@ -1,6 +1,5 @@
 //! [`FailureThrottle`]: GCRA failed-authentication throttling per client
-//! address (per minute) and per account (per hour) using `governor` (SEC-8,
-//! decision `2026-12-09-m5-dependencies`, M5 Tasks F0b and A1).
+//! address (per minute) and per account (per hour) using `governor` (SEC-8).
 //!
 //! **Strict separation & `DoS` bounds (human review: auth):**
 //! - [`FailureThrottle::check`] and [`FailureThrottle::check_both`] are

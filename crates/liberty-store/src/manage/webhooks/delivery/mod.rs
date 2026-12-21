@@ -1,7 +1,6 @@
-//! The webhook delivery worker's statements (decision
-//! `2026-12-17-webhook-delivery`, migration 0117): instance-wide like the
-//! dataset purge (`manage/purge`), never a tenant's request, reached only
-//! through [`Store::webhook_outbox`].
+//! The webhook delivery worker's statements (migration 0117): instance-wide
+//! like the dataset purge (`manage/purge`), never a tenant's request, reached
+//! only through [`Store::webhook_outbox`].
 //!
 //! - `cursor`: which datasets have hooks, and each dataset's log cursor
 //!   ([`CursorLock`]): messages are enqueued in the transaction that

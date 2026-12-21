@@ -79,9 +79,8 @@ fn builtin_role_table_matches_documented_permissions() {
         quoted_organization_administrator()
     );
 
-    // A developer keeps members `invite` and `update` (follow-up F2 of
-    // 2026-12-18-owner-decisions-resolved): the role ceiling bars it from
-    // giving administrator.
+    // A developer keeps members `invite` and `update`: the role ceiling bars
+    // it from giving administrator.
     let mut developer = administrator.clone();
     for (resource, action) in [
         (Resource::ProjectMembers, Action::Delete),

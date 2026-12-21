@@ -1,9 +1,8 @@
 //! A sequenced transaction decoded once per node ([`DecodedTxn`]) and
 //! shared (`Arc`) by every subscriber it is delivered to: the store's one
-//! change model (`liberty_store::ChangedTxn`, decision
-//! `2026-12-18-one-change-model`) with each document's encoded event
-//! parts ([`Fragments`]) as its per-document state. The stored mutations
-//! and effects pass through as text.
+//! change model (`liberty_store::ChangedTxn`) with each document's encoded
+//! event parts ([`Fragments`]) as its per-document state. The stored
+//! mutations and effects pass through as text.
 
 use liberty_store::{ChangedDoc, ChangedTxn, Corruption, LogEntry};
 

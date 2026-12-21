@@ -2,8 +2,8 @@
 //! cached session credentials: whether each still authenticates (not
 //! revoked, its user neither disabled nor deleted), shared with every cache
 //! entry read for it as one [`Liveness`], and the users whose listeners wait
-//! for one of their sessions to end (decision 2026-12-17-session-revocation).
-//! Human review: auth (revocation latency), concurrency.
+//! for one of their sessions to end. Human review: auth (revocation latency),
+//! concurrency.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

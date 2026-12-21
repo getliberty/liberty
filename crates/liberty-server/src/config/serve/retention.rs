@@ -3,9 +3,8 @@
 //! [`ServeConfig`](super::ServeConfig)). Unset, the default, keeps every
 //! row: deleting audit rows cannot be undone, so pruning is opt-in. Set,
 //! the daily audit prune worker deletes older rows (`background`); clap
-//! refuses a value below `ManagementLimits::MIN_AUDIT_RETENTION_DAYS`
-//! (owner decisions `2026-12-18-org-roles-bootstrap-audit-prune` and
-//! `2026-12-18-owner-decisions-resolved` F1). Human review: data deletion.
+//! refuses a value below `ManagementLimits::MIN_AUDIT_RETENTION_DAYS`. Human
+//! review: data deletion.
 
 use clap::Args;
 use liberty_core::ManagementLimits;

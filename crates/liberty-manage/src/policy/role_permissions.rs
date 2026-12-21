@@ -145,9 +145,8 @@ const PROJECT_ADMINISTRATOR: PermissionSet =
     ]));
 
 /// Invites members and changes their roles, never removes one (Sanity's
-/// role reference; decision `2026-12-18-owner-decisions-resolved`, F2): the
-/// role ceiling (`role_ceiling.rs`) keeps every role it assigns below
-/// administrator.
+/// role reference): the role ceiling (`role_ceiling.rs`) keeps every role it
+/// assigns below administrator.
 const PROJECT_DEVELOPER: PermissionSet = infrastructure(Role::Developer)
     .union(PermissionSet::of(&[(ProjectMembers, &[Invite, Update])]));
 
@@ -179,10 +178,10 @@ const ORGANIZATION_MEMBER: PermissionSet = PermissionSet::of(&[(Organization, &[
 
 /// Whether a role holding `grants`, which reads every document of its
 /// project's datasets when `reads_every_document`, may hold them: a role
-/// that may see or change a project's webhooks must read every document
-/// (decision `2026-12-18-webhook-and-query-access`). A hook's rule runs
-/// over every document and its messages and attempt logs show what it
-/// sent, so a webhook grant is a read of the whole dataset. O(1).
+/// that may see or change a project's webhooks must read every document. A
+/// hook's rule runs over every document and its messages and attempt logs
+/// show what it sent, so a webhook grant is a read of the whole dataset.
+/// O(1).
 const fn keeps_webhook_reads(grants: PermissionSet, reads_every_document: bool) -> bool {
     let mut held = false;
     let actions = [Create, Read, Update, Delete];

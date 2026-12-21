@@ -197,8 +197,8 @@ mod tests {
         assert_eq!(errors, vec![]);
     }
 
-    /// The importer (M6, decision `2026-12-12-m6-import-homes-and-dependencies`)
-    /// sits above the services it reuses and below the HTTP surface.
+    /// The importer (M6) sits above the services it reuses and below the HTTP
+    /// surface.
     #[test]
     fn import_crate_depends_only_on_allowed() {
         let deps = |names: &[&str]| -> String { names.iter().map(|n| path(n) + "\n").collect() };

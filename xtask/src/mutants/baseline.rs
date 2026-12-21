@@ -20,13 +20,12 @@ use crate::tidy::ratchet::{self, Breach, Counts};
 pub(crate) const PATH: &str = ".config/mutants-baseline.toml";
 
 const HEADER: &str = "\
-# Surviving mutants per function (cargo xtask mutants; decision:
-# docs/decisions/2026-12-05-mutation-testing-with-cargo-mutants.md). Generated:
-# never edit by hand. Counts may only go down: kill a survivor with a test,
-# then `cargo xtask mutants --module <target> --bless` lowers its entry.
-# `seeded` lists the targets whose survivors are recorded; seeding one is an
-# owner-reviewed act. `cargo xtask tidy` (rule mutants-baseline) rejects any
-# entry that grew versus the merge-base.
+# Surviving mutants per function (cargo xtask mutants). Generated: never edit
+# by hand. Counts may only go down: kill a survivor with a test, then `cargo
+# xtask mutants --module <target> --bless` lowers its entry. `seeded` lists
+# the targets whose survivors are recorded; seeding one is an owner-reviewed
+# act. `cargo xtask tidy` (rule mutants-baseline) rejects any entry that grew
+# versus the merge-base.
 ";
 
 /// Where survivors are counted: one function of one file.

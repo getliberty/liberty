@@ -6,13 +6,11 @@
 //! for it, and the member commands' "one administrator stays" rule holds
 //! from its first commit. Unless declined, the project also starts with
 //! Studio's development origin as an allowed CORS origin, with credentials
-//! (Sanity's `createDefaultCorsOrigin`, decision
-//! `2026-12-18-owner-decisions-resolved` F3), stored in the same
-//! transaction through `cors.add`'s statement. The audit row names the
-//! project, its organization, that administrator and that origin; never the
-//! name (free text).
-//! Human review: who may create (the catalog row's grant) and the creator's
-//! membership.
+//! (Sanity's `createDefaultCorsOrigin`), stored in the same transaction
+//! through `cors.add`'s statement. The audit row names the project, its
+//! organization, that administrator and that origin; never the name (free
+//! text). Human review: who may create (the catalog row's grant) and the
+//! creator's membership.
 
 use futures_util::future::BoxFuture;
 use liberty_core::{ManagementLimits, Timestamp, UserId};

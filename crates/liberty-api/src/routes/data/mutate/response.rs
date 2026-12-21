@@ -22,9 +22,8 @@ enum AckPoint {
     Committed,
 }
 
-/// The answer point of each `visibility` (decision
-/// `2026-12-05-mutate-endpoint-params-and-visibility`): exhaustive, so a
-/// new visibility must choose one.
+/// The answer point of each `visibility`: exhaustive, so a new visibility
+/// must choose one.
 fn ack_point(visibility: Visibility) -> AckPoint {
     match visibility {
         Visibility::Sync | Visibility::Async | Visibility::Deferred => AckPoint::Committed,

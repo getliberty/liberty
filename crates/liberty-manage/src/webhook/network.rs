@@ -1,8 +1,7 @@
 //! The SSRF guard: whether a webhook may connect to an address. Pure: the
-//! delivery worker (decision `2026-12-17-webhook-delivery`) resolves the
-//! host, asks [`NetworkPolicy`] about every address and connects only to
-//! one it allowed, so a DNS answer that changes between check and connect
-//! cannot redirect it.
+//! delivery worker resolves the host, asks [`NetworkPolicy`] about every
+//! address and connects only to one it allowed, so a DNS answer that changes
+//! between check and connect cannot redirect it.
 //!
 //! Only globally reachable unicast addresses are public. The table is the
 //! IANA IPv4 and IPv6 Special-Purpose Address Registries' rows marked

@@ -1,5 +1,5 @@
-//! Tombstoned dataset background purge (plan `2026-12-04-mgmt-plane`, task
-//! MD4; human review: data deletion, concurrency, and asset GC protocol).
+//! Tombstoned dataset background purge (human review: data
+//! deletion, concurrency, and asset GC protocol).
 //!
 //! - `pass`: entry point (`Store::purge_deleted_datasets_once`), options,
 //!   report, and tombstone claiming.

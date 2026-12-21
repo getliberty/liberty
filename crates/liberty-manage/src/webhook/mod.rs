@@ -1,8 +1,7 @@
 //! The webhook model: what a hook is, which changes it fires on, the
 //! request it sends, where it may send it and what follows an attempt.
 //! No network I/O but host resolution (`reach`): the delivery worker
-//! (`liberty-server`, decision `2026-12-17-webhook-delivery`) connects,
-//! sends and stores messages.
+//! (`liberty-server`) connects, sends and stores messages.
 //!
 //! - `config`: [`WebhookConfig`], a hook's delivery settings built from
 //!   the webhooks API's body (`liberty-wire`) with a typed

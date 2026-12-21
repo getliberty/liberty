@@ -151,8 +151,7 @@ impl Service {
     /// Restrict every command, including management reads, to the selected
     /// project. An issuer grant cannot become an unrestricted credential by
     /// being passed to a different transport or service. A session bound to
-    /// a project (decision `2026-12-18-session-admission-fix`) acts on that
-    /// project only, whatever the transport.
+    /// a project acts on that project only, whatever the transport.
     pub(in crate::service) fn check_selection(
         &self,
         ctx: &CallContext,

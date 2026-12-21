@@ -1,9 +1,8 @@
-//! Delivery lag (plan 2026-12-04-observability §2, OBS-9): the seconds
-//! from a transaction's commit to the moment something it caused is
-//! delivered. Listener events record it on `liberty.listen.delivery_lag`
-//! (`routes::data::listen::stream`), webhook messages on
-//! `liberty.webhook.delivery.lag` (the server's delivery worker): one
-//! rule for both.
+//! Delivery lag: the seconds from a transaction's commit to the moment
+//! something it caused is delivered. Listener events record it on
+//! `liberty.listen.delivery_lag` (`routes::data::listen::stream`), webhook
+//! messages on `liberty.webhook.delivery.lag` (the server's delivery worker):
+//! one rule for both.
 
 use liberty_core::Timestamp;
 use liberty_core::telemetry::Histogram;

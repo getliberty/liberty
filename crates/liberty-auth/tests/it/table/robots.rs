@@ -57,8 +57,7 @@ async fn organization_store(pool: PgPoolOptions, connect: PgConnectOptions) -> S
 
 /// An organization role gives a robot no project role: neither an
 /// organization administrator's nor a member's robot authenticates on a
-/// project of its organization (decision `2026-12-18-authorization-fixes`;
-/// the management pipeline admits it alike).
+/// project of its organization (the management pipeline admits it alike).
 #[sqlx::test]
 async fn org_scoped_robot_authenticates_on_no_project(
     pool: PgPoolOptions,

@@ -1,8 +1,7 @@
-//! Who drains a busy dataset (migration 0124, decision
-//! 2026-12-18-lead-busy-dataset-sequencing): three nodes committing to one
-//! dataset do not queue behind each other's cycles on the sequencer lock;
-//! one node leads and the others leave their commits to it. Every commit
-//! is still stamped once, in hint order, without a gap.
+//! Who drains a busy dataset (migration 0124): three nodes committing to one
+//! dataset do not queue behind each other's cycles on the sequencer lock; one
+//! node leads and the others leave their commits to it. Every commit is still
+//! stamped once, in hint order, without a gap.
 
 use std::time::Duration;
 

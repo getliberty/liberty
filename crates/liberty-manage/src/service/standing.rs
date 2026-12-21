@@ -1,14 +1,12 @@
 //! Who calls and what it holds: the pipeline's scope and authorize stages'
 //! inputs. A change of an organization or a project locks that tenant
 //! before it reads the caller's memberships, on the call's transaction
-//! (`ManageCatalog::lock_tenant_for_change`; decision
-//! `2026-12-18-authorization-fixes`), so a change to the caller that
-//! commits while the call waits is the one every guard sees: the
-//! requirement, the role ceiling and the last administrator alike.
-//! Management changes in one tenant run one at a time. Every other call
-//! reads the memberships before its transaction begins.
-//! Human review: auth, transactions (the lock comes first, then the
-//! memberships, then the command's own locks).
+//! (`ManageCatalog::lock_tenant_for_change`), so a change to the caller that
+//! commits while the call waits is the one every guard sees: the requirement,
+//! the role ceiling and the last administrator alike. Management changes in
+//! one tenant run one at a time. Every other call reads the memberships
+//! before its transaction begins. Human review: auth, transactions (the lock
+//! comes first, then the memberships, then the command's own locks).
 
 use liberty_auth::PermissionSet as DocumentPermissions;
 use liberty_store::{ChangedTenant, ManageCatalog, ScopeGrants, TenantScope};

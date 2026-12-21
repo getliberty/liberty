@@ -1,10 +1,10 @@
 //! The pushdown fallbacks leave no query or document content in telemetry
-//! (security; plan `2026-12-04-observability` §5): a pushed statement
-//! carries the client's attribute names (`d.doc -> '<key>'`) and a failing
-//! one's database message can quote a stored value, so the events that
-//! report a fallback or a broken plan name the statement summary, the
-//! coverage, the fallback and the SQLSTATE only. A canary in an attribute
-//! name and in a stored value is sought in every captured span and event.
+//! (security): a pushed statement carries the client's attribute names
+//! (`d.doc -> '<key>'`) and a failing one's database message can quote a
+//! stored value, so the events that report a fallback or a broken plan name
+//! the statement summary, the coverage, the fallback and the SQLSTATE only. A
+//! canary in an attribute name and in a stored value is sought in every
+//! captured span and event.
 
 use std::sync::Arc;
 

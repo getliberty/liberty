@@ -1,8 +1,7 @@
 //! The caller's authority while its call waits: a member change locks the
 //! project before it reads who the caller is, so a change to the caller's
-//! own membership that commits while the call waits is the one it sees
-//! (decision `2026-12-18-authorization-fixes`). The memberships come from
-//! the store here, not from the test's fixed ones.
+//! own membership that commits while the call waits is the one it sees. The
+//! memberships come from the store here, not from the test's fixed ones.
 
 use liberty_core::ManagementLimits;
 use liberty_manage::datasets::{self, Visibility};

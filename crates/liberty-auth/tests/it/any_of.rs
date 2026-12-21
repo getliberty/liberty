@@ -175,8 +175,7 @@ async fn data_plane_preserves_session_then_dev_then_robot_precedence_at_expiry()
             ProjectReach::Memberships("alice".parse().unwrap())
         );
         // A live session answers on every project, with no role where its
-        // user is no member (owner decisions F6): the dev token and the
-        // robots are not consulted.
+        // user is no member: the dev token and the robots are not consulted.
         for project in [&p2, &p3] {
             let stranger = auth
                 .authenticate(Some(project), &credentials)

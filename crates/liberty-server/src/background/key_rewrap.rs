@@ -1,6 +1,5 @@
 //! Periodic worker that moves sealed webhook values off retiring keys
-//! ([`Service::rewrap_batch`], decision `2026-12-18-key-registry-rewrap`;
-//! human review: secrets).
+//! ([`Service::rewrap_batch`]; human review: secrets).
 //!
 //! Rate-limited by construction: one bounded batch
 //! (`ManagementLimits::KEY_REWRAP_BATCH` hooks) per [`BATCH_PERIOD`], never

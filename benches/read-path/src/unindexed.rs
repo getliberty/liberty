@@ -1,8 +1,8 @@
 //! The workloads that need an expression index (W3, W6), measured before
 //! the indexes exist, over HTTP: no index reads their order, so the store
-//! returns every filtered row and the evaluator sorts them (pushdown
-//! decision 2026-12-04, I4). A workload the scan limit refuses is reported
-//! as refused, not timed; any other failure fails the run.
+//! returns every filtered row and the evaluator sorts them. A workload the
+//! scan limit refuses is reported as refused, not timed; any other failure
+//! fails the run.
 
 use std::sync::Arc;
 

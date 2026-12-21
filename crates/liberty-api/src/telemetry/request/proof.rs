@@ -1,11 +1,11 @@
-//! [`TenantProof`]: the positive proof the tenant rule admits a pair on
-//! (plan 2026-12-04-observability §3). A 2xx alone proves nothing: the
-//! dataset ping answers any name, a listener on a dataset the caller may
-//! not read answers 200 with a `channelError`, an anonymous ACL read
-//! answers `[]`. So a pair is admitted only when the handler that looked
-//! the dataset up says so, by putting [`TenantProven`] into its response's
-//! extensions (never sent to the client): the store resolved the dataset
-//! and the caller may read something in it, or a write to it committed.
+//! [`TenantProof`]: the positive proof the tenant rule admits a pair on. A
+//! 2xx alone proves nothing: the dataset ping answers any name, a listener on
+//! a dataset the caller may not read answers 200 with a `channelError`, an
+//! anonymous ACL read answers `[]`. So a pair is admitted only when the
+//! handler that looked the dataset up says so, by putting [`TenantProven`]
+//! into its response's extensions (never sent to the client): the store
+//! resolved the dataset and the caller may read something in it, or a write
+//! to it committed.
 //!
 //! Handlers that give the proof today: `/data/query` and `/data/doc` (both
 //! routes each), `/data/mutate` and `/data/actions`. Every other endpoint

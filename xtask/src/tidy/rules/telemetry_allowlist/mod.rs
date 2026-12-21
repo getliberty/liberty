@@ -2,13 +2,12 @@
 //! product code is a key of the telemetry allowlist, the core
 //! `AttributeKey` catalog (`liberty-core/src/telemetry/attribute.rs`), or,
 //! on a span, one of the exporter's control fields (`SPAN_CONTROL_FIELDS`).
-//! The span layer sends Liberty's span fields as they are (decision
-//! `2026-12-04-observability-dependencies`, "Redaction"), so a span field
+//! The span layer sends Liberty's span fields as they are, so a span field
 //! name is an exported attribute key: it is an `AttributeKey`
-//! (`AttributeKey::allows_field`, the catalog's own check) or it is an
-//! error. An unlisted event key would be dropped by the log export, so it
-//! is an error too: the author meant it exported. The values a key may hold
-//! are the catalog's to state; the redaction canary tests prove them.
+//! (`AttributeKey::allows_field`, the catalog's own check) or it is an error.
+//! An unlisted event key would be dropped by the log export, so it is an
+//! error too: the author meant it exported. The values a key may hold are the
+//! catalog's to state; the redaction canary tests prove them.
 //!
 //! Judged: every field of a span (`#[instrument]`'s `fields(...)`
 //! included), and every event field written as an attribute key (dotted,

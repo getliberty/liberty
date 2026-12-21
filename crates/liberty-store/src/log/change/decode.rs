@@ -26,8 +26,7 @@ pub struct ChangedTxn<X = ()> {
     /// When it committed.
     pub committed_at: Timestamp,
     /// The commit time as GROQ's `now()` in listener filters and webhook
-    /// rules (decision `2026-12-18-one-change-model`): deterministic, so a
-    /// replay decides as the first run did.
+    /// rules: deterministic, so a replay decides as the first run did.
     pub now: liberty_groq::DateTime,
     /// Who committed it.
     pub author: Option<String>,

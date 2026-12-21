@@ -199,8 +199,7 @@ async fn invite_create_rolls_back_when_its_audit_row_fails(
     assert!(log.committed.is_empty() && log.denied.is_empty());
 }
 
-/// A Developer invites (decision `2026-12-18-owner-decisions-resolved`,
-/// F2), never above its own role.
+/// A Developer invites, never above its own role.
 #[sqlx::test(migrations = false)]
 async fn a_developer_invites_below_administrator(pool: PgPoolOptions, connect: PgConnectOptions) {
     // A user: a robot's Developer role is capped to Editor's.

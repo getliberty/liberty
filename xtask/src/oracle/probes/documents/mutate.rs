@@ -237,7 +237,7 @@ fn mutate_selection_context() -> Probe {
     };
     Probe {
         name: "mutate-selection-context",
-        settles: "2026-12-18-one-evaluation-context (identity() and sanity::* in mutation selections)",
+        settles: "identity() and sanity::* in mutation selections",
         scratch: Scratch::Dataset,
         steps: vec![
             mutate(v, json!({"mutations": seed}))

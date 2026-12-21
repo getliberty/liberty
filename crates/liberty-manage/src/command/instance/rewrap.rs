@@ -1,9 +1,9 @@
-//! `key.rewrap`: one bounded batch of the key re-wrap job (decision
-//! `2026-12-18-key-registry-rewrap`). It moves stored values sealed under a
-//! retiring key to the active key by re-wrapping their data keys only: the
-//! ciphertext, its nonce and the plaintext stay as they are, so a
-//! concurrent webhook delivery reads either the old or the new bytes and
-//! opens both (the retiring key stays in the key file until `key.retire`).
+//! `key.rewrap`: one bounded batch of the key re-wrap job. It moves stored
+//! values sealed under a retiring key to the active key by re-wrapping their
+//! data keys only: the ciphertext, its nonce and the plaintext stay as they
+//! are, so a concurrent webhook delivery reads either the old or the new
+//! bytes and opens both (the retiring key stays in the key file until
+//! `key.retire`).
 //!
 //! One implementation, two drivers: `liberty key rewrap` runs it through
 //! the pipeline as the local operator (audited as such), and `liberty

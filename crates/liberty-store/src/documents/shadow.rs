@@ -2,7 +2,7 @@
 //! `jsonb` object holding only the top-level fields that pushed-down
 //! filters, orders and expression indexes read, so neither a write's index
 //! maintenance nor a pushed read parses the whole body (layout
-//! "L-text-shadow", decision 2026-12-04-m2-write-path-provisional).
+//! "L-text-shadow").
 //!
 //! [`SHADOW_KEYS`] is the one home of which fields the shadow holds; the
 //! SQL mirror `liberty_sql.shadow` (migration 0007, the backfill and test

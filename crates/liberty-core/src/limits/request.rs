@@ -1,6 +1,6 @@
 //! [`RequestLimits`] (what one HTTP request may send), [`SettingsLimits`]
 //! (per-user settings) and [`ManagementLimits`] (management commands per
-//! caller, plan `2026-12-04-mgmt-plane`, "Rate limits"), and their defaults.
+//! caller), and their defaults.
 
 use std::num::{NonZeroU64, NonZeroUsize};
 use std::time::Duration;
@@ -173,8 +173,7 @@ impl ManagementLimits {
     /// matches `OrganizationId` segment length and Sanity's slug rules.
     pub const MAX_ORGANIZATION_SLUG_CHARS: usize = 64;
     /// Days of audit rows `audit.prune` always keeps: a shorter retention
-    /// is refused, so no prune erases recent activity. Liberty's own
-    /// (owner decision, `2026-12-18-org-roles-bootstrap-audit-prune`).
+    /// is refused, so no prune erases recent activity. Liberty's own.
     pub const MIN_AUDIT_RETENTION_DAYS: u16 = 90;
     /// Audit rows one `audit.prune` call deletes at most, in its own
     /// transaction, so its row locks stay bounded however old the log is.

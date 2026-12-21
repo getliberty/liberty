@@ -1,6 +1,6 @@
 //! `liberty key …`: the key-encryption keys that seal webhook secrets and
-//! headers (decision `2026-12-18-key-registry-rewrap`), run through the
-//! management pipeline as the local operator (`operator`):
+//! headers, run through the management pipeline as the local operator
+//! (`operator`):
 //!
 //! - `init`: writes a key file with one fresh key when the path has none,
 //!   and registers its primary key as the instance's active key

@@ -7,8 +7,7 @@
 //! - `endpoints`: the family's [`ENDPOINTS`] table.
 //!
 //! The delivery log (`…/<hook>/messages`, `…/<hook>/attempts`,
-//! `…/attempts/<id>`) reads what the delivery worker records (decision
-//! 2026-12-17-webhook-delivery).
+//! `…/attempts/<id>`) reads what the delivery worker records.
 //!
 //! Human review: management auth, tenant ids, secrets, the SSRF guard.
 

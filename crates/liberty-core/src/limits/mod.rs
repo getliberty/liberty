@@ -5,10 +5,10 @@
 //! turns hostile input into a typed error (or a stated bounded fallback) and never changes the
 //! result of a request within it.
 //!
-//! Leaf-crate limits live in those crates (`liberty_mendoza::WORK_PER_VALUE`, decision
-//! `2026-12-03-shared-homes-cl-5`; nesting `liberty_value::MAX_DEPTH`). Identifier syntax caps
-//! live with their types (`id/document_id.rs` 128, `id/dataset.rs` 64, `id/project.rs` 32,
-//! `perspective.rs` 200; server limits unverified until reference-oracle cases are recorded).
+//! Leaf-crate limits live in those crates (`liberty_mendoza::WORK_PER_VALUE`; nesting
+//! `liberty_value::MAX_DEPTH`). Identifier syntax caps live with their types
+//! (`id/document_id.rs` 128, `id/dataset.rs` 64, `id/project.rs` 32, `perspective.rs` 200;
+//! server limits unverified until reference-oracle cases are recorded).
 //!
 //! One file per group with its `DEFAULT` (`evaluation/`: GROQ/patch; `auth.rs`: tokens, passwords,
 //! sessions, throttling; `database.rs`: read pool, PostgreSQL timeouts; `http/`: what a request and

@@ -3,11 +3,10 @@
 //! Throttle by IP and account before lookup. Unknown, invalid, disabled,
 //! passwordless and empty submissions take the bounded dummy-hash path and
 //! share one refusal. A Studio session is user-wide: signing in on a project
-//! host admits any active account, member or not (owner decisions F6, so
-//! Studio can show a non-member its request-access screen); the session
-//! holds a role only where its user is a member. One handed to an origin a
-//! project stores ([`PasswordSession::BoundStudio`]) authenticates on that
-//! project only (decision `2026-12-18-session-admission-fix`).
+//! host admits any active account, member or not (so Studio can show a
+//! non-member its request-access screen); the session holds a role only where
+//! its user is a member. One handed to an origin a project stores
+//! ([`PasswordSession::BoundStudio`]) authenticates on that project only.
 
 use std::net::IpAddr;
 use std::time::Duration;

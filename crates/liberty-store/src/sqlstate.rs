@@ -154,9 +154,9 @@ pub(crate) fn constraint_name(error: &sqlx::Error) -> Option<&str> {
 /// SQLSTATE (`P0001`, `40P01`), or the kind of failure that has none
 /// (`pool_timed_out`, `io`). Never the server's message: PostgreSQL quotes
 /// values in it (`invalid input syntax for type …: "<value>"`, a `RAISE`
-/// naming document ids), and telemetry carries no content (plan
-/// `2026-12-04-observability` §5). The full error stays in the caller's
-/// error chain, or is reported by this type where the caller recovers.
+/// naming document ids), and telemetry carries no content. The full error
+/// stays in the caller's error chain, or is reported by this type where the
+/// caller recovers.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct ErrorType<'a>(Option<&'a sqlx::Error>);
 

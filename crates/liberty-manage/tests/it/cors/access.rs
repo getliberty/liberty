@@ -1,8 +1,7 @@
 //! Who may see and change a project's CORS origins: administrators and
-//! Developer users (decision `2026-12-16-developer-infrastructure-grants`);
-//! not viewers, editors, nor Developer robots (capped at Editor). Another
-//! tenant's project and a missing one answer alike, and so does an origin
-//! of another project.
+//! Developer users; not viewers, editors, nor Developer robots (capped at
+//! Editor). Another tenant's project and a missing one answer alike, and so
+//! does an origin of another project.
 
 use liberty_manage::{Confirm, Error, Missing, Principal, ProjectRole, Requirement, TargetLevel};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};

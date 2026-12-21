@@ -1,7 +1,7 @@
-//! Request telemetry (plan 2026-12-04-observability §2, §3): the
-//! instruments every request records through the [`Recorder`](super::Recorder)
-//! port, as two middlewares the router adds only when telemetry records
-//! (`middleware::trace`), so a server without telemetry pays nothing.
+//! Request telemetry: the instruments every request records through the
+//! [`Recorder`](super::Recorder) port, as two middlewares the router adds only
+//! when telemetry records (`middleware::trace`), so a server without telemetry
+//! pays nothing.
 //!
 //! - `record_http`, outermost: `http.server.request.duration` and the
 //!   request and response body sizes (when known) by method, route

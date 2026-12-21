@@ -1,6 +1,6 @@
 {
   "probe": "mutate-selection-context",
-  "settles": "2026-12-18-one-evaluation-context (identity() and sanity::* in mutation selections)",
+  "settles": "identity() and sanity::* in mutation selections",
   "exchanges": [
     {
       "request": {

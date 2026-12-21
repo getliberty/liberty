@@ -3,8 +3,8 @@
 //! subscriber, builds the OTLP/HTTP pipeline the `--otlp-*` flags describe
 //! (spans, metrics, log records), implements the API's recording port over
 //! it, wires in `liberty-otel`'s tuned span layer and W3C propagation, and
-//! shuts the pipeline down explicitly when `serve`, `console` or `import` stops (plan
-//! `2026-12-04-observability`).
+//! shuts the pipeline down explicitly when `serve`, `console` or `import`
+//! stops.
 //!
 //! # Modules
 //!

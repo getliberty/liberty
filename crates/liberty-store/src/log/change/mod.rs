@@ -1,9 +1,8 @@
-//! The one change model listeners and webhooks share (decision
-//! `2026-12-18-one-change-model`): what each sequenced transaction did to
-//! each document, with its bodies on either side. The consumers differ
-//! only where their outputs do (the listener's transitions and SSE
-//! events, the webhook worker's operations and outbox): they read the log,
-//! decode it and materialize bodies here.
+//! The one change model listeners and webhooks share: what each sequenced
+//! transaction did to each document, with its bodies on either side. The
+//! consumers differ only where their outputs do (the listener's transitions
+//! and SSE events, the webhook worker's operations and outbox): they read the
+//! log, decode it and materialize bodies here.
 //!
 //! - `follow`: `Store::follow_log`, a gap-free page of the log after a
 //!   position, for the listener's tailer and resume and the webhook cursor.

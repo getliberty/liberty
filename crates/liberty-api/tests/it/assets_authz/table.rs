@@ -147,7 +147,7 @@ pub(super) enum Answer {
 /// Where a rule's answer comes from.
 #[derive(Clone, Copy)]
 pub(super) enum Source {
-    /// A recorded decision or plan rule (the document that holds it).
+    /// A recorded decision or plan rule (what it says).
     Decision(&'static str),
     /// Not yet recorded from the hosted CDN: the fixture that will settle it.
     Unverified(&'static str),
@@ -178,8 +178,8 @@ const fn rule(principal: Principal, dataset: Dataset, answer: Answer, source: So
     }
 }
 
-const PLAN: Source = Source::Decision("plan 2026-12-03-m4-assets-images, Review Focus 9");
-const A10: Source = Source::Decision("decisions/2026-12-04-m4-a10-cdn-routes-serving-service");
+const PLAN: Source = Source::Decision("a public dataset's assets are public");
+const A10: Source = Source::Decision("the CDN serves an ordinary asset of a private dataset too");
 const PRIVATE_ASSET: Source = Source::Unverified("private-asset-anonymous");
 const AUTH_HEADER: Source = Source::Unverified("cdn-auth-header");
 

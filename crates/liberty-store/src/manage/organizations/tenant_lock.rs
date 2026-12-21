@@ -1,9 +1,8 @@
 //! The tenant lock a management change of an organization or a project
-//! takes first, before it reads who calls (decision
-//! `2026-12-18-authorization-fixes`): what the caller holds is then read
+//! takes first, before it reads who calls: what the caller holds is then read
 //! after every change committed before the lock, so a caller demoted or
-//! removed while its call waited is refused. Management changes in one
-//! tenant run one at a time.
+//! removed while its call waited is refused. Management changes in one tenant
+//! run one at a time.
 //!
 //! **Lock order:** the organization row, then its project rows. An
 //! organization change takes its row `FOR NO KEY UPDATE`, as organization

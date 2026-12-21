@@ -78,8 +78,7 @@ impl Identity {
 
     /// Whether this identity holds a role where it was resolved: a member's
     /// session, a project token or a robot. A session on the global host,
-    /// or on a project its user is no member of (owner decisions F6),
-    /// holds none.
+    /// or on a project its user is no member of, holds none.
     pub fn holds_role(&self) -> bool {
         self.is_authenticated() && self.role != Role::Anonymous
     }
@@ -87,8 +86,8 @@ impl Identity {
     /// Who this identity acts as in `project`, the project its credentials
     /// were checked for: a stranger (signed in, holding no role there) acts
     /// as [`Self::anonymous`], so every read serves it exactly as an
-    /// anonymous caller (decision `2026-12-18-session-admission-fix`). With
-    /// no project (the global host) a session is user-wide and kept.
+    /// anonymous caller. With no project (the global host) a session is
+    /// user-wide and kept.
     #[must_use]
     pub fn in_project(self, project: Option<&ProjectId>) -> Self {
         if project.is_some() && !self.holds_role() {

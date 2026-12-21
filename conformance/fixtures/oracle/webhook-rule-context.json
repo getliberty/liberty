@@ -1,6 +1,6 @@
 {
   "probe": "webhook-rule-context",
-  "settles": "2026-12-18-one-evaluation-context (whether webhook rules accept identity() and sanity::*)",
+  "settles": "whether webhook rules accept identity() and sanity::*",
   "exchanges": [
     {
       "request": {

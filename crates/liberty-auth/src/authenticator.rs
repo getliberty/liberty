@@ -51,10 +51,9 @@ pub trait Authenticator: Send + Sync + std::fmt::Debug {
     /// themselves: the time left before their session's or robot token's
     /// `expires_at`, by the clock this authenticator judges it with
     /// (`None`: they never expire; [`AuthError::SessionNotFound`]: they
-    /// prove none). An open listener ends then (decision
-    /// 2026-12-18-revocation-gaps). Read as [`Self::authenticate`] reads
-    /// (right after it, a cache hit). The default authenticates and knows
-    /// no expiry.
+    /// prove none). An open listener ends then. Read as
+    /// [`Self::authenticate`] reads (right after it, a cache hit). The
+    /// default authenticates and knows no expiry.
     fn expires_in<'a>(
         &'a self,
         project: Option<&'a ProjectId>,
@@ -77,9 +76,8 @@ pub trait Authenticator: Send + Sync + std::fmt::Debug {
     /// token is deleted or rotated. On other nodes (and in other
     /// processes) its project answers end within the access revalidation
     /// bound: deleting it deletes its memberships, and rotating it moves
-    /// its projects' access generations (decision
-    /// 2026-12-18-revocation-gaps); its global-host answers (which prove no
-    /// role) live for at most [`AuthLimits::token_cache_ttl`]. An
+    /// its projects' access generations; its global-host answers (which prove
+    /// no role) live for at most [`AuthLimits::token_cache_ttl`]. An
     /// authenticator that caches no robot answer has nothing to drop.
     ///
     /// [`AuthLimits::token_cache_ttl`]: liberty_core::AuthLimits::token_cache_ttl

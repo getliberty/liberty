@@ -5,9 +5,8 @@
 //! the user has none in the project yet. Its inviter must still hold a role
 //! whose [`RoleCeiling`](crate::policy::RoleCeiling) admits the invited
 //! role, read as the acceptance commits (`Conflict::InviterOutranked`
-//! otherwise; decision `2026-12-18-authorization-fixes`). Robots and the
-//! local operator do not accept invitations. Lock order: the project, then
-//! the invitation, as revoke and reissue take them.
+//! otherwise). Robots and the local operator do not accept invitations. Lock
+//! order: the project, then the invitation, as revoke and reissue take them.
 //! Human review: auth, transactions.
 
 use futures_util::future::BoxFuture;

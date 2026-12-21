@@ -90,7 +90,7 @@
 //! - **A stranger reads as anonymous**: a signed-in caller holding no role
 //!   in the project is served [`anonymous_access`] and refused
 //!   [`AccessDenied::NoRole`] (403) by [`authorize_member`], the one
-//!   membership rule (decision `2026-12-18-session-admission-fix`).
+//!   membership rule.
 //!   (checked: `access` tests, api `tests/it/control/login/sessions/non_members.rs`,
 //!   `graphql/strangers.rs`, `assets_authz/strangers.rs`; human review)
 //! - **Tokens, passwords, password hashes, sids and token digests never

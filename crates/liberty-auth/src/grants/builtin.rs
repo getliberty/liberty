@@ -7,7 +7,7 @@
 //! 3. `developer`: `_id in path("**")` → read, create, update, history
 //! 4. `contributor`: `_id in path("**")` → read, history;
 //!    `_id in path("drafts.**") || _id in path("versions.**")` → create, update;
-//!    image and file assets → create (decision `2026-12-16-contributor-asset-grants`)
+//!    image and file assets → create
 //! 5. `viewer`: `_id in path("**")` → read, history
 //! 6. `viewer` on a `comments` addon dataset:
 //!    `_type == "comment"` → create, update (layered on top of inherited grants)

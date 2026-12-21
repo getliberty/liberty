@@ -1,5 +1,4 @@
-//! The key-encryption key registry (`key.*`; decision
-//! `2026-12-18-key-registry-rewrap`):
+//! The key-encryption key registry (`key.*`):
 //! - `key.list`: every registered key, its state and how many stored values
 //!   it seals (the re-wrap job's progress).
 //! - `key.rotate`: make the key file's primary (last) key the active key;

@@ -11,8 +11,7 @@
 //! ([`BodyError::Rule`]), never the pass. A change's bodies and its kind
 //! come from the store's one change model (`liberty_store::ChangedTxn`,
 //! `Materializer`), its filter test and context from `liberty-groq`'s
-//! `delta` (decision `2026-12-18-one-change-model`), as listeners'; `now()`
-//! reads the transaction's commit time.
+//! `delta`, as listeners'; `now()` reads the transaction's commit time.
 //!
 //! A projection that reads other documents (`->`, `*`) reads the dataset
 //! as it is when the transaction is processed (raw perspective, every

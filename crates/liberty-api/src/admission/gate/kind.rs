@@ -3,7 +3,7 @@
 //! [`WaitingGate`](super::WaitingGate).
 
 /// Which admission gate held or refused work: the closed value set of the
-/// `liberty.gate` telemetry attribute (plan `2026-12-04-observability` §2).
+/// `liberty.gate` telemetry attribute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GateKind {
     /// Concurrent HTTP requests (`HttpLimits::max_concurrent_requests`) and

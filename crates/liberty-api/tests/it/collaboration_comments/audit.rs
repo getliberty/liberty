@@ -108,7 +108,7 @@ async fn cross_project_isolation_and_id_collision_within_same_org(
         )
         .await;
     // Signed in, but no role in p2: refused as a signed-in caller without
-    // access (owner decisions F6).
+    // access.
     assert_eq!(st, StatusCode::FORBIDDEN);
 
     let (st, _) = env

@@ -1,18 +1,16 @@
 //! An open listener re-authorized when its project's access generation
-//! moves (a membership or robot membership changed; decision
-//! 2026-12-17-membership-revocation) or, for a session, when one of its
-//! user's sessions stops authenticating (revoked, or the user disabled;
-//! decision 2026-12-17-session-revocation). Its credentials are authenticated
-//! again (the credential cache reads them again, since the project moved)
-//! and compared with the identity it opened with:
+//! moves (a membership or robot membership changed) or, for a session, when
+//! one of its user's sessions stops authenticating (revoked, or the user
+//! disabled). Its credentials are authenticated again (the credential cache
+//! reads them again, since the project moved) and compared with the identity
+//! it opened with:
 //!
 //! - the same identity: the stream goes on;
 //! - another identity (a changed role, or a removed member's session,
-//!   which stays signed in holding no role: owner decisions F6): the
-//!   stream closes without an event, as for a listener that fell behind,
-//!   so the client reconnects and resumes from its last event with its new
-//!   access (a removed member's reconnect is a stranger's, served as
-//!   anonymous: decision `2026-12-18-session-admission-fix`);
+//!   which stays signed in holding no role): the stream closes without an
+//!   event, as for a listener that fell behind, so the client reconnects and
+//!   resumes from its last event with its new access (a removed member's
+//!   reconnect is a stranger's, served as anonymous);
 //! - refused credentials (a deleted token, a revoked session, a disabled
 //!   user): one
 //!   `channelError` with the 401 body the reconnect would get, then the
@@ -23,15 +21,15 @@
 //! The first check runs as soon as the stream is polled: a change that
 //! moved the generation between the request's authentication and the
 //! subscription is not missed. The credentials are also checked again when
-//! they expire (their session's or robot token's `expires_at`; decision
-//! 2026-12-18-revocation-gaps): refused, the stream ends as above, and the
-//! client reconnects with fresh credentials; still accepted (the expiry
-//! moved), the next expiry is awaited. The generations are the ones the node's
-//! authenticator caches credentials by (`Authenticator::access_generations`).
-//! Listeners holding no role (anonymous, or a stranger served as
-//! anonymous), and nodes whose authenticator follows none, are not
-//! re-authorized (anonymous access is the dataset's, not a membership's).
-//! Human review: auth (revocation), the end of a stream.
+//! they expire (their session's or robot token's `expires_at`): refused, the
+//! stream ends as above, and the client reconnects with fresh credentials;
+//! still accepted (the expiry moved), the next expiry is awaited. The
+//! generations are the ones the node's authenticator caches credentials by
+//! (`Authenticator::access_generations`). Listeners holding no role
+//! (anonymous, or a stranger served as anonymous), and nodes whose
+//! authenticator follows none, are not re-authorized (anonymous access is the
+//! dataset's, not a membership's). Human review: auth (revocation), the end of
+//! a stream.
 
 use std::future::Future;
 use std::pin::Pin;

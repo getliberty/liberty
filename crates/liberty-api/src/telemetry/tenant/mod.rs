@@ -1,6 +1,6 @@
-//! The tenant rule (plan `2026-12-04-observability` §3): which (project,
-//! dataset) pairs metrics may name ([`TenantAttribution`]) and the bounded
-//! lock-free table of admitted pairs ([`TenantTable`]).
+//! The tenant rule: which (project, dataset) pairs metrics may name
+//! ([`TenantAttribution`]) and the bounded lock-free table of admitted pairs
+//! ([`TenantTable`]).
 //!
 //! # Modules
 //!

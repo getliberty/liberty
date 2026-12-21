@@ -2,10 +2,10 @@
 //!
 //! Replays a prefix of sequenced [`HistoryTransaction`]s oldest-first, applying
 //! each document's mendoza `apply` effect strictly through
-//! [`crate::log::apply_effect`] (decision `2026-12-06-effects-diffed-over-bodies-without-rev`),
-//! and produces one [`SquashedDocument`] per surviving document (exact key order
-//! and number text preserved). Documents deleted by the end of the window are
-//! omitted; a delete followed by a re-create begins a fresh incarnation.
+//! [`crate::log::apply_effect`], and produces one [`SquashedDocument`] per
+//! surviving document (exact key order and number text preserved). Documents
+//! deleted by the end of the window are omitted; a delete followed by a
+//! re-create begins a fresh incarnation.
 //!
 //! Complexity: `O(sum of effect work + D log D)` time and `O(sum of surviving
 //! document bytes)` space for `D` distinct touched documents.

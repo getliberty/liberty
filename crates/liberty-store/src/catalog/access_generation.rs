@@ -3,11 +3,10 @@
 //! migration 0114 in the statement that changes a membership or robot
 //! membership). API nodes poll it for the projects they cached credentials
 //! of, and reload a credential cached before the project's generation
-//! moved (decision 2026-12-17-membership-revocation). They poll
-//! [`Catalog::live_sessions`] beside it for the sessions they cached, so a
-//! revoked session or a disabled user stops the same way (decision
-//! 2026-12-17-session-revocation). Unscoped by design: the data plane
-//! authenticates on any project host it serves.
+//! moved. They poll [`Catalog::live_sessions`] beside it for the sessions
+//! they cached, so a revoked session or a disabled user stops the same way.
+//! Unscoped by design: the data plane authenticates on any project host it
+//! serves.
 
 use liberty_core::ProjectId;
 use uuid::Uuid;

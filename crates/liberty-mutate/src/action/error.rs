@@ -90,9 +90,8 @@ pub enum ActionErrorKind {
     },
     /// The version to unpublish has a `_system` that is not an object, so
     /// it cannot be marked (400). `/data/mutate` stores a client-written
-    /// `_system` as sent (what the reference allows there is unrecorded:
-    /// decision `2026-12-05-actions-endpoint-on-store-commit`), so this
-    /// is the client's data, not a broken store.
+    /// `_system` as sent (what the reference allows there is unrecorded), so
+    /// this is the client's data, not a broken store.
     #[error("the _system field of {id} is not an object, so it cannot be marked for unpublish")]
     SystemNotAnObject {
         /// The version.

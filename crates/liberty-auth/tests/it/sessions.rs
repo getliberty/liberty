@@ -177,7 +177,7 @@ async fn session_bound_to_user_and_membership_role() {
 }
 
 /// A session is user-wide: on a project where its user is no member it
-/// holds no role there (owner decisions F6), never another project's role.
+/// holds no role there, never another project's role.
 #[tokio::test]
 async fn session_without_membership_holds_no_role_on_that_project() {
     let token = SessionToken::generate();

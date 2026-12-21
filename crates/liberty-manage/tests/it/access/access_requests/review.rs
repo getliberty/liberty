@@ -109,8 +109,7 @@ async fn access_request_approval_is_bounded_by_the_approvers_ceiling(
     let service = lake.service();
     let (_, asked) = asking(&lake, &service).await;
     // An organization administrator holds `invite` on p1 but no project
-    // role's grants: the ceiling admits no role (decision
-    // 2026-12-17-invitation-commands).
+    // role's grants: the ceiling admits no role.
     let orgadmin = mcp(&robot("orgadmin"));
     let above = run(&service, &orgadmin, approve(&asked, Some("viewer"))).await;
     refused(above, |e| matches!(e, Error::AboveRoleCeiling { .. }));

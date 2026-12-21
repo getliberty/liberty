@@ -15,9 +15,9 @@
 //! headers or secret.
 //!
 //! The delivery log (`logs`: `hook.messages`, `hook.attempts`; `hook.attempt`
-//! is not found for document hooks, as on the reference) reads what the delivery worker (`liberty-server`,
-//! decision 2026-12-17-webhook-delivery) records. Human review: secrets,
-//! the SSRF guard.
+//! is not found for document hooks, as on the reference) reads what the
+//! delivery worker (`liberty-server`) records. Human review: secrets, the
+//! SSRF guard.
 
 mod answer;
 mod create;

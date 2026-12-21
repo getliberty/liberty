@@ -7,8 +7,8 @@
 //! entry)` memory; each lookup is `O(1)` (one primary-key probe on
 //! `(job_id, family, sha1)`).
 //!
-//! Runtime statement (static text, decision `2026-12-12-sql-structure-rules`
-//! rule 2 exception): binary `COPY` cannot be checked by `sqlx::query!`.
+//! Runtime statement (static text): binary `COPY` cannot be checked by
+//! `sqlx::query!`.
 
 use std::collections::HashSet;
 use std::fmt;

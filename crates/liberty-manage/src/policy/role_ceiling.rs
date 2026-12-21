@@ -7,16 +7,16 @@
 //! within what the caller holds there: its management grants a subset of
 //! the caller's ([`Call::held`](crate::Call::held)), and its document
 //! permissions (its `liberty_auth::Role` tier's, read from the one role
-//! table) a subset of those the caller's own project roles give
-//! (decision `2026-12-18-authorization-fixes`). Organization roles give no
-//! document permission, so an organization administrator who views a
-//! project cannot make anyone an editor there. That makes **Administrator
-//! assignable only by an administrator**. A custom role's document grants
-//! are not bounded by a subset test, so only an administrator assigns one.
-//! Organization roles hold management grants only. Robots need no rule of
-//! their own: the pipeline caps their roles with `Role::robot_ceiling`
-//! before what they hold is computed. The local operator holds everything.
-//! Human review: auth (privilege escalation through management).
+//! table) a subset of those the caller's own project roles give. Organization
+//! roles give no document permission, so an organization administrator who
+//! views a project cannot make anyone an editor there. That makes
+//! **Administrator assignable only by an administrator**. A custom role's
+//! document grants are not bounded by a subset test, so only an administrator
+//! assigns one. Organization roles hold management grants only. Robots need
+//! no rule of their own: the pipeline caps their roles with
+//! `Role::robot_ceiling` before what they hold is computed. The local
+//! operator holds everything. Human review: auth (privilege escalation
+//! through management).
 
 use liberty_auth::{BuiltinRole, PermissionSet as DocumentPermissions};
 

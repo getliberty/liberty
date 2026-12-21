@@ -1,11 +1,9 @@
 //! [`AccessGenerations`]: this node's view of the access generation of each
 //! project it authenticates for (`projects.access_generation`, bumped by the
-//! statement that changes a membership or robot membership; decision
-//! 2026-12-17-membership-revocation) and of whether each session it cached
-//! still authenticates (decision 2026-12-17-session-revocation), so a role
-//! change or removal, a revoked session and a disabled or deleted user
-//! reach cached credentials and open listeners on every node without a
-//! database read per request.
+//! statement that changes a membership or robot membership) and of whether
+//! each session it cached still authenticates, so a role change or removal, a
+//! revoked session and a disabled or deleted user reach cached credentials
+//! and open listeners on every node without a database read per request.
 //!
 //! - **Stamp:** before a credential is read for a project, the cache takes
 //!   the generation this node knows for it ([`AccessGenerations::stamp`];

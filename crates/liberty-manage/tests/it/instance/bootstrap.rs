@@ -222,7 +222,7 @@ async fn concurrent_bootstraps_make_exactly_one_administrator(
 
 /// Bootstrapping is once: an instance administrator gets another
 /// organization explicitly (`liberty org add`), never by bootstrapping
-/// again (decision `2026-12-18-authorization-fixes`).
+/// again.
 #[sqlx::test(migrations = false)]
 async fn bootstrap_of_an_administrator_into_another_organization_is_refused(
     pool: PgPoolOptions,

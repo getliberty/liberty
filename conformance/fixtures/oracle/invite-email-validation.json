@@ -1,6 +1,6 @@
 {
   "probe": "invite-email-validation",
-  "settles": "2026-12-18-console-validation-from-command-schemas (invite e-mail without `@`)",
+  "settles": "invite e-mail without `@`",
   "exchanges": [
     {
       "request": {

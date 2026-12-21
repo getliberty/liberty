@@ -6,8 +6,7 @@
 //! time to live; and an open listener of a demoted or removed member
 //! closes without an event, so the client reconnects with its new access:
 //! a removed member's session is a stranger to the project, served as an
-//! anonymous caller (decision `2026-12-18-session-admission-fix`).
-//! Human review: auth (session cache, revocation).
+//! anonymous caller. Human review: auth (session cache, revocation).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -134,7 +133,7 @@ async fn a_demoted_or_removed_editor_loses_writes_at_the_next_revalidation(
     assert_eq!(write(&server, &token, "c").await, StatusCode::FORBIDDEN);
 
     // Removed, the session's user holds no role in the project: refused as
-    // a signed-in caller without access (owner decisions F6).
+    // a signed-in caller without access.
     remove(&console, "u-ed").await;
     generations.revalidate().await.unwrap();
     assert_eq!(write(&server, &token, "d").await, StatusCode::FORBIDDEN);
@@ -162,10 +161,9 @@ async fn open_listeners_end_when_their_member_is_demoted_or_removed(
     // reconnects and resumes with its new access.
     assert_eq!(next(&mut demoted).await, None, "closed to reconnect");
     // A removed member's session stays signed in with no role in the
-    // project (owner decisions F6): its access changed, so the stream
-    // closes as for a changed role, and the reconnect is a stranger's,
-    // served as anonymous: no draft, the public dataset's published
-    // documents.
+    // project: its access changed, so the stream closes as for a changed
+    // role, and the reconnect is a stranger's, served as anonymous: no draft,
+    // the public dataset's published documents.
     remove(&console, "u-vi").await;
     generations.revalidate().await.unwrap();
     assert_eq!(next(&mut removed).await, None, "closed to reconnect");

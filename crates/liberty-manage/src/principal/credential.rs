@@ -31,7 +31,7 @@ enum Credential {
     Native(Option<Timestamp>),
     Linked(Option<LinkedGrant>),
     /// A session handed to an origin this project stores: it acts on this
-    /// project only (decision `2026-12-18-session-admission-fix`).
+    /// project only.
     Bound(ProjectId),
 }
 
@@ -43,8 +43,7 @@ struct LinkedGrant {
 
 /// What a checked credential presents ([`CredentialSource`](super::CredentialSource)):
 /// its principal and, for a session bound to one project (one handed to an
-/// origin the project stores; decision `2026-12-18-session-admission-fix`),
-/// that project. A principal alone is user-wide.
+/// origin the project stores), that project. A principal alone is user-wide.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Presented {
     /// Who the credential proves.
@@ -136,8 +135,7 @@ impl Authenticated {
         }
     }
 
-    /// The project a bound session acts on (decision
-    /// `2026-12-18-session-admission-fix`): a transport refuses it, as
+    /// The project a bound session acts on: a transport refuses it, as
     /// unknown credentials, on any other.
     pub const fn bound_project(&self) -> Option<&ProjectId> {
         match &self.credential {

@@ -13,22 +13,21 @@
 //! advisory lock serializes cycles across nodes, and the sweeper stamps
 //! what a dead node left ([`Sequencer::force`]).
 //!
-//! A busy dataset has a leader (decision
-//! 2026-12-18-lead-busy-dataset-sequencing): a cycle that had to wait for
-//! another node's cycle claims a lease (`WriteLimits::sequencer_lease`).
-//! While it lives, the other nodes' cycles defer at once instead of
-//! queueing on the lock, and the leader runs cycle after cycle until one
-//! stamps nothing; it then releases the lease and runs one more, which
-//! covers every commit whose node deferred before the release.
+//! A busy dataset has a leader: a cycle that had to wait for another node's
+//! cycle claims a lease (`WriteLimits::sequencer_lease`). While it lives, the
+//! other nodes' cycles defer at once instead of queueing on the lock, and the
+//! leader runs cycle after cycle until one stamps nothing; it then releases
+//! the lease and runs one more, which covers every commit whose node deferred
+//! before the release.
 //!
 //! Unforced cycles commit asynchronously (`synchronous_commit = off`,
-//! migration 0126, decision 2026-12-19-async-sequencer-durable-watermark)
-//! and record a guard row in `public.sequencer_pending_flush`. After each
-//! cycle, `liberty_write.publish_sequenced` records the post-commit WAL
-//! insert LSN (and flushes WAL when the drain ends or on forced flushes)
-//! and prunes rows once `pg_current_wal_flush_lsn()` passes them; every log
-//! reader caps at `liberty_write.durable_seq_ceiling(ds)` so no client
-//! ever observes an unflushed stamp.
+//! migration 0126) and record a guard row in
+//! `public.sequencer_pending_flush`. After each cycle,
+//! `liberty_write.publish_sequenced` records the post-commit WAL insert LSN
+//! (and flushes WAL when the drain ends or on forced flushes) and prunes rows
+//! once `pg_current_wal_flush_lsn()` passes them; every log reader caps at
+//! `liberty_write.durable_seq_ceiling(ds)` so no client ever observes an
+//! unflushed stamp.
 //!
 //! Errors: a cycle that fails is logged at `error` and retried with capped
 //! backoff; an `OL900` (the chain or row-count assertion: stamping would

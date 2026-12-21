@@ -1,13 +1,13 @@
-# Findings that predate their tidy rule (docs/decisions/2026-12-02-tidy-findings-that-predate-a-rule-live.md, 2026-12-02).
+# Findings that predate their tidy rule.
 # Counts may only go down: fix a finding, then lower its count (remove at 0).
 # Never add an entry or raise a count; `cargo xtask tidy` rejects growth versus the merge-base.
 # Lint-stage warnings count per lint: rule `clippy::<lint>` (or `rustc::<lint>`), judged by
 # `cargo xtask verify --stage lint`, so fixing one lint never pays for another.
 # Rule `error-ok` counts the `// error-ok:` opt-outs from error-swallow per file.
 # Rules `file-near-limit` and `fn-length` count lines (a file over 300 lines; the lines of its functions over 60):
-# a count is the size today and may only go down (docs/decisions/2026-12-04-tidy-size-ratchets.md).
+# a count is the size today and may only go down.
 # Rule `near-duplicate` counts, per file, the sides of copied or near-copied code older than the rule; each is a
-# cleanup task (docs/decisions/2026-12-18-near-duplicate-gate-with-jscpd.md).
+# cleanup task.
 
 [[finding]]
 rule = "placeholder"

@@ -11,10 +11,9 @@
 //! identity, perspective or grants, which reach the evaluation
 //! (`EvalContext`) and the document source (`ReadGrant`) of each request;
 //! the project partitions the cache so that no tenant can time whether
-//! another ran a text (decision 2026-12-18-compiled-query-cache). A caller
-//! who may read nothing in the dataset compiles for its request only
-//! (`cache: None`): it never looks up or fills the project's queries, so
-//! it cannot time what the project's readers ran.
+//! another ran a text. A caller who may read nothing in the dataset compiles
+//! for its request only (`cache: None`): it never looks up or fills the
+//! project's queries, so it cannot time what the project's readers ran.
 
 use std::sync::Arc;
 

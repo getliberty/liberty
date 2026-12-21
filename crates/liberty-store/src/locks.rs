@@ -1,8 +1,8 @@
 //! The advisory-lock registry: every lock class the store takes, the one
 //! global lock order, and the only Rust statements that take an advisory
 //! lock (audit rows `store/lock-class-registry`,
-//! `store/lock-order-sql-copies`; decision `2026-12-12-sql-structure-rules`
-//! rule 7). Human review: transactions and concurrency.
+//! `store/lock-order-sql-copies`). Human review: transactions and
+//! concurrency.
 //!
 //! # Lock classes
 //!

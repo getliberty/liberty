@@ -12,13 +12,10 @@ use serde::Deserialize;
 
 use super::model::{Files, History};
 use super::ratchet::{self, Breach, Growth};
-use super::{Finding, Rule};
+use super::{DECISIONS, Finding, Rule};
 
 /// The baseline file, relative to the workspace root.
 pub const BASELINE_PATH: &str = ".config/tidy-baseline.toml";
-
-/// Where a decision that records a seed lives.
-const DECISIONS: &str = "docs/decisions/";
 
 /// This file, where [`SEEDS`] lives.
 const SEEDS_SOURCE: &str = "xtask/src/tidy/baseline.rs";
@@ -28,24 +25,7 @@ const SEEDS_SOURCE: &str = "xtask/src/tidy/baseline.rs";
 /// diff that adds it: once the base revision's table holds the row, the seed
 /// is spent and growth is an error again. A rule that already has entries at
 /// the base cannot be seeded. Add a row only together with a decision.
-const SEEDS: &[(&str, &str)] = &[
-    (
-        "file-near-limit",
-        "docs/decisions/2026-12-04-tidy-size-ratchets.md",
-    ),
-    (
-        "fn-length",
-        "docs/decisions/2026-12-04-tidy-size-ratchets.md",
-    ),
-    (
-        "placeholder",
-        "docs/decisions/2026-12-04-tidy-placeholder-stubs.md",
-    ),
-    (
-        "near-duplicate",
-        "docs/decisions/2026-12-18-near-duplicate-gate-with-jscpd.md",
-    ),
-];
+const SEEDS: &[(&str, &str)] = &[];
 
 #[derive(Deserialize, Default)]
 #[serde(deny_unknown_fields)]

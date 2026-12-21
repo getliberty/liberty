@@ -7,9 +7,9 @@ use std::time::Duration;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TelemetryLimits {
     /// (project, dataset) pairs admitted as metric attributes per process;
-    /// a success from a further pair records as `_overflow` (plan
-    /// 2026-12-04-observability §3). Bounds the series an agency's many
-    /// tenants create: about 141k points at the cap, worst case.
+    /// a success from a further pair records as `_overflow`. Bounds the
+    /// series an agency's many tenants create: about 141k points at the cap,
+    /// worst case.
     pub max_tenants: usize,
     /// How often metrics are collected and exported (the OpenTelemetry
     /// default; `OTEL_METRIC_EXPORT_INTERVAL` is refused, not read).

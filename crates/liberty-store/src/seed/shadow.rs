@@ -2,9 +2,9 @@
 //! document and one statement per bounded snapshot batch. The caller owns
 //! validation, replay order and conflict policy. No dataset is involved.
 //!
-//! Runtime statements (decision `2026-12-12-sql-structure-rules`, rule 2):
-//! the temporary relation exists only in this transaction. Static SQL with
-//! bound values, never prepared across rehearsals.
+//! Runtime statements: the temporary relation exists only in this
+//! transaction. Static SQL with bound values, never prepared across
+//! rehearsals.
 
 use liberty_core::{DocumentId, TransactionId};
 use serde_json::Value;

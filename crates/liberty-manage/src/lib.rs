@@ -47,9 +47,8 @@
 //! the `liberty` CLI (`liberty-server`) and the MCP server
 //! (`liberty-mcp`) are adapters over the service and never implement a
 //! command's behaviour. Memberships from the store and the webhook
-//! commands join with the tasks of plan `2026-12-04-mgmt-plane` (MF2,
-//! MH1); until a command's task lands, its output is
-//! [`NotImplemented`] and it answers [`Error::NotImplemented`].
+//! commands join with their own tasks; until a command's task lands, its
+//! output is [`NotImplemented`] and it answers [`Error::NotImplemented`].
 //!
 //! ## Invariants
 //! - **The catalog is the one home** of a command's name, effect,

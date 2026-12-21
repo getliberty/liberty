@@ -1,8 +1,7 @@
 //! Callers who may read nothing in a dataset never reach the project's
-//! compiled queries (decision `2026-12-18-webhook-and-query-access`):
-//! their answers are the same, but no lookup they make can tell them
-//! which texts the project's readers ran. Queries and listeners alike
-//! (the api's one check, `framework::compiled_queries_for`).
+//! compiled queries: their answers are the same, but no lookup they make can
+//! tell them which texts the project's readers ran. Queries and listeners
+//! alike (the api's one check, `framework::compiled_queries_for`).
 
 use std::sync::Arc;
 use std::time::Duration;

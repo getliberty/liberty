@@ -199,7 +199,7 @@ async fn viewer_can_request_editor_from_own_project_roles(
         StatusCode::NOT_FOUND
     );
     // Signed in, but no role in p2: refused as a signed-in caller without
-    // access (owner decisions F6).
+    // access.
     assert_eq!(
         fx.server
             .request("GET", "localhost", &other, auth)

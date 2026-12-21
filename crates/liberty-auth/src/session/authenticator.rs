@@ -98,10 +98,9 @@ impl<S: SessionSource> SessionAuthenticator<S> {
 
 /// Converts an active database session into a cached project-scoped identity.
 /// A session is user-wide: where its user holds no membership it holds no
-/// role (owner decisions F6), so the project refuses it what it refuses a
-/// stranger; it never carries another project's role. The project's access
-/// generation moves when a membership is added, so the cached identity is
-/// read again then.
+/// role, so the project refuses it what it refuses a stranger; it never
+/// carries another project's role. The project's access generation moves when
+/// a membership is added, so the cached identity is read again then.
 fn resolve_active(
     session: ActiveSession,
     project: Option<&ProjectId>,

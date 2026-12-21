@@ -2,8 +2,8 @@
 //! stops proving its identity: rotated (on any node; here straight in the
 //! table) once the node revalidates its access generations, or past its
 //! `expires_at` with nothing else happening. Either way it gets one
-//! `channelError` with the 401 a reconnect would get, then the end
-//! (decision 2026-12-18-revocation-gaps). Human review: auth (revocation).
+//! `channelError` with the 401 a reconnect would get, then the end. Human
+//! review: auth (revocation).
 
 use std::sync::Arc;
 use std::time::Duration;

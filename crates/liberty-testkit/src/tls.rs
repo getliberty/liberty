@@ -9,8 +9,7 @@ use rustls::{ClientConfig, RootCertStore};
 use rustls_pki_types::{CertificateDer, PrivatePkcs8KeyDer};
 
 /// More concurrent streams than a browser opens HTTP/1.1 connections per
-/// origin: what the HTTP/2 regression tests open on one connection
-/// (decision 2026-12-06-native-tls-and-http2).
+/// origin: what the HTTP/2 regression tests open on one connection.
 pub const STREAMS_PAST_HTTP1_CAP: usize = 8;
 
 /// A self-signed certificate and its key.

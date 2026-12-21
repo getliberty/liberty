@@ -97,10 +97,10 @@ pub(super) struct UploadRule {
     pub(super) source: Source,
 }
 
-const A12: Source = Source::Decision("decisions/2026-12-12-m4-a12-upload-endpoint-commit-adapter");
+const A12: Source = Source::Decision("the upload endpoint answers by dataset and role");
 const M5_G1: Source = Source::Decision("liberty-auth/src/grants/builtin.rs (0013_access.sql)");
 const CONTRIBUTOR_UPLOAD: Source =
-    Source::Decision("decisions/2026-12-16-contributor-asset-grants");
+    Source::Decision("a contributor may create image and file assets");
 const AUTH_HEADER: Source = Source::Unverified("upload-auth-header");
 
 /// The expected answer and provenance for one `(principal, dataset, route)` cell.

@@ -46,6 +46,20 @@ pub(super) fn ensure(root: &Utf8Path, env: &DevEnv) -> anyhow::Result<(DevPasswo
     Ok((password, Step::Done))
 }
 
+/// Prepare the scratch Postgres credential without starting the shared
+/// development stack or rotating a password on an existing data volume.
+pub(crate) fn demo_password(root: &Utf8Path) -> anyhow::Result<()> {
+    let path = secrets::path()?;
+    if !path.exists() {
+        anyhow::ensure!(
+            !data_volume_exists(root)?,
+            "existing dev volume has no local password file; review it before running `cargo xtask setup --services` to reset its password"
+        );
+        secrets::create(&path, &DevPassword::generate())?;
+    }
+    secrets::load_from(&path).map(drop)
+}
+
 /// Gives the running server's role a fresh password and records it.
 pub(super) fn rotate(root: &Utf8Path, env: &DevEnv) -> anyhow::Result<DevPassword> {
     let password = DevPassword::generate();
@@ -69,8 +83,8 @@ fn set_role_password(root: &Utf8Path, env: &DevEnv, password: &DevPassword) -> a
 }
 
 /// The statement; the literal needs no escaping because a `DevPassword` is
-/// ASCII letters and digits only. The server receives it in clear text (the
-/// decision records why that is acceptable for the loopback dev server).
+/// ASCII letters and digits only. The server receives it in clear text (acceptable
+/// for the loopback dev server).
 fn alter_role_sql(password: &DevPassword) -> String {
     format!(
         "ALTER ROLE CURRENT_USER PASSWORD '{}';\n",

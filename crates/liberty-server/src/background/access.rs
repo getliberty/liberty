@@ -3,14 +3,12 @@
 //! one pass (a statement each) every `AuthLimits::access_revalidate`, so a
 //! membership change, a rotated robot token, a revoked session or a
 //! disabled user committed on any node reaches this node's cached
-//! credentials and open listeners within that period plus one pass
-//! (decisions 2026-12-17-membership-revocation,
-//! 2026-12-17-session-revocation, 2026-12-18-revocation-gaps). While a pass
-//! fails, outlives `AuthLimits::access_pass_budget` or panics, cached
-//! credentials are not served (fail closed), every listener checks its
-//! access again, and the runner backs off and runs the next pass: a
-//! panicked pass runs on its own task, so it never takes the worker down.
-//! Human review: auth (revocation).
+//! credentials and open listeners within that period plus one pass. While a
+//! pass fails, outlives `AuthLimits::access_pass_budget` or panics, cached
+//! credentials are not served (fail closed), every listener checks its access
+//! again, and the runner backs off and runs the next pass: a panicked pass
+//! runs on its own task, so it never takes the worker down. Human review:
+//! auth (revocation).
 
 use std::time::Duration;
 

@@ -1,11 +1,9 @@
 //! [`KeyFlags`]: the key-encryption key file that seals webhook secrets
-//! and header values (decisions `2026-12-04-secrets-envelope`,
-//! `2026-12-18-key-registry-rewrap`), flattened into every front end that
-//! seals or opens them: `serve`, `mcp`, `console` and `liberty key`.
-//! [`KeyFlags::service`] is their one wiring: the management service with
-//! these keys, checked against the key registry before anything is served,
-//! and registered first on an install with no active key yet (decision
-//! `2026-12-18-key-registry-start-up`). Human review: secrets.
+//! and header values, flattened into every front end that seals or opens
+//! them: `serve`, `mcp`, `console` and `liberty key`. [`KeyFlags::service`]
+//! is their one wiring: the management service with these keys, checked
+//! against the key registry before anything is served, and registered first
+//! on an install with no active key yet. Human review: secrets.
 
 use std::path::PathBuf;
 use std::sync::Arc;

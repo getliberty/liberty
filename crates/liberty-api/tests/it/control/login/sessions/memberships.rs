@@ -121,8 +121,7 @@ async fn projects_endpoint_rejects_anonymous_with_401_and_a_non_member_with_403(
             &[("authorization", &auth_header)],
         )
         .await;
-    // Signed in, holding no role in p2: the one membership rule's 403
-    // (decision 2026-12-18-session-admission-fix).
+    // Signed in, holding no role in p2: the one membership rule's 403.
     assert_eq!(non_member.status, StatusCode::FORBIDDEN);
 }
 

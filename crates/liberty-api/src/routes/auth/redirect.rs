@@ -2,8 +2,7 @@
 //! the dev login, the password form and its submit, and the OIDC start. A
 //! Studio (`type=dual`) redirect goes to an origin the operator lists for
 //! the project (`LIBERTY_CORS_ORIGINS`) or, on that project's own host,
-//! to one the project stores with credentials (owner decisions
-//! `2026-12-18-owner-decisions-resolved` F5, hosted behaviour); a CLI
+//! to one the project stores with credentials (hosted behaviour); a CLI
 //! (`type=token`) redirect only to a loopback callback
 //! ([`LoginRedirect::validate`]).
 //!
@@ -11,11 +10,10 @@
 //! a credentialed origin receives the sessions of users who sign in
 //! through it. The hosted service hands it a user-wide session; here a
 //! session handed to a stored origin (not one the operator lists) is bound
-//! to that project ([`AdmittedRedirect::session`]: decision
-//! `2026-12-18-session-admission-fix`), so it reaches nothing else of the
-//! user's. The global host, which carries no project, and a login that only
-//! names its project in the path (the OIDC start) never consult stored
-//! origins.
+//! to that project ([`AdmittedRedirect::session`]), so it reaches nothing
+//! else of the user's. The global host, which carries no project, and a login
+//! that only names its project in the path (the OIDC start) never consult
+//! stored origins.
 
 use http::HeaderValue;
 use liberty_auth::{LoginRedirect, PasswordSession, RedirectError};
@@ -87,8 +85,7 @@ impl AdmittedRedirect<'_> {
     /// project it lists): only a redirect that may receive a user-wide
     /// session admits it. One only the project stores (a
     /// [`PasswordSession::BoundStudio`]) is refused: its administrator
-    /// would receive a credential that reaches beyond the project (decision
-    /// `2026-12-18-session-admission-fix`).
+    /// would receive a credential that reaches beyond the project.
     pub(super) fn unbound(self) -> Result<LoginRedirect, ApiError> {
         match self.session {
             PasswordSession::Studio | PasswordSession::Console => Ok(self.redirect),

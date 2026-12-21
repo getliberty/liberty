@@ -3,9 +3,7 @@
 //! cached session of each node within one access revalidation period
 //! (`AuthLimits::access_revalidate`) plus one pass, well inside the
 //! session cache's time to live (`AuthLimits::token_cache_ttl`), with no
-//! request to the node that made it (decisions
-//! 2026-12-17-membership-revocation, 2026-12-17-session-revocation).
-//! Human review: auth (revocation latency).
+//! request to the node that made it. Human review: auth (revocation latency).
 
 use std::net::SocketAddr;
 use std::process::Stdio;

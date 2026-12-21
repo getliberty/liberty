@@ -68,9 +68,8 @@ async fn first_of_an_ordered_scan_is_one_row(pool: PgPoolOptions, connect: PgCon
     );
 }
 
-/// An order no index serves is sorted by the evaluator, not the database
-/// (decision 2026-12-04 GROQ pushdown, I4): the filter is pushed, the
-/// order and page are not, and the result is the same.
+/// An order no index serves is sorted by the evaluator, not the database: the
+/// filter is pushed, the order and page are not, and the result is the same.
 #[sqlx::test]
 async fn unindexed_order_is_sorted_by_the_evaluator(
     pool: PgPoolOptions,

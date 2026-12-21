@@ -141,8 +141,8 @@ async fn cross_project_login_without_membership_signs_in_with_the_right_password
     let ct = [("content-type", "application/x-www-form-urlencoded")];
 
     // On p2.localhost, Alice is not a member: a wrong password is refused,
-    // the right one signs her in with no role there (owner decisions F6:
-    // Studio's request-access screen needs a signed-in non-member).
+    // the right one signs her in with no role there (Studio's request-access
+    // screen needs a signed-in non-member).
     let wrong_on_p2 = fx
         .server
         .send("POST", OTHER_HOST, LOGIN_PATH, &ct, &wrong_pw_body)

@@ -230,7 +230,7 @@ impl Session<'_> {
 /// and cases still passed. A full run with a passing case and no expected
 /// refusal means the inert-host table no longer describes what the Studio
 /// loads: the synthetic `studio-e2e:harness-check` case then fails with
-/// `Error` (update the table and the decision), next to every case's own
+/// `Error` (update the table), next to every case's own
 /// result. A filtered run proves nothing either way (its cases may never
 /// load the static assets): it is not checked, and its refusals are counted
 /// in `refused-hosts.txt` and on stderr.
@@ -249,8 +249,7 @@ fn inert_hosts_check(
             Outcome::Error {
                 message: "cases passed, but the Studio asked for none of the refused-inert hosts \
                           (`intercept::hosts`, INERT_HOSTS): the table no longer matches what \
-                          the Studio loads; update it and \
-                          docs/decisions/2026-12-04-sanity-owned-static-hosts-in-tests.md"
+                          the Studio loads; update it"
                     .to_owned(),
             },
         )

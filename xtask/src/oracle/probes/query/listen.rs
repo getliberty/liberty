@@ -29,7 +29,7 @@ fn eval_context() -> Probe {
     };
     Probe {
         name: "listen-eval-context",
-        settles: "2026-12-18-one-evaluation-context (identity() and sanity::* in listener filters)",
+        settles: "identity() and sanity::* in listener filters",
         scratch: Scratch::Dataset,
         steps: vec![
             listen(

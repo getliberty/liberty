@@ -1,10 +1,8 @@
 //! A stranger to the project (a signed-in caller holding no role in it:
-//! another project's member, owner decisions F6) reads a GraphQL API
-//! exactly as an anonymous caller does (decision
-//! `2026-12-18-session-admission-fix`; human review: auth): a private
-//! dataset's API is 401 before it is found, so its schema can be neither
-//! probed nor introspected, and a public dataset answers its published
-//! documents.
+//! another project's member) reads a GraphQL API exactly as an anonymous
+//! caller does (human review: auth): a private dataset's API is 401 before it
+//! is found, so its schema can be neither probed nor introspected, and a
+//! public dataset answers its published documents.
 
 use http::StatusCode;
 use liberty_core::{AclMode, DatasetScope, ProjectId};

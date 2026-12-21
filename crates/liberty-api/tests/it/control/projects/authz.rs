@@ -162,7 +162,7 @@ async fn authz_embeddings_refuses_before_reading_the_body(
 /// An organization administrator's robot holds no project role: the data
 /// plane (the project host's token check) and the management pipeline's
 /// bearer admission give it the same answer for creating a dataset, a
-/// refusal (decision `2026-12-18-authorization-fixes`).
+/// refusal.
 #[sqlx::test]
 async fn authz_an_organization_administrator_robot_creates_no_dataset(
     pool: PgPoolOptions,

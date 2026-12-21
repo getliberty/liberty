@@ -1,8 +1,7 @@
 //! [`CorsPolicy`]: the operator's CORS settings, fixed at start
 //! (`LIBERTY_CORS_ORIGINS`, `LIBERTY_CORS_DEV_PERMISSIVE`). Each project's
 //! own origins come from the database (`origins`); this policy adds to them
-//! and never opens the global host. Precedence: decision
-//! `2026-12-17-cors-from-database`.
+//! and never opens the global host.
 
 use std::collections::{BTreeMap, BTreeSet};
 

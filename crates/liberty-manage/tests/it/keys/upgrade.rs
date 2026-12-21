@@ -1,7 +1,7 @@
-//! Start-up on an install whose registry has no active key (decision
-//! `2026-12-18-key-registry-start-up`): `Service::register_key_file`
-//! registers the key file's primary as `key.init` would, audited as the
-//! system, and a key file the registry does not expect is still refused.
+//! Start-up on an install whose registry has no active key:
+//! `Service::register_key_file` registers the key file's primary as
+//! `key.init` would, audited as the system, and a key file the registry does
+//! not expect is still refused.
 
 use liberty_core::{KeyId, WebhookId};
 use liberty_manage::instance::KeyInit;

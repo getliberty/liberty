@@ -26,7 +26,7 @@ impl Tokens<'_> {
     /// (`liberty_sql.live_robot`, migration 0125, inlined) with its roles
     /// on `project`: its direct project membership only. An organization role
     /// gives no project role, so the data plane and the management pipeline
-    /// admit a robot alike (decision `2026-12-18-authorization-fixes`).
+    /// admit a robot alike.
     pub async fn find_for_project(
         &self,
         sha256: &[u8; 32],

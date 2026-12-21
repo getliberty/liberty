@@ -4,10 +4,10 @@
 //! `src/lib.rs`): most document objects hold a handful of attributes, so up
 //! to [`SMALL`] entries an object is one vector searched linearly (no hash
 //! index, one allocation); past that it becomes an `IndexMap` with std's
-//! `SipHash` (decision 2026-12-03, "No new hasher": attribute names come from
-//! users). Both keep insertion order, replace a duplicate key's value in
-//! place, and compare as maps (order-insensitive), as `IndexMap` does.
-//! Lookups are `O(n)` with `n ≤ SMALL`, else `O(1)` expected.
+//! `SipHash` (attribute names come from users). Both keep
+//! insertion order, replace a duplicate key's value in place, and compare as
+//! maps (order-insensitive), as `IndexMap` does. Lookups are `O(n)` with `n ≤
+//! SMALL`, else `O(1)` expected.
 
 use std::borrow::Borrow;
 use std::hash::Hash;

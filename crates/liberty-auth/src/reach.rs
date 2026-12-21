@@ -27,8 +27,8 @@ pub type ReachFuture<'a> =
 /// accept the same credentials. There is no "every project" case on
 /// purpose: no data-plane credential is valid in every project (the dev
 /// token names its projects; a robot is bound to one), and such a reach
-/// would bring the per-project fan-out back (decision
-/// `2026-12-14-project-reach-port`; adding one needs a new decision).
+/// would bring the per-project fan-out back (adding one needs a new
+/// decision).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProjectReach {
     /// No project: anonymous requests, unknown tokens, and robot tokens

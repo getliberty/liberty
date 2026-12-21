@@ -1,7 +1,6 @@
 //! Who may change datasets: administrators and Developer users of the
-//! project (decision `2026-12-16-developer-infrastructure-grants`); not
-//! viewers, editors, nor Developer robots (capped at Editor). Another
-//! tenant's project and a missing one answer alike.
+//! project; not viewers, editors, nor Developer robots (capped at Editor).
+//! Another tenant's project and a missing one answer alike.
 
 use liberty_manage::datasets::{Removal, Visibility};
 use liberty_manage::{Confirm, Error, Missing, Principal, ProjectRole, Requirement, TargetLevel};

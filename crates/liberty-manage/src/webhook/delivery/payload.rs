@@ -1,8 +1,7 @@
 //! One delivery's headers and body (MGMT-R §5.2, `D:webhooks`). The body
 //! is serialized once and signed over exactly those bytes. Transport
 //! headers (`host`, `content-length`, `connection`, `accept-encoding`) are
-//! the HTTP client's (the delivery worker: decision
-//! `2026-12-17-webhook-delivery`).
+//! the HTTP client's (the delivery worker).
 
 use http::header::{CONTENT_TYPE, InvalidHeaderValue, USER_AGENT};
 use http::{HeaderMap, HeaderName, HeaderValue};

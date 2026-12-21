@@ -101,8 +101,8 @@ async fn changed_and_removed_memberships_reach_cached_credentials_once_revalidat
         sqlx::query(statement).execute(&pool).await.unwrap();
     }
     generations.revalidate().await.unwrap();
-    // A session is user-wide: its user, no longer a member, holds no role
-    // (owner decisions F6). A robot belongs to the project and is gone.
+    // A session is user-wide: its user, no longer a member, holds no role. A
+    // robot belongs to the project and is gone.
     assert_eq!(role(&sessions, &session).await.unwrap(), Role::Anonymous);
     let removed = role(&tokens, &robot).await;
     assert!(

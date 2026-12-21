@@ -1,7 +1,7 @@
 //! Who may see and change a project's webhooks: administrators and
-//! Developer users (decision `2026-12-16-developer-infrastructure-grants`);
-//! not viewers, editors, nor Developer robots. Another tenant's project
-//! and a missing one answer alike, and so does a hook of another project.
+//! Developer users; not viewers, editors, nor Developer robots. Another
+//! tenant's project and a missing one answer alike, and so does a hook of
+//! another project.
 
 use liberty_manage::hooks::Get;
 use liberty_manage::{Error, Missing, Principal, ProjectRole, Requirement, TargetLevel};

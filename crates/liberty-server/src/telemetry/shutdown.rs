@@ -8,8 +8,7 @@
 //! (a failure) rather than racing the outer deadline (unfinished), and a
 //! black-holed collector costs one deadline, not one per signal. A failed shutdown is logged at
 //! `error` and leaves the exit status alone: the SDK must not crash the
-//! application (OpenTelemetry error-handling principles; decision
-//! `2026-12-04-observability-dependencies`).
+//! application (OpenTelemetry error-handling principles).
 
 use opentelemetry_sdk::error::{OTelSdkError, OTelSdkResult};
 use tokio::task::{JoinError, JoinSet};

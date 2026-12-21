@@ -28,9 +28,8 @@ pub enum NotFoundKind {
     #[error("GraphQL API not found")]
     GraphqlApi,
     /// A Media Library resource (`/media-libraries/{id}/…`): Liberty hosts
-    /// none, so every id is missing (decision
-    /// `2026-12-18-unhosted-client-resources`). The text is the one
-    /// `@sanity/client`'s own tests give the hosted answer.
+    /// none, so every id is missing. The text is the one `@sanity/client`'s
+    /// own tests give the hosted answer.
     #[error("Media Library not found")]
     MediaLibrary,
     /// A Canvas resource (`/canvases/{id}/…`): none is hosted here.

@@ -1,11 +1,10 @@
 //! The TLS flags: with a certificate and its key the server terminates TLS
 //! itself and browsers get HTTP/2 (ALPN h2) without a reverse proxy;
-//! without them it serves plain HTTP (decision
-//! 2026-12-06-native-tls-and-http2). Both or neither: one alone is an error
+//! without them it serves plain HTTP. Both or neither: one alone is an error
 //! naming both variables. The files are read once, at startup (the key's
-//! bytes wiped once parsed), every failure names the variable, the file
-//! and what is wrong with it, and the certificate's names and expiry are
-//! logged (`leaf`).
+//! bytes wiped once parsed), every failure names the variable, the file and
+//! what is wrong with it, and the certificate's names and expiry are logged
+//! (`leaf`).
 
 use std::path::{Path, PathBuf};
 

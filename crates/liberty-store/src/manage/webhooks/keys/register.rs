@@ -1,10 +1,8 @@
 //! Registering the first active key (`key.init`, and every front end's
-//! start-up on an install whose registry has no active key; decision
-//! `2026-12-18-key-registry-start-up`). The emptiness check runs under the
-//! rotation lock, so two hosts that start at once never both activate a key:
-//! the second sees the first one's key and is answered
-//! [`KeyRegistration::OtherActive`].
-//! Human review: secrets, concurrency.
+//! start-up on an install whose registry has no active key). The emptiness
+//! check runs under the rotation lock, so two hosts that start at once never
+//! both activate a key: the second sees the first one's key and is answered
+//! [`KeyRegistration::OtherActive`]. Human review: secrets, concurrency.
 
 use liberty_core::KeyId;
 use sqlx::PgConnection;

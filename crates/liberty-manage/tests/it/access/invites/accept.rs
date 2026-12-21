@@ -150,8 +150,7 @@ async fn invite_accept_refuses_an_expired_code_and_a_member(
 
 /// Accepting re-checks the inviter: once it no longer holds a role whose
 /// ceiling covers the invited one, the invitation is refused and stays
-/// pending (decision `2026-12-18-authorization-fixes`). Memberships come
-/// from the store here.
+/// pending. Memberships come from the store here.
 #[sqlx::test(migrations = false)]
 async fn invite_accept_refuses_an_invitation_its_inviter_could_no_longer_give(
     pool: PgPoolOptions,

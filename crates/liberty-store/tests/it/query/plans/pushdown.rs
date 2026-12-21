@@ -161,10 +161,9 @@ async fn not_over_range_is_not_pushed(pool: PgPoolOptions, connect: PgConnectOpt
     assert!(!outcome.sql.contains("NOT"), "{}", outcome.sql);
 }
 
-/// Gate (decision 2026-12-04 GROQ pushdown, I4): an order no index reads
-/// in order is not pushed, so PostgreSQL never sorts every candidate for
-/// a page the evaluator charges only the rows of; the evaluator sorts the
-/// filtered rows and charges the sort.
+/// Gate: an order no index reads in order is not pushed, so PostgreSQL never
+/// sorts every candidate for a page the evaluator charges only the rows of;
+/// the evaluator sorts the filtered rows and charges the sort.
 #[sqlx::test(migrator = "crate::fixture::MIGRATOR")]
 async fn unindexed_order_stays_in_the_evaluator(pool: PgPoolOptions, connect: PgConnectOptions) {
     let fixture = Fixture::new(pool, connect).await;

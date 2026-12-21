@@ -1,8 +1,7 @@
 //! The stamping queue `txn_pending` as a ring of partitions (migration
-//! 0122, decision 2026-12-18-rotate-pending-queue-partitions): the
-//! sequencer's work does not grow with rows a long snapshot retains, and
-//! no reclaim loses, reorders or duplicates a commit. Human review:
-//! transactions and concurrency.
+//! 0122): the sequencer's work does not grow with rows a long snapshot
+//! retains, and no reclaim loses, reorders or duplicates a commit. Human
+//! review: transactions and concurrency.
 //!
 //! - `reclaim`: what `liberty_write.reclaim_pending` truncates, skips
 //!   and keeps, including a reclaim that dies before it commits, and the

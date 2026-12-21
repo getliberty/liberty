@@ -1,8 +1,7 @@
 //! The caller's authority while its call waits, one level up: an
 //! organization member change locks the organization before it reads who
 //! the caller is, so a demotion of the caller that commits while the call
-//! waits is the one it sees (decision `2026-12-18-authorization-fixes`).
-//! The memberships come from the store here.
+//! waits is the one it sees. The memberships come from the store here.
 
 use liberty_core::ManagementLimits;
 use liberty_manage::{Error, Requirement, Service};

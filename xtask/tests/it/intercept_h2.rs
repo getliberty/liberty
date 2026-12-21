@@ -2,7 +2,7 @@
 //! HTTP/1.1 as the fallback.
 //!
 //! Regression guard: over HTTP/1.1 Studio's listen streams fill the
-//! browser's connections and Studio hangs (decision 2026-12-06-native-tls-and-http2).
+//! browser's connections and Studio hangs.
 
 use std::{
     convert::Infallible,

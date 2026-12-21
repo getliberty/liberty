@@ -70,9 +70,8 @@ pub struct WriteLimits {
     /// How long a node's claim to lead a busy dataset's sequencing lasts
     /// unless a stamping cycle renews it. While it lasts the other nodes
     /// leave their commits to the leader instead of queueing behind its
-    /// cycles (decision 2026-12-18-lead-busy-dataset-sequencing). Longer
-    /// than a normal cycle; after the leader dies, its commits are stamped
-    /// by the sweeper until it lapses.
+    /// cycles. Longer than a normal cycle; after the leader dies, its commits
+    /// are stamped by the sweeper until it lapses.
     pub sequencer_lease: Duration,
     /// A dataset's sequencer worker that had nothing to do for this long
     /// exits (memory stays O(active datasets)).

@@ -1,8 +1,8 @@
-//! The one SQL extractor of the store's source-scanning lint tests
-//! (decision `2026-12-12-sql-structure-rules`, rule 10): every `.rs` and
-//! `.sql` file under `src/`, and the SQL each holds. The rules that read it
-//! live beside what they guard (`catalog::datasets`: no statement reads the
-//! `datasets` table, `locks`: advisory locks go through the registry).
+//! The one SQL extractor of the store's source-scanning lint tests: every
+//! `.rs` and `.sql` file under `src/`, and the SQL each holds. The rules that
+//! read it live beside what they guard (`catalog::datasets`: no statement
+//! reads the `datasets` table, `locks`: advisory locks go through the
+//! registry).
 
 use std::path::{Path, PathBuf};
 

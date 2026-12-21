@@ -14,9 +14,8 @@
 //!   within the token cache's time to live (`AuthLimits::token_cache_ttl`; [`long_about`]
 //!   prints its value in `--help`), the time a cached lookup is reused.
 //!   A listen (or live) stream opened with it before then keeps running:
-//!   streams are authenticated once, when they open (decision
-//!   `2026-12-07-project-bound-tokens-and-strict-global-cors`); restart
-//!   the server to cut them.
+//!   streams are authenticated once, when they open; restart the server to
+//!   cut them.
 
 use clap::Args;
 use liberty_core::{Limits, ProjectId, RobotId};

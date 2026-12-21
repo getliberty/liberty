@@ -17,7 +17,7 @@
 //!
 //! `visibility` (`sync`, `async`, `deferred`) answers when the commit
 //! returns: the documents are queryable then, and sequencing orders only
-//! the log (decision `2026-12-05-mutate-endpoint-params-and-visibility`).
+//! the log.
 
 use std::sync::Arc;
 

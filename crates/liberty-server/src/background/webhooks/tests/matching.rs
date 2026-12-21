@@ -1,8 +1,7 @@
-//! One change model, two consumers (decision `2026-12-18-one-change-model`):
-//! over random transactions on published, draft and release-version ids,
-//! a webhook fires exactly where a listener with the same filter sees the
-//! change arrive or stay. For each filter of [`FILTERS`] (all access,
-//! drafts and versions on):
+//! One change model, two consumers: over random transactions on published,
+//! draft and release-version ids, a webhook fires exactly where a listener
+//! with the same filter sees the change arrive or stay. For each filter of
+//! [`FILTERS`] (all access, drafts and versions on):
 //!
 //! - webhook create ⇔ listener `appear` of a created document;
 //! - webhook update ⇔ listener `appear` or `update` of an updated one

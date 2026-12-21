@@ -1,6 +1,5 @@
-//! Argon2id parameter validation, PHC hashing, and constant-time verification
-//! (decision `2026-12-09-m5-dependencies`, M5 Tasks F0b and A1).
-//! Human review: auth.
+//! Argon2id parameter validation, PHC hashing, and constant-time
+//! verification. Human review: auth.
 
 use argon2::password_hash::{
     Error as PhcError, PasswordHash as ParsedPhc, PasswordHasher as _, PasswordVerifier as _,

@@ -13,9 +13,8 @@
 //! deleted or rotated token is refused by the management plane at once
 //! (it rereads every credential) and by the data plane within the access
 //! revalidation bound, open listeners included (both move the robot's
-//! projects' access generations; decision 2026-12-18-revocation-gaps; at
-//! once on the node that served an HTTP delete or rotate:
-//! `Authenticator::forget_robot`).
+//! projects' access generations; at once on the node that served an HTTP
+//! delete or rotate: `Authenticator::forget_robot`).
 //!
 //! Built-in role discovery is read-only. Listing the labels neither
 //! exposes custom grants nor determines which roles a robot may hold.

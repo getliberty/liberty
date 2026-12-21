@@ -1,9 +1,7 @@
 //! MCP callers are authenticated again on every call (a connection's token
 //! per tool call, an HTTP caller per request) and the resolver caches only
 //! refusals, so a revoked session is refused on the very next call, with
-//! no access revalidation to wait for (decision
-//! 2026-12-17-session-revocation).
-//! Human review: auth (revocation).
+//! no access revalidation to wait for. Human review: auth (revocation).
 
 use liberty_auth::{Credentials, token_sha256};
 use liberty_core::{AuthLimits, Timestamp, UserId};

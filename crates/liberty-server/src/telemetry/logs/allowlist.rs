@@ -9,8 +9,7 @@
 //! unlisted key, `exception.message` (the bridge's name for an error
 //! value's `Display`) included, never leave the process: they stay on the
 //! local stdout lines, which are not filtered here. Safe by construction,
-//! so a field is exported only by naming a catalog key (decision
-//! `2026-12-17-log-export-allowlist`).
+//! so a field is exported only by naming a catalog key.
 //!
 //! The bridge formats a value before it offers it, so a dropped field
 //! still costs its formatting: once per exported event field, as before.

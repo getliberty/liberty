@@ -1,9 +1,7 @@
 //! One sequencer cycle (`liberty_write.sequence_led`, migrations 0124 and
 //! 0126) and its typed outcome: how many transactions it stamped, what it
 //! did to the dataset's sequencing lease, and post-commit WAL publication
-//! (`liberty_write.publish_sequenced`). Decision
-//! 2026-12-18-lead-busy-dataset-sequencing; decision
-//! 2026-12-19-async-sequencer-durable-watermark. Human review: concurrency.
+//! (`liberty_write.publish_sequenced`). Human review: concurrency.
 
 use std::time::Duration;
 

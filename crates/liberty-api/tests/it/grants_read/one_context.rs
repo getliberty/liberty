@@ -1,7 +1,6 @@
 //! One caller, one answer: the facts an evaluation binds (`identity()`,
 //! `sanity::projectId()`, `sanity::dataset()`, parameters) are the same in
-//! a query, a listener's filter, a mutation's selection and a read grant
-//! (decision `2026-12-18-one-evaluation-context`).
+//! a query, a listener's filter, a mutation's selection and a read grant.
 
 use std::time::Duration;
 

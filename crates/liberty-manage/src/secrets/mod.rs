@@ -15,8 +15,7 @@
 //!   (AWS KMS, Vault Transit) is the port's planned second implementation.
 //! - `error`: [`SealError`], [`KeyError`], [`KeyFileProblem`].
 //!
-//! Decision `2026-12-04-secrets-envelope` holds the format, the nonce
-//! argument and the choice of `aes-gcm`. **Security (human review).**
+//! **Security (human review).**
 
 mod aad;
 mod envelope;

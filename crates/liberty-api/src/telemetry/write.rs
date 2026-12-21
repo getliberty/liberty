@@ -1,9 +1,9 @@
-//! Write path telemetry (plan 2026-12-04-observability §2, OBS-9): every
-//! document commit the API runs (`/data/mutate`, `/data/actions`, comment
-//! writes, the asset document of an upload) timed around its store call by
-//! [`timed_commit`] and recorded on `liberty.commit.duration` by a closed
-//! [`CommitResult`]; the histogram's count with result `conflict` is the
-//! write conflict rate. No tenant, document or transaction id is recorded.
+//! Write path telemetry: every document commit the API runs (`/data/mutate`,
+//! `/data/actions`, comment writes, the asset document of an upload) timed
+//! around its store call by [`timed_commit`] and recorded on
+//! `liberty.commit.duration` by a closed [`CommitResult`]; the histogram's
+//! count with result `conflict` is the write conflict rate. No tenant,
+//! document or transaction id is recorded.
 
 use std::future::Future;
 use std::time::Instant;

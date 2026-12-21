@@ -1,6 +1,5 @@
-//! [`WebhookLimits`]: the budgets of webhook delivery (decision
-//! `2026-12-17-webhook-delivery`): one request, its retries, the response
-//! kept of it, and the worker's batches. Its defaults:
+//! [`WebhookLimits`]: the budgets of webhook delivery: one request, its
+//! retries, the response kept of it, and the worker's batches. Its defaults:
 //! [`WebhookLimits::DEFAULT`].
 
 use std::time::Duration;

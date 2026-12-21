@@ -1,8 +1,7 @@
 //! The role ceiling of member changes: a role is assignable only when the
 //! caller holds both its management grants and its document permissions
-//! at the project (decision `2026-12-18-authorization-fixes`), and a
-//! Developer invites and updates members below administrator but never
-//! removes one (decision `2026-12-18-owner-decisions-resolved`, F2).
+//! at the project, and a Developer invites and updates members below
+//! administrator but never removes one.
 
 use liberty_manage::{Action, Error, Requirement, Resource, ResourcePermission};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};

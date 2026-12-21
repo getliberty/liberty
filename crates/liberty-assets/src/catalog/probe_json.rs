@@ -9,9 +9,8 @@
 //! unknown field, value or version is a typed [`ProbeError`], never a
 //! guess. O(fields), one pass over the text.
 //!
-//! Deploy rule (decision 2026-12-04-assets-probe-serde-mirror): a layout
-//! change bumps `v` and ships reader-first; no rollback below the first
-//! release that reads the newest version written.
+//! Deploy rule: a layout change bumps `v` and ships reader-first; no rollback
+//! below the first release that reads the newest version written.
 
 use liberty_image::encode::SourceFormat;
 use liberty_image::exec::{

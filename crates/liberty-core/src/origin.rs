@@ -4,8 +4,7 @@
 //! (`LIBERTY_CORS_ORIGINS`), the allowlist the CORS layer looks request
 //! origins up in, and the origin of a login redirect target all use it.
 //! A project's stored CORS *rule*, which may hold wildcards, is a different
-//! thing: `liberty-manage` `CorsOrigin` (decision
-//! `2026-12-04-cors-origin-model`).
+//! thing: `liberty-manage` `CorsOrigin`.
 //!
 //! **Security (human review):** an [`Origin`] holds no user info, path,
 //! query, fragment, whitespace, control character or CSP delimiter (`@`,

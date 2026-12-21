@@ -33,14 +33,13 @@ pub struct AuthLimits {
     /// cached credentials for (`projects.access_generation`, one statement
     /// for all of them): a role change or removal reaches every request and
     /// open listener on the node at most this long, plus that statement,
-    /// after it commits (decision 2026-12-17-membership-revocation).
+    /// after it commits.
     pub access_revalidate: Duration,
     /// How long one revalidation pass may take before it counts as failed.
     /// Cached credentials are served only while a pass succeeded within the
     /// last two periods plus this budget: a node whose passes stop (a hung
     /// statement, a dead worker) reads every credential again instead of
-    /// serving a role it can no longer check (decision
-    /// 2026-12-18-revocation-gaps).
+    /// serving a role it can no longer check.
     pub access_pass_budget: Duration,
     /// Projects whose access generation one node follows. A project past
     /// the bound is not followed: its credentials are read again on every

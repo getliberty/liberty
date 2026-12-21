@@ -37,13 +37,12 @@ ignore = true
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
-# Architecture invariant (ARCHITECTURE.md "Observability", decision
-# 2026-12-04-observability-dependencies): only `liberty-otel`,
+# Architecture invariant (ARCHITECTURE.md "Observability"): only `liberty-otel`,
 # `liberty-server` and xtask depend on OpenTelemetry; library crates and
-# `liberty-api` reach it through the API's ports. `wrappers` lists the only
-# crates allowed to depend on each one directly: those three (the subset that
-# uses it) and the OpenTelemetry crates' own edges among themselves.
-# xtask's test `a_library_crate_on_opentelemetry_fails_deny` proves the ban bites.
+# `liberty-api` reach it through the API's ports. `wrappers` lists the only crates
+# allowed to depend on each one directly: those three (the subset that uses it)
+# and the OpenTelemetry crates' own edges among themselves. xtask's test
+# `a_library_crate_on_opentelemetry_fails_deny` proves the ban bites.
 deny = [
     { crate = "opentelemetry", wrappers = ["liberty-otel", "liberty-server", "xtask", "opentelemetry_sdk", "opentelemetry-http", "opentelemetry-otlp", "opentelemetry-proto", "opentelemetry-appender-tracing", "tracing-opentelemetry"], reason = "OpenTelemetry stays behind the API's ports" },
     { crate = "opentelemetry_sdk", wrappers = ["liberty-otel", "liberty-server", "xtask", "opentelemetry-otlp", "opentelemetry-proto", "tracing-opentelemetry"], reason = "OpenTelemetry stays behind the API's ports" },

@@ -1,7 +1,6 @@
-//! One change model (decision `2026-12-18-one-change-model`): the same
-//! sequenced transactions give the same (document, kind, before, after)
-//! to a live listener (the node's document cache warm), to a resumed one
-//! (the backfill) and to the webhook worker's cacheless read
+//! One change model: the same sequenced transactions give the same (document,
+//! kind, before, after) to a live listener (the node's document cache warm),
+//! to a resumed one (the backfill) and to the webhook worker's cacheless read
 //! (`liberty_store::Materializer` with `NoCache`).
 
 use std::sync::Arc;

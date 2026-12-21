@@ -54,7 +54,7 @@ test-boost-function-illegal-use-outside-score--3 boost outside score: boost() is
 test-boost-function-illegal-use-outside-score--4 boost outside score: boost() is only valid inside score()
 
 # score() on a base that is not a document collection (hosted engine's
-# suite; groq-js disables these, generate.cjs; docs/decisions/2026-12-03-score-base-validation.md).
+# suite; groq-js disables these, generate.cjs).
 test-score-function-illegal-use score base: score() on a projection base
 test-score-function-illegal-use-2 score base: score() on a non-array base
 

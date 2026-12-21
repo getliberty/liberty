@@ -1,11 +1,9 @@
-//! A non-member signs in on a project host (owner decisions
-//! `2026-12-18-owner-decisions-resolved` F6; human review: auth): password
+//! A non-member signs in on a project host (human review: auth): password
 //! login admits any active account, and the session holds no role in the
-//! project. `/users/me` answers no roles, so Studio shows its
-//! request-access screen; the session is a stranger to the project, which
-//! serves its reads exactly as an anonymous caller's (decision
-//! `2026-12-18-session-admission-fix`) and refuses its writes and
-//! administration 403.
+//! project. `/users/me` answers no roles, so Studio shows its request-access
+//! screen; the session is a stranger to the project, which serves its reads
+//! exactly as an anonymous caller's and refuses its writes and administration
+//! 403.
 
 use http::StatusCode;
 use liberty_core::AuthLimits;

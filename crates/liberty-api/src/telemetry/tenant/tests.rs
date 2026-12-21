@@ -1,6 +1,5 @@
-//! The tenant rule (plan 2026-12-04-observability §3): a pair is named
-//! only after a success, at most `max_tenants` pairs, then one overflow
-//! bucket that is counted.
+//! The tenant rule: a pair is named only after a success, at most
+//! `max_tenants` pairs, then one overflow bucket that is counted.
 
 use std::sync::{Arc, Mutex};
 

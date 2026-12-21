@@ -18,8 +18,7 @@ use tokio::sync::Notify;
 
 use crate::fixture::OPTIONS;
 
-/// The M2 write path's migration block (decision
-/// 2026-12-04-mgmt-plane-scope, "Migration blocks").
+/// The M2 write path's migration block.
 const M2_BLOCK: std::ops::RangeInclusive<i64> = 7..=9;
 
 /// The blocks numbered after M2 that a deployment may hold before it.

@@ -1,10 +1,9 @@
-//! The tenant rule (plan `2026-12-04-observability` §3): metrics name a
-//! (project, dataset) pair only after a 2xx whose handler proved the pair
-//! exists and the caller may use it (`request::TenantProven`), so a client
-//! spraying hosts or dataset names creates no series; at most
-//! `max_tenants` pairs are named per process, later ones share one
-//! `_overflow` bucket. No eviction: a restart clears the table. The table
-//! itself is `table::TenantTable`.
+//! The tenant rule: metrics name a (project, dataset) pair only after a 2xx
+//! whose handler proved the pair exists and the caller may use it
+//! (`request::TenantProven`), so a client spraying hosts or dataset names
+//! creates no series; at most `max_tenants` pairs are named per process,
+//! later ones share one `_overflow` bucket. No eviction: a restart clears the
+//! table. The table itself is `table::TenantTable`.
 
 use axum::response::Response;
 use liberty_core::telemetry::{AttributeKey, TenantPlaceholder};

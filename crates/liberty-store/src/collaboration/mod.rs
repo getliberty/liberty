@@ -1,6 +1,6 @@
 //! Organization-scoped collaboration stores for Comments v2
-//! (`public.collaboration_stores`, migration `0080_collaboration_stores.sql`;
-//! decision `2026-12-11-comments-v2-collaboration-store`).
+//! (`public.collaboration_stores`, migration
+//! `0080_collaboration_stores.sql`).
 //!
 //! Each organization gets a negative `dataset_id` (`<= -1`), disjoint from
 //! `public.datasets` (`>= 1`). [`CollaborationStoreHandle`] is a dedicated

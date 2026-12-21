@@ -1,9 +1,8 @@
 //! `liberty import` and the target dataset's access mode, read back
 //! anonymously over HTTP: a dataset the import creates is private unless
 //! `--acl-mode` names a mode, an existing dataset's mode is never changed,
-//! and a resume is checked against the dataset like any run (decision
-//! `2026-12-14-import-creates-private-datasets`). Human review: access
-//! control.
+//! and a resume is checked against the dataset like any run. Human review:
+//! access control.
 
 use liberty_store::{Store, StoreOptions};
 use liberty_testkit::{TestServer, spawn_server, state_with_store};

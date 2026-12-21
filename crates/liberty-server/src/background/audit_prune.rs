@@ -2,9 +2,8 @@
 //! `LIBERTY_AUDIT_RETENTION_DAYS` through [`Service::prune_audit_batch`]:
 //! the `audit.prune` command's batch, as `liberty audit prune` runs it,
 //! audited as the instance itself (actor kind `system`, front end
-//! `worker`; owner decisions `2026-12-18-owner-decisions-resolved` F1).
-//! Not started while the retention is unset, the default: every row is
-//! kept. Human review: it deletes audit rows.
+//! `worker`). Not started while the retention is unset, the default: every
+//! row is kept. Human review: it deletes audit rows.
 //!
 //! Rate-limited as the key re-wrap worker: one bounded batch
 //! (`ManagementLimits::AUDIT_PRUNE_BATCH` rows) per [`BATCH_PERIOD`] while

@@ -6,8 +6,7 @@
 //! text compiles once per project however many listeners send it, and
 //! listeners with the same query text, parameters and dialect share one
 //! filter ([`ListenFilter::key`]), unless it reads who asks
-//! (`identity()`). A filter evaluates under its listener's [`Caller`]
-//! (decision `2026-12-18-one-evaluation-context`).
+//! (`identity()`). A filter evaluates under its listener's [`Caller`].
 
 use std::sync::Arc;
 

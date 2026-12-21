@@ -1,9 +1,7 @@
 //! Locking a pending invitation and reading its inviter or role:
-//! `lock_invitation_project` (acceptance's inviter check, decision
-//! `2026-12-18-authorization-fixes`, locking the project before the
-//! invitation) and `lock_invitation` (revocation's confirmation identity
-//! and role-ceiling check).
-//! Human review: auth, transactions.
+//! `lock_invitation_project` (acceptance's inviter check, locking the project
+//! before the invitation) and `lock_invitation` (revocation's confirmation
+//! identity and role-ceiling check). Human review: auth, transactions.
 
 use liberty_core::{InviteId, OrganizationId, ProjectId, RobotId, UserId};
 use sqlx::PgConnection;

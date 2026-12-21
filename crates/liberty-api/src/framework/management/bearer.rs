@@ -3,7 +3,7 @@
 //! as the dev token) before the handler runs its command. A session bound
 //! to a project (handed to an origin it stores) authenticates on that
 //! project only, as on the data plane: elsewhere it is unknown credentials
-//! (401; decision `2026-12-18-session-admission-fix`).
+//! (401).
 
 use std::sync::Arc;
 

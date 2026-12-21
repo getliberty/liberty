@@ -3,11 +3,10 @@
 //! look up a live dataset. The management plane creates projects with
 //! the hosted project id when URL paths must match.
 //!
-//! Access mode (decision `2026-12-14-import-creates-private-datasets`): a
-//! dataset the import creates is private unless `--acl-mode` names another
-//! mode. An existing dataset keeps its mode, even if public. An explicit mode
-//! that differs from it is refused before anything is written. The mode
-//! is the dataset's, not the job's: a resume is checked against the
+//! Access mode: a dataset the import creates is private unless `--acl-mode`
+//! names another mode. An existing dataset keeps its mode, even if public. An
+//! explicit mode that differs from it is refused before anything is written.
+//! The mode is the dataset's, not the job's: a resume is checked against the
 //! dataset like any other run, so it is not part of the job's options.
 
 use std::fmt;

@@ -31,12 +31,12 @@ const CAPABILITIES: &[Capability] = &[
             "crates/liberty-manage/",
             "crates/liberty-server/",
         ],
-        why: "it resolves tenant scopes; only liberty-manage may (decision 2026-12-04-mgmt-tenant-scope)",
+        why: "it resolves tenant scopes; only liberty-manage may",
     },
     Capability {
         names: &["is_authenticated"],
         holders: &["crates/liberty-auth/"],
-        why: "a stranger holding no role is signed in too; ask `holds_role` or `liberty_auth::authorize_member` (decision 2026-12-18-session-admission-fix)",
+        why: "a stranger holding no role is signed in too; ask `holds_role` or `liberty_auth::authorize_member`",
     },
 ];
 

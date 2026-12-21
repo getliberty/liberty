@@ -128,7 +128,7 @@ policies! {
     /// with `version: "0.1"`) instead of GROQ 1.0. `liberty-groq` turns
     /// this into its typed dialect once per query.
     LegacyGroq: VersionRange::before(crate::api_version!(2021, 3, 25)),
-        source = "wire-protocol.md §1.5 (owner decision 2026-12-03: v1 is served legacy GROQ; \
+        source = "wire-protocol.md §1.5 (v1 is served legacy GROQ; \
                   Sanity docs, API versioning: a date resolves to the latest version released \
                   on or before it, so dates before v2021-03-25 are v1)";
 }

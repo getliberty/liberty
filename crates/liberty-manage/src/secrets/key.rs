@@ -47,9 +47,8 @@ impl DataKey {
 }
 
 /// Where key-encryption keys live: [`LocalKeyFile`](super::LocalKeyFile)
-/// now, a KMS adapter later (plan `2026-12-04-mgmt-plane`, "Secrets at
-/// rest"; the one trait here with a single implementation, because the plan
-/// names the second).
+/// now, a KMS adapter later (the one trait here with a single
+/// implementation, because the second is planned).
 pub trait KeyProvider: Send + Sync {
     /// The key that [`wrap`](Self::wrap) uses.
     fn primary(&self) -> &KeyId;

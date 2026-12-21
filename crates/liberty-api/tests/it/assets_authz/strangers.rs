@@ -1,7 +1,6 @@
 //! A stranger to the project (a session of a user who holds no role in it:
-//! another project's member, owner decisions F6) reads its assets exactly
-//! as an anonymous caller does (decision `2026-12-18-session-admission-fix`;
-//! human review: auth): a private asset is 401 `SIO-401-ANF` and never
+//! another project's member) reads its assets exactly as an anonymous caller
+//! does (human review: auth): a private asset is 401 `SIO-401-ANF` and never
 //! read, a public one is served.
 
 use std::sync::Arc;

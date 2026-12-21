@@ -1,8 +1,7 @@
 //! [`Transport`]: how the server's connections arrive, plain HTTP (HTTP/1
 //! and h2c) or TLS. Over TLS, ALPN offers HTTP/2 first, since browsers
-//! speak HTTP/2 only over TLS (decision 2026-12-06-native-tls-and-http2).
-//! The protocol is still told apart by the connection's first bytes
-//! (`preface`), so ALPN only steers clients.
+//! speak HTTP/2 only over TLS. The protocol is still told apart by the
+//! connection's first bytes (`preface`), so ALPN only steers clients.
 
 use std::fmt;
 use std::sync::Arc;

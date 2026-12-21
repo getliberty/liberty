@@ -66,7 +66,7 @@ impl Caller {
 /// `sanity::dataset()` read. Every surface (a query, a listener's filter,
 /// a mutation's selection, a webhook's rule, a read grant) binds them
 /// through [`EvalContext::bound`], so one caller gets one answer
-/// everywhere (decision `2026-12-18-one-evaluation-context`).
+/// everywhere.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Caller {
     /// The caller's user id; `None`: no one (anonymous, or a webhook).

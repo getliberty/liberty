@@ -1,6 +1,5 @@
 //! The instance's first active key and the start-up check of every front
-//! end with a key file (decisions `2026-12-18-key-registry-rewrap`,
-//! `2026-12-18-key-registry-start-up`).
+//! end with a key file.
 //!
 //! One registration, two drivers: `liberty key init` runs `key.init`
 //! through the pipeline as the local operator, and every front end that

@@ -4,10 +4,9 @@
 //! failed ([`RevalidationError`]). A node whose passes stop (a statement
 //! that never answers, a worker that died) therefore stops serving cached
 //! credentials within that window instead of serving them until it is
-//! restarted (decision 2026-12-18-revocation-gaps). [`Trust`] is public:
-//! every per-node cache revalidated by a server worker uses it to fail
-//! closed when the passes stop (the API's CORS origin cache too).
-//! Human review: auth (revocation latency).
+//! restarted. [`Trust`] is public: every per-node cache revalidated by a
+//! server worker uses it to fail closed when the passes stop (the API's CORS
+//! origin cache too). Human review: auth (revocation latency).
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;

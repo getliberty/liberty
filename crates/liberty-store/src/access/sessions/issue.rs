@@ -20,8 +20,7 @@ impl Sessions<'_> {
     }
 
     /// As [`Self::create`], a session that authenticates on `project` only:
-    /// one handed to an origin the project stores (decision
-    /// `2026-12-18-session-admission-fix`). A missing project is
+    /// one handed to an origin the project stores. A missing project is
     /// [`AccessError::ProjectNotFound`].
     pub async fn create_bound_to(
         &self,

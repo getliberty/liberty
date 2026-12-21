@@ -209,7 +209,7 @@ fn invite_email_validation() -> Probe {
     };
     Probe {
         name: "invite-email-validation",
-        settles: "2026-12-18-console-validation-from-command-schemas (invite e-mail without `@`)",
+        settles: "invite e-mail without `@`",
         scratch: Scratch::None,
         steps: vec![
             invite("not-an-email", "invite email without @"),
@@ -233,7 +233,7 @@ fn webhook_rule_context() -> Probe {
     };
     Probe {
         name: "webhook-rule-context",
-        settles: "2026-12-18-one-evaluation-context (whether webhook rules accept identity() and sanity::*)",
+        settles: "whether webhook rules accept identity() and sanity::*",
         scratch: Scratch::Dataset,
         steps: vec![
             Http::post(

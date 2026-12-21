@@ -11,15 +11,14 @@
 //! `RequestIdentity` / `HostCaller` / `ProjectCaller` extractors reuse it with
 //! zero duplicate lookups.
 //!
-//! **Strangers** (decision `2026-12-18-session-admission-fix`): a session
-//! is user-wide, so a non-member's signs in on a project holding no role
-//! there (owner decisions F6). Every need but [`AuthNeed::SignedIn`] and
+//! **Strangers**: a session is user-wide, so a non-member's signs in on a
+//! project holding no role there. Every need but [`AuthNeed::SignedIn`] and
 //! [`AuthNeed::AuthenticatedAfterLookup`] hands the handler the identity
 //! [`Identity::in_project`] makes of it, so a data-plane read serves a
 //! stranger exactly as an anonymous caller; the needs that refuse it do so
-//! with [`liberty_auth::authorize_member`]'s 403. The two kept whole
-//! name the user (`/users/me`) or tell a stranger from anonymous after a
-//! lookup (`GET /projects/{project}`, `/data/actions`), by the same rule.
+//! with [`liberty_auth::authorize_member`]'s 403. The two kept whole name the
+//! user (`/users/me`) or tell a stranger from anonymous after a lookup (`GET
+//! /projects/{project}`, `/data/actions`), by the same rule.
 
 use std::sync::Arc;
 

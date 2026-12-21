@@ -4,12 +4,12 @@
 //! permissions from its role: on documents ([`authorize`]) and on the project
 //! itself ([`authorize_project`]).
 //!
-//! **One rule for strangers** (decision `2026-12-18-session-admission-fix`):
-//! a signed-in caller holding no role in the project (a session of a user
-//! who is no member, owner decisions F6) is a stranger. Every read serves it
-//! exactly as an anonymous caller ([`anonymous_access`]; the API hands its
-//! data-plane handlers [`Identity::in_project`]); a refusal tells it from
-//! anonymous ([`AccessDenied::NoRole`]: 403, not 401). Human review: auth.
+//! **One rule for strangers**: a signed-in caller holding no role in the
+//! project (a session of a user who is no member) is a stranger. Every read
+//! serves it exactly as an anonymous caller ([`anonymous_access`]; the API
+//! hands its data-plane handlers [`Identity::in_project`]); a refusal tells
+//! it from anonymous ([`AccessDenied::NoRole`]: 403, not 401). Human review:
+//! auth.
 
 use liberty_core::{AclMode, DatasetScope, ProjectId};
 use liberty_store::{ReadAccess, ReadGrant, WriteGrants};

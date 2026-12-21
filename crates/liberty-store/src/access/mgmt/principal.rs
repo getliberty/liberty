@@ -15,9 +15,8 @@ pub use liberty_core::PrincipalId as ResolvedPrincipal;
 
 /// The principal a bearer token presents, and the one project it
 /// authenticates on when it is a session bound to one
-/// ([`Sessions::create_bound_to`](crate::Sessions::create_bound_to); decision
-/// `2026-12-18-session-admission-fix`). `None`: user-wide (robots, and every
-/// other session).
+/// ([`Sessions::create_bound_to`](crate::Sessions::create_bound_to)). `None`:
+/// user-wide (robots, and every other session).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PresentedPrincipal {
     /// Who the token proves.

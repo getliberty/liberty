@@ -14,8 +14,7 @@ use std::str::FromStr;
 
 use clap::ValueEnum;
 
-/// The ratio of root traces sampled when `--traces-sampler-arg` is unset
-/// (plan 2026-12-04-observability Q4).
+/// The ratio of root traces sampled when `--traces-sampler-arg` is unset.
 const DEFAULT_RATIO: f64 = 0.05;
 
 /// `--traces-sampler`: the OpenTelemetry sampler names this SDK

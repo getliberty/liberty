@@ -1,7 +1,7 @@
 //! The tenant rule over every registered route: an anonymous caller who
 //! names datasets that do not exist, or one it may not read, admits no
-//! pair on any route, whatever the route answers (plan
-//! 2026-12-04-observability §3; human review: tenant cardinality).
+//! pair on any route, whatever the route answers (human review: tenant
+//! cardinality).
 
 use std::net::{IpAddr, Ipv4Addr};
 use std::sync::{Arc, Mutex};

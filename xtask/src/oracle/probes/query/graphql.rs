@@ -143,7 +143,7 @@ fn url_params() -> Probe {
     );
     Probe {
         name: "graphql-url-params",
-        settles: "2026-12-18-graphql-url-parameters-once (repeated and unknown GraphQL URL parameters)",
+        settles: "repeated and unknown GraphQL URL parameters",
         scratch: Scratch::Dataset,
         steps,
     }

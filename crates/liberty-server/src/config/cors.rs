@@ -1,9 +1,8 @@
 //! The operator's CORS settings: the typed allowlist
 //! `LIBERTY_CORS_ORIGINS` (`project=origin,…`), added to the origins each
-//! project stores itself (`sanity cors add`; decision
-//! `2026-12-17-cors-origins-from-the-database`), or, on a loopback bind
-//! only, the dev switch that mirrors every origin. Only this list admits an
-//! origin to the dev and OIDC login redirects.
+//! project stores itself (`sanity cors add`), or, on a loopback bind only,
+//! the dev switch that mirrors every origin. Only this list admits an origin
+//! to the dev and OIDC login redirects.
 //!
 //! **Security (human review):** mirroring every origin with credentials
 //! lets any web page read through a visitor's browser, so

@@ -2,11 +2,14 @@
 //! `Dataset` exclusive -> Tier 5 `mirror_state FOR UPDATE`).
 //! Human review: transactions, lock order, cursor rewind, revision gaps.
 
+use std::collections::HashMap;
+
 use sqlx::PgConnection;
 
 use super::baseline::log::{TxnLogEntry, record_txn_log};
-use super::encode::{OpPlan, OpWrite, PreparedOp, checked_count, json_quote, plan_one_op};
+use super::encode::{OpPlan, PreparedOp, checked_count, json_quote, plan_one_op};
 use super::guard::{AllowedMirrorStates, LockedMirrorState, begin_mirror_tx};
+use super::writes::DocumentWrites;
 use super::{MirrorApplyOutcome, MirrorOp, MirrorTxnInput};
 use crate::catalog::DatasetHandle;
 use crate::error::StoreError;
@@ -141,23 +144,12 @@ async fn prepare_ops(
     ops: Vec<MirrorOp>,
     allow_overlap: bool,
 ) -> Result<Option<Vec<PreparedOp>>, StoreError> {
+    let ids: Vec<String> = ops.iter().map(|op| op.id().to_string()).collect();
+    let mut current = current_documents(tx, ds.id, &ids).await?;
     let mut prepared = Vec::with_capacity(ops.len());
     let mut reflected = 0usize;
-    let mut first_id: Option<String> = None;
-    for op in ops {
-        let id_str = op.id().to_string();
-        if first_id.is_none() {
-            first_id = Some(id_str.clone());
-        }
-        let current = sqlx::query!(
-            "SELECT rev, body FROM public.documents WHERE dataset_id = $1 AND id = $2",
-            ds.id,
-            id_str,
-        )
-        .fetch_optional(&mut *tx)
-        .await?;
-        let existing = current.map(|r| (r.rev, r.body));
-        match plan_one_op(op, existing, allow_overlap)? {
+    for (op, id) in ops.into_iter().zip(&ids) {
+        match plan_one_op(op, current.remove(id), allow_overlap)? {
             OpPlan::AlreadyReflected => reflected += 1,
             OpPlan::Apply(item) => prepared.push(*item),
         }
@@ -169,8 +161,24 @@ async fn prepare_ops(
         return Ok(None);
     }
     Err(StoreError::MirrorRevisionGap {
-        id: first_id.unwrap_or_default(),
+        id: ids.into_iter().next().unwrap_or_default(),
     })
+}
+
+/// The stored revision and body of each of `ids` that exists.
+async fn current_documents(
+    tx: &mut PgConnection,
+    ds_id: i32,
+    ids: &[String],
+) -> Result<HashMap<String, (String, String)>, StoreError> {
+    let rows = sqlx::query!(
+        "SELECT id, rev, body FROM public.documents WHERE dataset_id = $1 AND id = ANY($2)",
+        ds_id,
+        ids,
+    )
+    .fetch_all(tx)
+    .await?;
+    Ok(rows.into_iter().map(|r| (r.id, (r.rev, r.body))).collect())
 }
 
 async fn apply_prepared(
@@ -188,6 +196,7 @@ async fn apply_prepared(
     let mut prev_revs = Vec::with_capacity(prepared.len());
     let mut mutations = String::from("[");
     let mut effects = String::from("{");
+    let mut writes = DocumentWrites::default();
     for (idx, item) in prepared.into_iter().enumerate() {
         if idx > 0 {
             mutations.push(',');
@@ -198,12 +207,13 @@ async fn apply_prepared(
         effects.push_str(&key);
         effects.push(':');
         effects.push_str(&item.effect_json);
-        apply_one_write(tx, ds_id, &item.id, item.write).await?;
+        writes.push(&item.id, item.write);
         ids.push(item.id);
         prev_revs.push(item.prev_rev);
     }
     mutations.push(']');
     effects.push('}');
+    writes.apply(tx, ds_id).await?;
     record_txn_log(
         tx,
         TxnLogEntry {
@@ -243,57 +253,5 @@ async fn update_checkpoint(
     )
     .execute(tx)
     .await?;
-    Ok(())
-}
-
-async fn apply_one_write(
-    tx: &mut PgConnection,
-    ds_id: i32,
-    id: &str,
-    write: OpWrite,
-) -> Result<(), StoreError> {
-    match write {
-        OpWrite::Upsert {
-            doc_type,
-            rev,
-            created_at,
-            updated_at,
-            body,
-            idx,
-        } => {
-            sqlx::query!(
-                "INSERT INTO public.documents
-                   (dataset_id, id, type, rev, created_at, updated_at, body, idx)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8::text::jsonb)
-                 ON CONFLICT (dataset_id, id) DO UPDATE SET
-                   type = excluded.type, rev = excluded.rev,
-                   updated_at = excluded.updated_at, body = excluded.body, idx = excluded.idx",
-                ds_id,
-                id,
-                doc_type,
-                rev,
-                created_at,
-                updated_at,
-                body,
-                idx,
-            )
-            .execute(tx)
-            .await?;
-        }
-        OpWrite::Delete { expected_rev } => {
-            let deleted = sqlx::query!(
-                "DELETE FROM public.documents WHERE dataset_id = $1 AND id = $2 AND rev = $3",
-                ds_id,
-                id,
-                expected_rev,
-            )
-            .execute(tx)
-            .await?
-            .rows_affected();
-            if deleted == 0 {
-                return Err(StoreError::MirrorRevisionGap { id: id.to_owned() });
-            }
-        }
-    }
     Ok(())
 }

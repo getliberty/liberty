@@ -81,7 +81,7 @@ where
         loop {
             let Some(line) = self.next_line().await? else {
                 if self.frame.has_data || self.frame.event.is_some() {
-                    return Err(MirrorError::Protocol("truncated trailing SSE frame"));
+                    return Err(cut_mid_event());
                 }
                 return Ok(None);
             };
@@ -144,17 +144,7 @@ where
                 if self.buf.is_empty() {
                     return Ok(None);
                 }
-                if (self.buf.len() as u64) > self.max_line_bytes {
-                    return Err(MirrorError::Protocol("SSE line exceeds max document size"));
-                }
-                let raw = std::mem::take(&mut self.buf);
-                let text = String::from_utf8(raw).map_err(|err| {
-                    redact(
-                        err,
-                        MirrorError::Protocol("SSE trailing line is not valid UTF-8"),
-                    )
-                })?;
-                return Ok(Some(text));
+                return Err(cut_mid_event());
             }
             let frame = timeout(self.idle_timeout, self.body.frame())
                 .await
@@ -171,6 +161,12 @@ where
             }
         }
     }
+}
+
+/// The connection ended inside an event: a lost connection, not a source
+/// that speaks another protocol (an unfinished event is never decoded).
+fn cut_mid_event() -> MirrorError {
+    MirrorError::Transport("the stream ended mid-event".to_owned())
 }
 
 fn check_chunk_line_cap(

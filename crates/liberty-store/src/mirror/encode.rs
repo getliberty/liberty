@@ -8,6 +8,7 @@ use liberty_core::DocumentId;
 use liberty_value::Value as DocValue;
 use time::OffsetDateTime;
 
+use super::writes::DocumentRows;
 use super::{MirrorBaselineDoc, MirrorOp};
 use crate::documents::shadow::shadow;
 use crate::error::StoreError;
@@ -22,13 +23,7 @@ pub(super) struct BaselineTxnGroup {
 }
 
 pub(super) struct EncodedBaseline {
-    pub(super) ids: Vec<String>,
-    pub(super) types: Vec<String>,
-    pub(super) revs: Vec<String>,
-    pub(super) bodies: Vec<String>,
-    pub(super) idx: Vec<String>,
-    pub(super) created_at: Vec<OffsetDateTime>,
-    pub(super) updated_at: Vec<OffsetDateTime>,
+    pub(super) rows: DocumentRows,
     pub(super) groups: Vec<BaselineTxnGroup>,
 }
 
@@ -163,27 +158,19 @@ pub(super) fn encode_baseline(
     mut docs: Vec<MirrorBaselineDoc>,
 ) -> Result<EncodedBaseline, StoreError> {
     docs.sort_by(|a, b| a.id.to_string().as_bytes().cmp(b.id.to_string().as_bytes()));
-    let n = docs.len();
-    let mut enc = EncodedBaseline {
-        ids: Vec::with_capacity(n),
-        types: Vec::with_capacity(n),
-        revs: Vec::with_capacity(n),
-        bodies: Vec::with_capacity(n),
-        idx: Vec::with_capacity(n),
-        created_at: Vec::with_capacity(n),
-        updated_at: Vec::with_capacity(n),
-        groups: Vec::new(),
-    };
+    let mut rows = DocumentRows::default();
     let mut grouped: BTreeMap<String, BaselineTxnGroup> = BTreeMap::new();
     for doc in docs {
-        push_baseline_doc(&mut enc, &mut grouped, doc)?;
+        push_baseline_doc(&mut rows, &mut grouped, doc)?;
     }
-    enc.groups = grouped.into_values().collect();
-    Ok(enc)
+    Ok(EncodedBaseline {
+        rows,
+        groups: grouped.into_values().collect(),
+    })
 }
 
 fn push_baseline_doc(
-    enc: &mut EncodedBaseline,
+    rows: &mut DocumentRows,
     grouped: &mut BTreeMap<String, BaselineTxnGroup>,
     doc: MirrorBaselineDoc,
 ) -> Result<(), StoreError> {
@@ -218,13 +205,13 @@ fn push_baseline_doc(
     group.ids.push(id.clone());
     group.prev_revs.push(String::new());
 
-    enc.ids.push(id);
-    enc.types.push(doc.doc_type);
-    enc.revs.push(rev_str);
-    enc.bodies.push(doc.body.as_json().to_owned());
-    enc.idx.push(idx);
-    enc.created_at.push(doc.created_at.to_offset_date_time());
-    enc.updated_at.push(updated_at);
+    rows.ids.push(id);
+    rows.types.push(doc.doc_type);
+    rows.revs.push(rev_str);
+    rows.bodies.push(doc.body.as_json().to_owned());
+    rows.idx.push(idx);
+    rows.created_at.push(doc.created_at.to_offset_date_time());
+    rows.updated_at.push(updated_at);
     Ok(())
 }
 

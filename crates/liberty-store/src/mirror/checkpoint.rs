@@ -26,17 +26,7 @@ pub enum MirrorStatus {
     Failed,
 }
 
-impl MirrorStatus {
-    /// The lowercase SQL representation stored in `public.mirror_state.state`.
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Bootstrapping => "bootstrapping",
-            Self::Streaming => "streaming",
-            Self::Paused => "paused",
-            Self::Failed => "failed",
-        }
-    }
-}
+column_text!(MirrorStatus: Bootstrapping = "bootstrapping", Streaming = "streaming", Paused = "paused", Failed = "failed");
 
 impl fmt::Display for MirrorStatus {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -48,13 +38,7 @@ impl FromStr for MirrorStatus {
     type Err = &'static str;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        match value {
-            "bootstrapping" => Ok(Self::Bootstrapping),
-            "streaming" => Ok(Self::Streaming),
-            "paused" => Ok(Self::Paused),
-            "failed" => Ok(Self::Failed),
-            _ => Err("expected bootstrapping, streaming, paused or failed"),
-        }
+        Self::from_text(value).ok_or("expected bootstrapping, streaming, paused or failed")
     }
 }
 

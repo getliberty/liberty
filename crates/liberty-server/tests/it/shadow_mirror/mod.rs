@@ -6,5 +6,6 @@ mod hardening;
 mod harness;
 mod reaudit;
 mod reaudit_r3;
+mod reconnects;
 mod replication;
 mod security;

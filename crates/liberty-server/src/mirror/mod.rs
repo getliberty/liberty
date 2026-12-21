@@ -7,14 +7,17 @@
 //! - `sse`: bounded streaming SSE frame reader and `liberty-wire` event decoder.
 //! - `group`: contiguous transaction-group accumulator and document metadata decoding.
 //! - `assets`: SHA-1/size verified asset binary downloader & deduplicating blob sync.
+//! - `attempts`: the backoff, and how many reconnects a `--once` run makes.
 //! - `baseline`: bounded NDJSON baseline importer with concurrent SSE buffering.
-//! - `engine` / `reconnect`: zero-gap bootstrap, overlap reconciliation, continuous
-//!   auto-reconnect loop (`Last-Event-ID` + `welcomeback`), and graceful shutdown.
+//! - `engine` / `stream` / `reconnect`: zero-gap bootstrap, overlap reconciliation,
+//!   transaction commits, continuous auto-reconnect loop (`Last-Event-ID` +
+//!   `welcomeback`), and graceful shutdown.
 //!
 //! Human review: SSRF boundaries, credential handling, atomic checkpointing,
 //! and fail-closed resume semantics.
 
 pub(crate) mod assets;
+mod attempts;
 pub(crate) mod baseline;
 pub(crate) mod client;
 pub(crate) mod config;
@@ -22,6 +25,7 @@ pub(crate) mod engine;
 pub(crate) mod group;
 pub(crate) mod reconnect;
 pub(crate) mod sse;
+pub(crate) mod stream;
 
 pub(crate) use config::{
     AssetSyncMode, DEFAULT_API_VERSION, MirrorConfig, MirrorError, MirrorRunMode, MirrorRunReport,

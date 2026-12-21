@@ -7,7 +7,7 @@ use liberty_store::MirrorConfigRow;
 use super::MirrorRuntime;
 use crate::mirror::MirrorError;
 use crate::mirror::baseline::import_baseline;
-use crate::mirror::sse::{DecodedEvent, SseReader, max_sse_envelope_bytes};
+use crate::mirror::sse::{DecodedEvent, SseReader};
 
 impl<B: BlobStore> MirrorRuntime<B> {
     pub(super) async fn bootstrap(
@@ -32,19 +32,17 @@ impl<B: BlobStore> MirrorRuntime<B> {
     pub(in crate::mirror) async fn open_bootstrap_streams(
         &self,
     ) -> Result<(SseReader, hyper::body::Incoming), MirrorError> {
-        let body = self
-            .client
-            .open_listen(&self.config.api_version, &self.config.source_dataset, None)
-            .await?;
-        let mut sse = SseReader::new(
-            body,
-            max_sse_envelope_bytes(self.config.limits.import.max_document_bytes),
-            self.config.idle_timeout,
-        );
-        if !matches!(sse.next_event().await?, Some(DecodedEvent::Welcome)) {
-            return Err(MirrorError::Protocol(
-                "expected initial welcome on listen stream",
-            ));
+        let mut sse = self.open_listener(None).await?;
+        match sse.next_event().await? {
+            Some(DecodedEvent::Welcome) => {}
+            Some(DecodedEvent::Disconnect) | None => {
+                return Err(MirrorError::closed_before_handshake());
+            }
+            Some(_) => {
+                return Err(MirrorError::Protocol(
+                    "expected initial welcome on listen stream",
+                ));
+            }
         }
         let export_body = self
             .client

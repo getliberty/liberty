@@ -18,6 +18,7 @@ mod encode;
 mod guard;
 mod lease;
 mod state;
+mod writes;
 
 pub(crate) use baseline::sequence_mirror_log;
 pub use checkpoint::{

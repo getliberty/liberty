@@ -110,10 +110,6 @@ async fn m1_h5_l3_non_empty_guard_rebaseline_wipe_and_empty_ops_txn(
             "SELECT count(*) FROM public.webhook_cursors WHERE dataset_id = $1",
         ),
         (
-            "history_retention",
-            "SELECT count(*) FROM public.history_retention WHERE dataset_id = $1",
-        ),
-        (
             "sequencer_pending_flush",
             "SELECT count(*) FROM public.sequencer_pending_flush WHERE dataset_id = $1",
         ),
@@ -133,6 +129,16 @@ async fn m1_h5_l3_non_empty_guard_rebaseline_wipe_and_empty_ops_txn(
             .unwrap();
         assert_eq!(count, 0, "stale rows remained in {table} after rebaseline");
     }
+
+    // The watermark stays, past everything the old log gave out.
+    let watermark: i64 = sqlx::query_scalar(
+        "SELECT pruned_through_seq FROM public.history_retention WHERE dataset_id = $1",
+    )
+    .bind(ds.id)
+    .fetch_one(&raw)
+    .await
+    .unwrap();
+    assert_eq!(watermark, 3);
 
     store.finish_mirror_baseline(&ds).await.unwrap();
     let empty_txn = txn_input("t-sys", "ev-sys", vec![], 0, false);

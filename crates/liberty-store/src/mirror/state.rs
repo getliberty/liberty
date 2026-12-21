@@ -235,13 +235,31 @@ async fn ensure_empty_dataset(tx: &mut PgConnection, ds: &DatasetHandle) -> Resu
     Ok(())
 }
 
+/// Deletes everything `ds_id` holds. Its log goes on after the old one, one
+/// position left out: whoever stood anywhere in the old log (a listener's
+/// tailer in another process, caught up or not) finds a stretch pruned by
+/// retention next and starts over, where positions given out twice would
+/// look like nothing new. History starts at the wipe.
+/// Callers hold the dataset and sequencer locks exclusively.
 async fn wipe_dataset_content(tx: &mut PgConnection, ds_id: i32) -> Result<(), StoreError> {
     sqlx::query!(
         "WITH d1 AS (DELETE FROM public.release_schedules WHERE dataset_id = $1),
               d2 AS (DELETE FROM public.webhook_cursors WHERE dataset_id = $1),
               d3 AS (DELETE FROM public.import_jobs WHERE dataset_id = $1),
               d4 AS (DELETE FROM public.history_snapshots WHERE dataset_id = $1),
-              d5 AS (DELETE FROM public.history_retention WHERE dataset_id = $1),
+              d5 AS (
+                INSERT INTO public.history_retention AS r
+                  (dataset_id, pruned_through_seq, pruned_before, snapshot_scanned_seq)
+                SELECT $1, old.head + 1, clock_timestamp(), old.head + 1
+                  FROM (SELECT GREATEST(
+                          (SELECT max(seq) FROM public.txn_seq WHERE dataset_id = $1),
+                          (SELECT pruned_through_seq FROM public.history_retention
+                            WHERE dataset_id = $1),
+                          0) AS head) old
+                ON CONFLICT (dataset_id) DO UPDATE SET
+                  pruned_through_seq = excluded.pruned_through_seq,
+                  pruned_before = GREATEST(r.pruned_before, excluded.pruned_before),
+                  snapshot_scanned_seq = excluded.snapshot_scanned_seq),
               d6 AS (DELETE FROM public.sequencer_pending_flush WHERE dataset_id = $1),
               d7 AS (DELETE FROM public.txn_docs WHERE dataset_id = $1),
               d8 AS (DELETE FROM public.txn_seq WHERE dataset_id = $1),

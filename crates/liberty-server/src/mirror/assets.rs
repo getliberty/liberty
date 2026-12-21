@@ -117,8 +117,7 @@ impl<B: BlobStore> MirrorAssetSyncer<B> {
             &asset.sha1,
             asset.size,
         )
-        .await
-        .map_err(|err| MirrorError::AssetStorage(err.to_string()))?;
+        .await?;
         if already {
             return Ok(false);
         }

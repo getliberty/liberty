@@ -10,11 +10,13 @@
 
 pub(super) mod log;
 
+use std::collections::HashMap;
+
 use sqlx::PgConnection;
 use time::OffsetDateTime;
 
 use super::MirrorBaselineDoc;
-use super::encode::{BaselineTxnGroup, EncodedBaseline, checked_count, encode_baseline};
+use super::encode::{BaselineTxnGroup, checked_count, encode_baseline};
 use super::guard::{AllowedMirrorStates, begin_mirror_tx};
 use super::state::require_mirror_updated;
 use crate::catalog::DatasetHandle;
@@ -46,10 +48,11 @@ impl Store {
             Some(AllowedMirrorStates::Bootstrapping),
         )
         .await?;
-        insert_baseline_docs(&mut tx, ds.id, &encoded).await?;
-        for group in &encoded.groups {
-            upsert_baseline_txn_group(&mut tx, ds.id, group).await?;
+        if let Some(id) = encoded.rows.write(&mut tx, ds.id).await?.first() {
+            let reason = "the baseline holds it twice";
+            return Err(StoreError::invalid_document(id, reason));
         }
+        log_baseline_groups(&mut tx, ds.id, encoded.groups).await?;
         sqlx::query!(
             "UPDATE public.mirror_state
              SET documents_synced = documents_synced + $2,
@@ -110,49 +113,38 @@ impl Store {
     }
 }
 
-async fn insert_baseline_docs(
+/// Logs a batch's transactions: a revision first seen here gets its rows,
+/// all new ones in one statement; one an earlier batch logged (its
+/// documents span batches) is extended.
+async fn log_baseline_groups(
     tx: &mut PgConnection,
     ds_id: i32,
-    enc: &EncodedBaseline,
+    groups: Vec<BaselineTxnGroup>,
 ) -> Result<(), StoreError> {
-    sqlx::query!(
-        "INSERT INTO public.documents
-           (dataset_id, id, type, rev, created_at, updated_at, body, idx)
-         SELECT $1, d.id, d.doc_type, d.rev, d.created_at, d.updated_at, d.body, d.idx::jsonb
-         FROM UNNEST($2::text[], $3::text[], $4::text[], $5::timestamptz[],
-                     $6::timestamptz[], $7::text[], $8::text[])
-              AS d(id, doc_type, rev, created_at, updated_at, body, idx)",
+    let txn_ids: Vec<String> = groups.iter().map(|g| g.txn_id.clone()).collect();
+    let logged = sqlx::query!(
+        "SELECT txn_id, committed_at FROM public.txn_index
+         WHERE dataset_id = $1 AND txn_id = ANY($2) FOR UPDATE",
         ds_id,
-        &enc.ids,
-        &enc.types,
-        &enc.revs,
-        &enc.created_at,
-        &enc.updated_at,
-        &enc.bodies,
-        &enc.idx,
+        &txn_ids,
     )
-    .execute(tx)
+    .fetch_all(&mut *tx)
     .await?;
-    Ok(())
-}
-
-async fn upsert_baseline_txn_group(
-    tx: &mut PgConnection,
-    ds_id: i32,
-    group: &BaselineTxnGroup,
-) -> Result<(), StoreError> {
-    let existing = sqlx::query_scalar!(
-        "SELECT committed_at FROM public.txn_index
-         WHERE dataset_id = $1 AND txn_id = $2 FOR UPDATE",
-        ds_id,
-        &group.txn_id,
-    )
-    .fetch_optional(&mut *tx)
-    .await?;
-    match existing {
-        Some(existing_at) => merge_baseline_txn_group(tx, ds_id, existing_at, group).await,
-        None => insert_baseline_txn_group(tx, ds_id, group).await,
+    let logged: HashMap<String, OffsetDateTime> = logged
+        .into_iter()
+        .map(|row| (row.txn_id, row.committed_at))
+        .collect();
+    let mut new = Vec::with_capacity(groups.len());
+    for group in groups {
+        match logged.get(&group.txn_id) {
+            Some(&at) => merge_baseline_txn_group(tx, ds_id, at, &group).await?,
+            None => new.push(group),
+        }
     }
+    if new.is_empty() {
+        return Ok(());
+    }
+    insert_baseline_txn_groups(tx, ds_id, new).await
 }
 
 async fn merge_baseline_txn_group(
@@ -188,29 +180,49 @@ async fn merge_baseline_txn_group(
     Ok(())
 }
 
-async fn insert_baseline_txn_group(
+async fn insert_baseline_txn_groups(
     tx: &mut PgConnection,
     ds_id: i32,
-    group: &BaselineTxnGroup,
+    groups: Vec<BaselineTxnGroup>,
 ) -> Result<(), StoreError> {
-    let mutations = format!("[{}]", group.mutations_inner);
-    let effects = format!("{{{}}}", group.effects_inner);
+    let n = groups.len();
+    let (mut txn_ids, mut mutations, mut effects) = (
+        Vec::with_capacity(n),
+        Vec::with_capacity(n),
+        Vec::with_capacity(n),
+    );
+    // Each document beside its transaction: SQL has no ragged arrays.
+    let (mut doc_txns, mut doc_ids) = (Vec::with_capacity(n), Vec::with_capacity(n));
+    let mut prev_revs = Vec::with_capacity(n);
+    for group in groups {
+        doc_txns.extend(std::iter::repeat_n(group.txn_id.clone(), group.ids.len()));
+        doc_ids.extend(group.ids);
+        prev_revs.extend(group.prev_revs);
+        txn_ids.push(group.txn_id);
+        mutations.push(format!("[{}]", group.mutations_inner));
+        effects.push(format!("{{{}}}", group.effects_inner));
+    }
     sqlx::query!(
-        "WITH stamped AS (SELECT now() AS committed_at),
-         logged AS (
+        "WITH logged AS (
            INSERT INTO public.txn_log (dataset_id, txn_id, committed_at, author, mutations, effects)
-           SELECT $1, $2, committed_at, $3, $4, $5 FROM stamped
+           SELECT $1, t.txn_id, now(), $2, t.mutations, t.effects
+           FROM UNNEST($3::text[], $4::text[], $5::text[]) AS t(txn_id, mutations, effects)
          )
          INSERT INTO public.txn_index
            (dataset_id, txn_id, committed_at, hint_lsn, doc_ids, prev_revs)
-         SELECT $1, $2, committed_at, pg_current_wal_insert_lsn(), $6, $7 FROM stamped",
+         SELECT $1, d.txn_id, now(), pg_current_wal_insert_lsn(),
+                array_agg(d.id ORDER BY d.ord), array_agg(d.prev_rev ORDER BY d.ord)
+         FROM UNNEST($6::text[], $7::text[], $8::text[])
+              WITH ORDINALITY AS d(txn_id, id, prev_rev, ord)
+         GROUP BY d.txn_id",
         ds_id,
-        &group.txn_id,
         MIRROR_AUTHOR,
-        mutations,
-        effects,
-        &group.ids,
-        &group.prev_revs,
+        &txn_ids,
+        &mutations,
+        &effects,
+        &doc_txns,
+        &doc_ids,
+        &prev_revs,
     )
     .execute(&mut *tx)
     .await?;

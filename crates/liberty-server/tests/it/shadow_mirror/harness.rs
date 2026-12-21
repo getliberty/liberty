@@ -267,7 +267,8 @@ pub(super) async fn run_shadow(db_url: &str, args: &[&str], token: Option<&str>)
     cmd.arg("shadow")
         .args(args)
         .args(["--database-url", db_url])
-        .env_clear();
+        .env_clear()
+        .kill_on_drop(true);
     if let Some(tok) = token {
         cmd.env("LIBERTY_MIRROR_SOURCE_TOKEN", tok);
     }

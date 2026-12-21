@@ -1,6 +1,6 @@
 //! Zero-gap live mirror engine: single-daemon lease, bootstrap (listen-before-export
 //! with overlap drain), fail-closed resume (`Last-Event-ID` and `welcomeback`),
-//! quiet-baseline recovery, indefinite auto-reconnect with exponential backoff,
+//! quiet-baseline recovery, auto-reconnect with exponential backoff (`attempts`),
 //! and graceful shutdown with sequencer flush.
 //!
 //! Human review: daemon lease, atomic checkpointing, fail-closed continuity,
@@ -8,21 +8,15 @@
 
 mod bootstrap;
 
-use std::time::Duration;
-
 use liberty_assets::{BlobStore, StoreAssetCatalog};
-use liberty_core::{Backoff, Jitter};
 use liberty_store::{DatasetHandle, MirrorConfigRow, MirrorStateRow, MirrorStatus, Store};
 use tokio::sync::watch;
 
 use super::assets::MirrorAssetSyncer;
+use super::attempts::Attempts;
 use super::client::SourceClient;
 use super::sse::SseReader;
 use super::{MirrorConfig, MirrorError, MirrorRunReport};
-
-const RECONNECT_BACKOFF: Backoff =
-    Backoff::doubling(Duration::from_millis(250), Duration::from_secs(30))
-        .with_jitter(Jitter::Equal);
 
 pub(super) struct MirrorRuntime<B: BlobStore> {
     pub(super) store: Store,
@@ -75,30 +69,36 @@ async fn run_mirror_leased<B: BlobStore>(
 ) -> Result<MirrorRunReport, MirrorError> {
     let runtime = MirrorRuntime::new(store, blobs, ds, config)?;
     let (mut sse, mut allow_overlap) = runtime.initialize().await?;
-    let mut retry = RECONNECT_BACKOFF.retry();
+    let mut attempts = Attempts::of(runtime.config.run_mode);
     loop {
         match runtime
-            .stream_loop(&mut sse, &mut allow_overlap, &mut shutdown, &mut retry)
+            .stream_loop(&mut sse, &mut allow_overlap, &mut shutdown, &mut attempts)
             .await
         {
             Ok(LoopExit::Shutdown | LoopExit::IdleOnce) => {
                 runtime.pause_cleanly().await?;
                 return runtime.final_report().await;
             }
-            Ok(LoopExit::Reconnect) => match runtime.reconnect(&mut shutdown, &mut retry).await {
-                Ok(Some((next_sse, next_overlap))) => {
-                    sse = next_sse;
-                    allow_overlap = next_overlap;
+            Ok(LoopExit::Reconnect) => {
+                match runtime.reconnect(&mut shutdown, &mut attempts).await {
+                    Ok(Some((next_sse, next_overlap))) => {
+                        sse = next_sse;
+                        allow_overlap = next_overlap;
+                    }
+                    Ok(None) => {
+                        runtime.pause_cleanly().await?;
+                        return runtime.final_report().await;
+                    }
+                    Err(MirrorError::GaveUp) => {
+                        runtime.pause_with_error().await?;
+                        return Err(MirrorError::GaveUp);
+                    }
+                    Err(err) => {
+                        runtime.record_failure(&err).await;
+                        return Err(err);
+                    }
                 }
-                Ok(None) => {
-                    runtime.pause_cleanly().await?;
-                    return runtime.final_report().await;
-                }
-                Err(err) => {
-                    runtime.record_failure(&err).await;
-                    return Err(err);
-                }
-            },
+            }
             Err(err) => {
                 runtime.record_failure(&err).await;
                 return Err(err);
@@ -206,6 +206,19 @@ impl<B: BlobStore> MirrorRuntime<B> {
     }
 
     async fn pause_cleanly(&self) -> Result<(), MirrorError> {
+        self.pause(|_| None).await
+    }
+
+    /// Pauses with the last error still shown: the next run goes on from
+    /// the committed cursor.
+    async fn pause_with_error(&self) -> Result<(), MirrorError> {
+        self.pause(|row| row.last_error.as_deref()).await
+    }
+
+    async fn pause(
+        &self,
+        last_error: impl FnOnce(&MirrorStateRow) -> Option<&str>,
+    ) -> Result<(), MirrorError> {
         self.store.flush_sequencer(&self.ds).await?;
         if let Some(row) = self.store.mirror_state(&self.ds).await?
             && !matches!(
@@ -214,7 +227,7 @@ impl<B: BlobStore> MirrorRuntime<B> {
             )
         {
             self.store
-                .set_mirror_status(&self.ds, MirrorStatus::Paused, None)
+                .set_mirror_status(&self.ds, MirrorStatus::Paused, last_error(&row))
                 .await?;
         }
         Ok(())
@@ -234,6 +247,20 @@ impl<B: BlobStore> MirrorRuntime<B> {
             .await
         {
             tracing::error!(dataset = %self.ds.scope, %store_err, "failed to persist mirror failure state");
+        }
+    }
+
+    /// Logs a fault that is tried again and shows it as `last_error`, so a
+    /// replica that keeps failing does not look healthy; the next applied
+    /// transaction clears it. Best effort: the fault may be the database's.
+    pub(super) async fn note_transient(&self, err: &MirrorError) {
+        tracing::warn!(dataset = %self.ds.scope, %err, "transient mirror error; reconnecting");
+        if let Err(store_err) = self
+            .store
+            .set_mirror_status(&self.ds, MirrorStatus::Streaming, Some(err.safe_category()))
+            .await
+        {
+            tracing::debug!(dataset = %self.ds.scope, %store_err, "transient mirror error not recorded");
         }
     }
 

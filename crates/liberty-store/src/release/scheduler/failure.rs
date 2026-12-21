@@ -9,7 +9,7 @@ use liberty_mutate::{ArrayKeys, MutationErrorKind};
 use liberty_value::{Array, Object, Value};
 
 use super::claim::ClaimedSchedule;
-use super::worker::derived_scheduler_txn_id;
+use super::txn_id::derived_txn_id;
 use crate::documents::ReadAccess;
 use crate::error::StoreError;
 use crate::release::schedule::{ScheduleOp, attempts_i32, delete_schedule_if_rev};
@@ -78,7 +78,7 @@ async fn record_and_park(
     job: &ClaimedSchedule,
     message: &str,
 ) -> Result<RecordErrorOutcome, StoreError> {
-    let err_txn = derived_scheduler_txn_id("sched-err", &job.release_id, &job.release_rev)?;
+    let err_txn = derived_txn_id("sched-err", &job.release_id, &job.release_rev)?;
     let park_op = ScheduleOp::Park {
         release_id: job.release_id.clone(),
         expected_rev: job.release_rev.clone(),

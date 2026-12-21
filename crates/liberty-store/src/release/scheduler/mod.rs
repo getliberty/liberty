@@ -7,10 +7,12 @@
 //! - `worker`: bounded claim-and-publish tick and background polling loop.
 //! - `failure`: atomic terminal failure handling (`error.message` +
 //!   `ScheduleOp::Park` in one commit transaction).
+//! - `txn_id`: the idempotent transaction ids of both.
 
 mod claim;
 mod failure;
 mod port;
+mod txn_id;
 mod worker;
 
 pub use port::{

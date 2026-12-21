@@ -8,7 +8,6 @@ use liberty_core::{AclMode, DatasetName, DatasetScope, ProjectId, ReleaseId, Rev
 
 use crate::catalog::DatasetHandle;
 use crate::error::StoreError;
-use crate::release::schedule::attempts_i32;
 
 /// One due scheduled-release job claimed via `FOR UPDATE SKIP LOCKED`.
 #[derive(Debug, Clone)]
@@ -32,12 +31,12 @@ struct ClaimRow {
 }
 
 /// Claims up to `limit` due, unclaimed (or expired-lease) release schedule rows
-/// whose `attempts < max_attempts`, using `FOR UPDATE OF rs SKIP LOCKED`.
+/// using `FOR UPDATE OF rs SKIP LOCKED`. A row that does not decode is logged
+/// and left to its lease: it never holds up the rest of the batch.
 pub(super) async fn claim_due(
     pool: &CommitPool,
     now: Timestamp,
     claim_ttl: Duration,
-    max_attempts: u32,
     limit: u32,
 ) -> Result<Vec<ClaimedSchedule>, StoreError> {
     let now_dt = now.to_offset_date_time();
@@ -46,7 +45,6 @@ pub(super) async fn claim_due(
         StoreError::Invariant("claim_ttl exceeds time::Duration range")
     })?;
     let claimed_until = now_dt + ttl;
-    let max_attempts_i32 = attempts_i32(max_attempts)?;
     let limit_i64 = i64::from(limit);
 
     let rows = pool
@@ -55,7 +53,6 @@ pub(super) async fn claim_due(
                 "src/release/claim_due.sql",
                 now_dt,
                 claimed_until,
-                max_attempts_i32,
                 limit_i64,
             )
             .fetch_all(&mut *conn)
@@ -65,7 +62,7 @@ pub(super) async fn claim_due(
 
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        out.push(decode_claimed_schedule(ClaimRow {
+        let schedule = decode_claimed_schedule(ClaimRow {
             dataset_id: row.dataset_id,
             project_id: row.project_id,
             dataset_name: row.dataset_name,
@@ -74,7 +71,11 @@ pub(super) async fn claim_due(
             scheduled_by: row.scheduled_by,
             release_rev: row.release_rev,
             attempts: row.attempts,
-        })?);
+        });
+        match schedule {
+            Ok(schedule) => out.push(schedule),
+            Err(error) => tracing::error!(%error, "a due release schedule could not be read"),
+        }
     }
     Ok(out)
 }
@@ -131,4 +132,27 @@ fn decode_claimed_schedule(row: ClaimRow) -> Result<ClaimedSchedule, StoreError>
         release_rev,
         attempts,
     })
+}
+
+/// Gives back the attempt a claim of `job` spent, when it ended for a reason
+/// that is not the release's own (the store failed, the dataset refuses
+/// commits). The lease stays, so the retry waits for it to expire instead of
+/// taking a place in every batch until then.
+pub(super) async fn refund_attempt(
+    pool: &CommitPool,
+    job: &ClaimedSchedule,
+) -> Result<(), StoreError> {
+    let mut conn = pool.acquire().await?;
+    sqlx::query!(
+        "UPDATE public.release_schedules
+            SET attempts = GREATEST(attempts - 1, 0)
+          WHERE dataset_id = $1 AND release_id = $2 AND release_rev = $3",
+        job.dataset.id,
+        job.release_id.as_str(),
+        job.release_rev.as_str(),
+    )
+    .execute(&mut *conn)
+    .await?;
+    conn.keep();
+    Ok(())
 }

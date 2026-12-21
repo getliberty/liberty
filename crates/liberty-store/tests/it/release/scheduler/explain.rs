@@ -86,7 +86,6 @@ async fn release_view_and_claim_due_use_expected_indexes(
              JOIN public.live_datasets d ON d.dataset_id = rs.dataset_id
             WHERE rs.publish_at <= now()
               AND (rs.claimed_until IS NULL OR rs.claimed_until <= now())
-              AND rs.attempts < 5
             ORDER BY rs.publish_at, rs.dataset_id, rs.release_id
             LIMIT 32
             FOR UPDATE OF rs SKIP LOCKED",

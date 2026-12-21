@@ -4,15 +4,13 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use liberty_core::{
-    ApiVersion, Clock as _, EvaluationMemory, KeyColumnBounds, ReleaseId, ReleaseLimits, Rev,
-    Timestamp, TransactionId,
-};
+use liberty_core::{ApiVersion, Clock as _, EvaluationMemory, ReleaseLimits, Timestamp};
 use liberty_mutate::{ArrayKeys, ReleaseAction, ReleaseError};
 
-use super::claim::{ClaimedSchedule, claim_due};
+use super::claim::{ClaimedSchedule, claim_due, refund_attempt};
 use super::failure::{RecordErrorOutcome, fail_terminal};
 use super::port::{PublishAuthorization, ReleaseSchedulerReport, ScheduledPublishAuthorizer};
+use super::txn_id::derived_txn_id;
 use crate::clock::{SystemClock, poll_until_shutdown};
 use crate::documents::ReadAccess;
 use crate::error::StoreError;
@@ -33,6 +31,9 @@ enum JobOutcome {
 /// re-checks `scheduled_by` grants through `authorizer`, publishes each release
 /// through `Store::commit` with a deterministic idempotent transaction id, and
 /// records `error.message` on terminal failures.
+///
+/// Every claimed job runs: one the store fails gives its attempt back, and
+/// the first such error is returned once the batch is done.
 pub async fn run_release_scheduler_once(
     store: &Store,
     limits: ReleaseLimits,
@@ -40,14 +41,7 @@ pub async fn run_release_scheduler_once(
     now: Timestamp,
 ) -> Result<ReleaseSchedulerReport, StoreError> {
     let batch_limit = limits.claim_batch_limit;
-    let jobs = claim_due(
-        &store.writer.write_pool,
-        now,
-        limits.claim_ttl,
-        limits.max_attempts,
-        batch_limit,
-    )
-    .await?;
+    let jobs = claim_due(&store.writer.write_pool, now, limits.claim_ttl, batch_limit).await?;
     let claimed = jobs.len();
     let mut report = ReleaseSchedulerReport {
         claimed: u64::try_from(claimed).map_err(|error| {
@@ -57,14 +51,25 @@ pub async fn run_release_scheduler_once(
         has_more: claimed >= batch_limit as usize,
         ..ReleaseSchedulerReport::default()
     };
+    let mut failed = None;
     for job in jobs {
-        match process_job(store, limits, authorizer, &job).await? {
-            JobOutcome::Published => report.published += 1,
-            JobOutcome::Failed => report.failed += 1,
-            JobOutcome::Cleaned => report.cleaned += 1,
+        match process_job(store, limits, authorizer, &job).await {
+            Ok(JobOutcome::Published) => report.published += 1,
+            Ok(JobOutcome::Failed) => report.failed += 1,
+            Ok(JobOutcome::Cleaned) => report.cleaned += 1,
+            Err(error) => {
+                tracing::error!(
+                    dataset = job.dataset.id,
+                    release = %job.release_id,
+                    %error,
+                    "scheduled release could not be processed; it is tried again"
+                );
+                refund(store, &job).await;
+                failed.get_or_insert(error);
+            }
         }
     }
-    Ok(report)
+    failed.map_or(Ok(report), Err)
 }
 
 /// Runs the scheduled content release publisher until `shutdown` completes.
@@ -90,15 +95,46 @@ pub async fn run_release_scheduler(
     .await
 }
 
+/// Best effort: a refund that fails too leaves the attempt spent, and the
+/// schedule still ends in a recorded error rather than nowhere.
+async fn refund(store: &Store, job: &ClaimedSchedule) {
+    if let Err(error) = refund_attempt(&store.writer.write_pool, job).await {
+        tracing::warn!(
+            dataset = job.dataset.id,
+            release = %job.release_id,
+            %error,
+            "a scheduled release's attempt could not be given back"
+        );
+    }
+}
+
 async fn process_job(
     store: &Store,
     limits: ReleaseLimits,
     authorizer: &dyn ScheduledPublishAuthorizer,
     job: &ClaimedSchedule,
 ) -> Result<JobOutcome, StoreError> {
+    if job.attempts > limits.max_attempts {
+        // Its worker died before it could record why.
+        let message = format!(
+            "The scheduled publish did not finish in {} attempts.",
+            limits.max_attempts
+        );
+        return Ok(terminal_outcome(
+            fail_terminal(store, limits, job, &message).await?,
+        ));
+    }
     match authorize_job(store, limits, authorizer, job).await? {
         Ok(grants) => commit_scheduled_publish(store, limits, job, grants).await,
         Err(outcome) => Ok(outcome),
+    }
+}
+
+/// How a job whose failure was to be recorded ended.
+fn terminal_outcome(recorded: RecordErrorOutcome) -> JobOutcome {
+    match recorded {
+        RecordErrorOutcome::Stale => JobOutcome::Cleaned,
+        RecordErrorOutcome::Recorded | RecordErrorOutcome::TransientFailure => JobOutcome::Failed,
     }
 }
 
@@ -125,11 +161,7 @@ async fn authorize_job(
                 "scheduled release publish denied by runtime grant check; failing terminally"
             );
             let outcome = fail_terminal(store, limits, job, &reason).await?;
-            Ok(Err(if outcome == RecordErrorOutcome::Stale {
-                JobOutcome::Cleaned
-            } else {
-                JobOutcome::Failed
-            }))
+            Ok(Err(terminal_outcome(outcome)))
         }
         Err(error) => {
             tracing::warn!(
@@ -180,6 +212,17 @@ async fn commit_scheduled_publish(
             .await?;
             Ok(JobOutcome::Cleaned)
         }
+        Err(error @ CommitError::SequencingHalted) => {
+            // The dataset refuses every commit until an operator repairs it.
+            tracing::warn!(
+                dataset = job.dataset.id,
+                release = %job.release_id,
+                %error,
+                "scheduled release waits for its dataset"
+            );
+            refund(store, job).await;
+            Ok(JobOutcome::Failed)
+        }
         Err(error) => {
             let terminal = !is_retryable(&error) || job.attempts >= limits.max_attempts;
             tracing::warn!(
@@ -205,7 +248,7 @@ fn build_publish_request(
     job: &ClaimedSchedule,
     write_grants: WriteGrants,
 ) -> Result<CommitRequest, StoreError> {
-    let txn = derived_scheduler_txn_id("sched", &job.release_id, &job.release_rev)?;
+    let txn = derived_txn_id("sched", &job.release_id, &job.release_rev)?;
     Ok(CommitRequest {
         txn,
         author: Author::new(&job.scheduled_by),
@@ -240,45 +283,4 @@ fn is_retryable(error: &CommitError) -> bool {
         error,
         CommitError::Conflict | CommitError::OutcomeUnknown | CommitError::Store(_)
     )
-}
-
-/// Derives a deterministic, idempotent [`TransactionId`] from
-/// `(prefix, release_id, release_rev)` so retrying a scheduled publish
-/// (`"sched"`) or terminal error patch (`"sched-err"`) after a crash hits
-/// `TransactionExists` instead of re-applying or falsely detecting drift.
-///
-/// When the literal `<prefix>:<release>:<rev>` exceeds
-/// [`KeyColumnBounds::MAX_TRANSACTION_ID_BYTES`], falls back to a 128-bit
-/// two-seed FNV-1a digest (collision-resistant for bounded internal
-/// idempotency keys without introducing a new store dependency).
-pub(super) fn derived_scheduler_txn_id(
-    prefix: &str,
-    release: &ReleaseId,
-    rev: &Rev,
-) -> Result<TransactionId, StoreError> {
-    let candidate = format!("{prefix}:{release}:{rev}");
-    let text = if candidate.len() <= KeyColumnBounds::MAX_TRANSACTION_ID_BYTES {
-        candidate
-    } else {
-        let (h1, h2) = fnv1a_128(release.as_str(), rev.as_str());
-        format!("{prefix}:{h1:016x}{h2:016x}")
-    };
-    text.parse().map_err(|error| {
-        tracing::error!(%error, "derived scheduler transaction id failed validation");
-        StoreError::Invariant("derived scheduler transaction id failed validation")
-    })
-}
-
-fn fnv1a_128(a: &str, b: &str) -> (u64, u64) {
-    const OFFSET_1: u64 = 0xcbf2_9ce4_8422_2325;
-    const OFFSET_2: u64 = 0x8422_2325_cbf2_9ce4;
-    const PRIME: u64 = 0x0100_0000_01b3;
-    let hash = |mut h: u64, sep: u8| {
-        for byte in a.as_bytes().iter().chain(&[sep]).chain(b.as_bytes()) {
-            h ^= u64::from(*byte);
-            h = h.wrapping_mul(PRIME);
-        }
-        h
-    };
-    (hash(OFFSET_1, 0), hash(OFFSET_2, 0xff))
 }

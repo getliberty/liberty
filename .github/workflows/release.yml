@@ -176,3 +176,23 @@ jobs:
           subject-name: ${{ steps.image.outputs.name }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+      - name: Show the published image and version check
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Missing or invalid published image digest"
+            exit 1
+          fi
+          {
+            printf '## Liberty %s on GHCR\n\n' "${GITHUB_REF_NAME#v}"
+            printf 'Linux amd64 and arm64. Copy the first line into `.env` for Compose.\n\n'
+            printf '```sh\nLIBERTY_IMAGE=%s@%s\n' "$IMAGE" "$DIGEST"
+            cat <<'COMMANDS'
+          docker pull "$LIBERTY_IMAGE"
+          docker run --rm --network none "$LIBERTY_IMAGE" --version
+          ```
+          COMMANDS
+          } >> "$GITHUB_STEP_SUMMARY"

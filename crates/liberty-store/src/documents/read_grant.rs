@@ -144,8 +144,8 @@ impl ReadGrant {
     /// [`ANONYMOUS_IDENTITY`] when anonymous, never `null`, so
     /// `author._ref == $identity` never matches a missing or `null` author;
     /// `sanity::projectId()` and `sanity::dataset()` read `caller.sanity`.
-    /// The clock is never read (`CompiledGrants::compile` refuses `now()`;
-    /// decision `2026-12-18-one-evaluation-context`). Human review: auth.
+    /// The clock is never read (`CompiledGrants::compile` refuses `now()`).
+    /// Human review: auth.
     pub fn eval_context(caller: &Caller) -> EvalContext {
         let bound = caller.identity.as_deref().unwrap_or(ANONYMOUS_IDENTITY);
         let params = Params::from_iter([("identity".to_owned(), bound.into())]);
@@ -274,6 +274,7 @@ fn constraint_may_allow_id(constraint: &Constraint, id: &str) -> bool {
         Constraint::Or(parts) => parts.iter().any(|part| constraint_may_allow_id(part, id)),
         Constraint::TypeIn(_)
         | Constraint::Defined(_)
+        | Constraint::References(_)
         | Constraint::Compare { .. }
         | Constraint::Not(_) => true,
     }

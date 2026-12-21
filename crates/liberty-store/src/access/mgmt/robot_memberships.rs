@@ -19,25 +19,15 @@ pub enum RobotResourceKind {
     Organization,
 }
 
-impl RobotResourceKind {
-    /// The database text spelling.
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Project => "project",
-            Self::Organization => "organization",
-        }
-    }
+column_text!(RobotResourceKind: Project = "project", Organization = "organization");
 
+impl RobotResourceKind {
     pub(super) fn parse(column: &'static str, raw: &str) -> Result<Self, StoreError> {
-        match raw {
-            "project" => Ok(Self::Project),
-            "organization" => Ok(Self::Organization),
-            _ => Err(StoreError::InvalidStoredValue {
-                column,
-                value: raw.to_owned(),
-                reason: "expected 'project' or 'organization'".to_owned(),
-            }),
-        }
+        Self::from_text(raw).ok_or_else(|| StoreError::InvalidStoredValue {
+            column,
+            value: raw.to_owned(),
+            reason: "expected 'project' or 'organization'".to_owned(),
+        })
     }
 }
 

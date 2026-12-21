@@ -61,16 +61,7 @@ pub enum StoredEmbeddingsStatus {
     Updating,
 }
 
-impl StoredEmbeddingsStatus {
-    /// The database spelling.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Disabled => "disabled",
-            Self::Ready => "ready",
-            Self::Updating => "updating",
-        }
-    }
-}
+column_text!(StoredEmbeddingsStatus: Disabled = "disabled", Ready = "ready", Updating = "updating");
 
 impl fmt::Display for StoredEmbeddingsStatus {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -87,12 +78,7 @@ impl FromStr for StoredEmbeddingsStatus {
     type Err = StoredEmbeddingsStatusError;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
-        match text {
-            "disabled" => Ok(Self::Disabled),
-            "ready" => Ok(Self::Ready),
-            "updating" => Ok(Self::Updating),
-            other => Err(StoredEmbeddingsStatusError(other.to_owned())),
-        }
+        Self::from_text(text).ok_or_else(|| StoredEmbeddingsStatusError(text.to_owned()))
     }
 }
 

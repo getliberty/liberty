@@ -28,7 +28,6 @@ use liberty_groq::{Container, Key, Object, Value};
 use serde::de::{self, DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
 
 use super::keys::key;
-use super::present::invalid;
 use crate::error::{ScanLimitKind, StoreError};
 
 /// What a document being parsed may still take of the scan share: `left`
@@ -82,9 +81,9 @@ pub(crate) fn parse_body(
             kind: ScanLimitKind::Bytes,
             limit: room.limit,
         }),
-        Err(error) => Err(invalid(
+        Err(error) => Err(StoreError::invalid_document(
             stored_id,
-            &format!("stored body does not parse: {error}"),
+            format!("stored body does not parse: {error}"),
         )),
     }
 }

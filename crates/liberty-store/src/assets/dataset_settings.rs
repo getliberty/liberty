@@ -19,15 +19,7 @@ pub enum AssetAccess {
     Private,
 }
 
-impl AssetAccess {
-    /// The database spelling.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Public => "public",
-            Self::Private => "private",
-        }
-    }
-}
+column_text!(AssetAccess: Public = "public", Private = "private");
 
 impl fmt::Display for AssetAccess {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -44,11 +36,7 @@ impl FromStr for AssetAccess {
     type Err = AssetAccessError;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
-        match text {
-            "public" => Ok(Self::Public),
-            "private" => Ok(Self::Private),
-            other => Err(AssetAccessError(other.to_owned())),
-        }
+        Self::from_text(text).ok_or_else(|| AssetAccessError(text.to_owned()))
     }
 }
 

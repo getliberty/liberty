@@ -20,25 +20,15 @@ pub enum PrincipalKind {
     Robot,
 }
 
-impl PrincipalKind {
-    /// The database text spelling (`user` or `robot`).
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::User => "user",
-            Self::Robot => "robot",
-        }
-    }
+column_text!(PrincipalKind: User = "user", Robot = "robot");
 
+impl PrincipalKind {
     fn parse(raw: &str) -> Result<Self, StoreError> {
-        match raw {
-            "user" => Ok(Self::User),
-            "robot" => Ok(Self::Robot),
-            _ => Err(StoreError::InvalidStoredValue {
-                column: "instance_admins.principal_kind",
-                value: raw.to_owned(),
-                reason: "expected 'user' or 'robot'".to_owned(),
-            }),
-        }
+        Self::from_text(raw).ok_or_else(|| StoreError::InvalidStoredValue {
+            column: "instance_admins.principal_kind",
+            value: raw.to_owned(),
+            reason: "expected 'user' or 'robot'".to_owned(),
+        })
     }
 }
 

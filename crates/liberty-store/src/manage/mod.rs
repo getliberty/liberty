@@ -6,10 +6,6 @@
 //! GraphQL APIs, webhooks (network allowlist and key registry), the audit
 //! log (`audit`), and savepoint-guarded writes (`savepoint`).
 
-// `column_text!` is declared first, so every module below sees it.
-#[macro_use]
-mod column_text;
-
 mod audit;
 mod cors;
 mod datasets;

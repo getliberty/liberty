@@ -1,14 +1,14 @@
 //! Bounded, grant-filtered scan of incoming references across authorized
 //! datasets (`scan.sql`, `count.sql`). Human review: access.
 
-use liberty_core::{DocumentId, ProjectId, RequestLimits};
+use liberty_core::{ProjectId, RequestLimits};
 use liberty_value::Value;
 
 use super::model::{IncomingReference, IncomingReferencesRequest, IncomingReferencesResult};
 use super::paths::{
     MAX_PATHS_PER_DOCUMENT, MAX_TOTAL_REFERENCE_PATHS, ReferenceTarget, extract_reference_paths,
 };
-use crate::catalog::DatasetHandle;
+use crate::catalog::{DatasetHandle, decode};
 use crate::documents::ReadAccess;
 use crate::error::StoreError;
 use crate::pool::TrackedPool;
@@ -233,7 +233,7 @@ fn process_row(
     };
     *total_count = total_count.saturating_add(1);
     if want_item {
-        let document_id = parse_doc_id(row.id)?;
+        let document_id = decode("documents.id", row.id)?;
         references.push(IncomingReference {
             project_id: ctx.source.scope.project.clone(),
             dataset_name: ctx.source.scope.dataset.clone(),
@@ -280,16 +280,6 @@ fn require_body<'a>(row: &'a RefRow, reason: &str) -> Result<&'a str, StoreError
             value: row.id.clone(),
             reason: reason.to_owned(),
         })
-}
-
-fn parse_doc_id(id: String) -> Result<DocumentId, StoreError> {
-    id.parse().map_err(
-        |error: liberty_core::DocumentIdError| StoreError::InvalidStoredValue {
-            column: "documents.id",
-            value: id,
-            reason: error.to_string(),
-        },
-    )
 }
 
 #[cfg(test)]

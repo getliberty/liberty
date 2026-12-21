@@ -32,23 +32,17 @@ impl Shape {
         }
         let id = stored_id
             .parse::<DocumentId>()
-            .map_err(|error| invalid(stored_id, &error.to_string()))?;
+            .map_err(|error| StoreError::invalid_document(stored_id, error.to_string()))?;
         let Value::Object(mut attributes) = doc else {
-            return Err(invalid(stored_id, "the body is not an object"));
+            return Err(StoreError::invalid_document(
+                stored_id,
+                "the body is not an object",
+            ));
         };
         let object = Arc::make_mut(&mut attributes);
         object.insert(shared(ID), Value::string(id.base()));
         object.insert(shared(ORIGINAL_ID), Value::string(stored_id));
         Ok(Value::Object(attributes))
-    }
-}
-
-/// The error for the stored document `id` whose body is not what it must
-/// be.
-pub(super) fn invalid(id: &str, reason: &str) -> StoreError {
-    StoreError::InvalidDocument {
-        id: id.to_owned(),
-        reason: reason.to_owned(),
     }
 }
 

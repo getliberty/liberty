@@ -52,6 +52,7 @@ const ALLOWED: &[(&str, Kind)] = &[
     // Agent worktrees and working notes (gitignored).
     (".claude", Kind::Dir),
     (".superpowers", Kind::Dir),
+    (".impeccable", Kind::Dir),
     // Oracle credentials for `cargo xtask oracle record` (gitignored).
     (".secrets", Kind::Dir),
     // Written by macOS Finder.

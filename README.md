@@ -13,7 +13,7 @@ Choose where you store documents, assets and backups. Separate staging and
 production without per-dataset fees. Liberty charges no bandwidth fees.
 Your provider’s compute, storage and network rates still apply.
 
-[Try it](#try-it-locally) · [Console](apps/console/README.md) · [Benchmarks](docs/benchmarks.md) · [Deploy](deploy/compose/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](docs/CHANGELOG.md) · [Contributing](.github/CONTRIBUTING.md)
+[Website](https://getliberty.io) · [Docs](https://getliberty.io/docs) · [Try it](#try-it-locally) · [Console](apps/console/README.md) · [Benchmarks](docs/benchmarks.md) · [Deploy](deploy/compose/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](docs/CHANGELOG.md) · [Contributing](.github/CONTRIBUTING.md)
 
 **Early release (0.x).** Tested against Sanity’s unmodified upstream suites. Check the
 operations your application relies on before moving production data. For

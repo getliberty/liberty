@@ -5,9 +5,18 @@ minor version may contain breaking changes. Each entry lists those first.
 
 ## Unreleased
 
+## 0.1.1 (2026-12-22)
+
 - Run Liberty [without cloning the repository](../deploy/compose/README.md): one Compose file for a
   server, with optional automatic HTTPS and metrics, and a template for Coolify. Uploads can stay in
   a Docker volume, so an S3 bucket is now optional.
+- The image contains the [Console](../deploy/compose/README.md#create-your-first-project), so you can
+  manage projects, members, tokens and CORS origins in the browser without building it. `liberty console`
+  serves the app and its API on one address.
+- Create the first administrator from the environment with `LIBERTY_ADMIN_EMAIL` and
+  `LIBERTY_ADMIN_PASSWORD`.
+- `liberty console` and `liberty mcp` can listen beyond loopback when `--trusted-proxies` names the proxy
+  in front of them.
 - The local demo starts from the released image. Its Compose project is now called `liberty-demo`.
 
 ## 0.1.0 (2026-12-22)

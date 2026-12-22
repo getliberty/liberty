@@ -3,7 +3,7 @@
   "info": {
     "title": "Liberty Console",
     "version": "1",
-    "x-liberty-version": "0.1.0"
+    "x-liberty-version": "0.1.1"
   },
   "paths": {
     "/console/api/v1/commands/groq.explain": {

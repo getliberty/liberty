@@ -60,7 +60,7 @@ jobs:
         with:
           tool: cargo-nextest@0.9.152,cargo-deny@0.22.2,cargo-shear@1.14.1,typos@1.53.0
       # Only the compiled tools: the suites are 5 GB and download in a minute.
-      - if: matrix.stage == 'lint'
+      - if: matrix.stage != 'conformance'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: tools
         with:
@@ -68,8 +68,8 @@ jobs:
           key: tools-${{ hashFiles('.config/tools.toml', 'Cargo.lock') }}
           restore-keys: tools-
       - run: cargo xtask fetch ${{ matrix.suites }}
-      # The pins of .config/tools.toml into vendor/.tools: tidy's jscpd.
-      - if: matrix.stage == 'lint'
+      # The pins of .config/tools.toml into vendor/.tools: jscpd, for tidy and its tests.
+      - if: matrix.stage != 'conformance'
         run: cargo xtask setup --tools
       # Saved here, not at the end of the job, so a failing test does not discard it.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4

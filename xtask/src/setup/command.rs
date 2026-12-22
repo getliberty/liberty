@@ -134,26 +134,21 @@ fn tools(root: &Utf8Path, vendor: &Utf8Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `@sanity/client`: both suites with the pnpm of the Studio step (research:
-/// the client's lockfile installs with it), the integration suite built (its
-/// config runs against `dist/`).
-fn client_suites(ctx: &RunContext, vendor: &Utf8Path) -> anyhow::Result<()> {
-    for id in [ClientUnit.id(), ClientIntegration.id()] {
+/// The dependencies of the upstream suites whose cases only their own test
+/// runner can list, all with the pnpm the Studio checkout names (the client's
+/// lockfile installs with it). Shared with `cargo xtask fetch`.
+pub(crate) fn suite_dependencies(ctx: &RunContext, vendor: &Utf8Path) -> anyhow::Result<()> {
+    report(
+        "pnpm (vendor/.tools)",
+        node::ensure_pnpm(vendor, &ctx.checkout(StudioE2e.id())?)?,
+    )?;
+    for id in [StudioE2e.id(), ClientUnit.id(), ClientIntegration.id()] {
         report(
             &format!("{id} dependencies (pnpm install)"),
             node::ensure_dependencies(vendor, &ctx.checkout(id)?)?,
         )?;
     }
-    let integration = ClientIntegration.id();
-    report(
-        &format!("{integration} package build (pnpm run build)"),
-        node::ensure_package_build(
-            vendor,
-            &ctx.checkout(integration)?,
-            integration,
-            ctx.pin(integration)?.rev.as_str(),
-        )?,
-    )
+    Ok(())
 }
 
 pub fn run(args: Args) -> anyhow::Result<()> {
@@ -180,14 +175,7 @@ pub fn run(args: Args) -> anyhow::Result<()> {
     let ctx = RunContext::new(root)?;
     let checkout = ctx.checkout(StudioE2e.id())?;
     let e2e = checkout.join("e2e");
-    report(
-        "pnpm (vendor/.tools)",
-        node::ensure_pnpm(&vendor, &checkout)?,
-    )?;
-    report(
-        "Studio e2e dependencies (pnpm install)",
-        node::ensure_dependencies(&vendor, &checkout)?,
-    )?;
+    suite_dependencies(&ctx, &vendor)?;
     let rev = ctx.pin(StudioE2e.id())?.rev.to_string();
     report(
         "Studio e2e package build (pnpm run build)",
@@ -199,7 +187,17 @@ pub fn run(args: Args) -> anyhow::Result<()> {
     )?;
     report("Playwright Chromium", node::ensure_chromium(&e2e)?)?;
 
-    client_suites(&ctx, &vendor)?;
+    // The client's integration config runs against `dist/`.
+    let integration = ClientIntegration.id();
+    report(
+        &format!("{integration} package build (pnpm run build)"),
+        node::ensure_package_build(
+            &vendor,
+            &ctx.checkout(integration)?,
+            integration,
+            ctx.pin(integration)?.rev.as_str(),
+        )?,
+    )?;
 
     let ca_dir = intercept_dir()?;
     let had_ca = ca_dir.join(CA_CERT_FILE).is_file();

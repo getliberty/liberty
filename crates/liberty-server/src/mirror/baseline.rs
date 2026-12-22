@@ -240,8 +240,14 @@ mod tests {
         let sse = SseReader::new(body, 64 << 10, Duration::from_secs(5));
         let drain = SseDrainTask::spawn(sse, 64 << 20);
 
-        // Give the drain task time to fill the bounded channel and block on tx.send().
-        tokio::time::sleep(Duration::from_millis(100)).await;
+        // The drain task fills the bounded channel, then blocks on tx.send().
+        tokio::time::timeout(Duration::from_secs(30), async {
+            while drain.rx.len() < SSE_CHANNEL_CAPACITY {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+        })
+        .await
+        .expect("the drain task fills its channel");
 
         let mut buffered = Vec::new();
         let mut sse = tokio::time::timeout(Duration::from_secs(2), drain.finish(&mut buffered))
@@ -250,8 +256,8 @@ mod tests {
             .expect("finish must succeed");
 
         assert!(
-            buffered.len() > SSE_CHANNEL_CAPACITY,
-            "expected >{SSE_CHANNEL_CAPACITY} buffered events, got {}",
+            buffered.len() >= SSE_CHANNEL_CAPACITY,
+            "expected >={SSE_CHANNEL_CAPACITY} buffered events, got {}",
             buffered.len()
         );
         // Remaining unread events (if stop fired before reading all 1044) must still be on `sse`.

@@ -113,7 +113,7 @@ mod tests {
     fn replay_uses_only_unexpected_ids_across_suites_and_stages() {
         let temp = TempDir::new().unwrap();
         let dir = Utf8Path::from_path(temp.path()).unwrap().join("reports");
-        let own = own_suites(None, None);
+        let own = own_suites(None, None, None);
         let suites = ladder(&own);
         let select = || selection(&dir, &suites);
         assert!(select().is_err());

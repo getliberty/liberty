@@ -15,6 +15,7 @@ use camino::Utf8PathBuf;
 
 use crate::report::Stage;
 use crate::tidy::GitRev;
+use crate::verify::Shard;
 use crate::{preflight, process, tidy, workspace};
 
 /// Arguments of `cargo xtask ready`.
@@ -28,6 +29,9 @@ pub struct Args {
     /// `contract`). CI runs the stages in parallel jobs.
     #[arg(long = "stage", value_enum)]
     stages: Vec<Stage>,
+    /// Run only part `N/M` of the unit tests (CI's parallel jobs).
+    #[arg(long, value_name = "N/M")]
+    shard: Option<Shard>,
     /// The integration branch: tidy compares the expectation lists against
     /// it (default: the merge-base with the branch's upstream, else `main`),
     /// and the run fails unless `HEAD` contains its tip.
@@ -43,6 +47,7 @@ pub fn run(
     Args {
         allow_dirty,
         stages,
+        shard,
         base,
         owned,
     }: Args,
@@ -77,6 +82,9 @@ pub fn run(
     }
     for stage in &stages {
         verify.args(["--stage", &stage.name()]);
+    }
+    if let Some(shard) = &shard {
+        verify.args(["--shard", &shard.to_string()]);
     }
     if let Some(base) = &base {
         verify.args(["--base", base.as_str()]);

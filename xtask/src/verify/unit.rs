@@ -3,6 +3,8 @@
 //! no configuration can turn a failure into a flaky pass.
 
 use std::collections::BTreeMap;
+use std::fmt;
+use std::str::FromStr;
 use std::time::{Duration, Instant};
 
 use anyhow::Context as _;
@@ -32,6 +34,32 @@ const NEXTEST_CONFIG: &str = ".config/nextest.toml";
 /// drop tests uncounted. Shared by the run and the ignored-test list.
 const SELECTION: &[&str] = &["--profile", CI_PROFILE, "--ignore-default-filter"];
 
+/// Part `N` of `M` of the workspace's tests, written `N/M`: every test is in
+/// exactly one of the `M` parts, so CI can run them on `M` machines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Shard {
+    part: u32,
+    of: u32,
+}
+
+impl FromStr for Shard {
+    type Err = anyhow::Error;
+
+    fn from_str(text: &str) -> anyhow::Result<Self> {
+        text.split_once('/')
+            .and_then(|(part, of)| Some((part.parse().ok()?, of.parse().ok()?)))
+            .filter(|(part, of)| (1..=*of).contains(part))
+            .map(|(part, of)| Self { part, of })
+            .with_context(|| format!("`{text}` is not a shard such as `1/3`"))
+    }
+}
+
+impl fmt::Display for Shard {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}/{}", self.part, self.of)
+    }
+}
+
 /// `cargo nextest run`: every selected test once, never retried.
 fn run_args(scope: Option<&Scope>) -> Vec<&str> {
     nextest_args("run", scope, &["--retries", "0"])
@@ -59,6 +87,22 @@ fn nextest_args<'a>(
 pub(super) struct Unit {
     /// `verify --affected`: test only these crates.
     pub(super) scope: Option<Scope>,
+    /// `verify --shard`: test only this part.
+    pub(super) shard: Option<Shard>,
+}
+
+impl Unit {
+    /// `args`, limited to the shard.
+    fn sharded(&self, args: Vec<&str>) -> Vec<String> {
+        let partition = self
+            .shard
+            .as_ref()
+            .map(|s| format!("--partition=slice:{s}"));
+        args.into_iter()
+            .map(str::to_owned)
+            .chain(partition)
+            .collect()
+    }
 }
 
 impl Suite for Unit {
@@ -104,8 +148,12 @@ impl Suite for Unit {
         let mut env = vec![("DATABASE_URL", database_url.as_str())];
         env.extend(suite.iter().map(|(name, path)| (*name, path.as_str())));
         env.extend(s3.iter().map(|(name, value)| (*name, value.as_str())));
+        let run = self.sharded(run_args(self.scope.as_ref()));
+        let run: Vec<_> = run.iter().map(String::as_str).collect();
+        let list = self.sharded(list_args(self.scope.as_ref()));
+        let list: Vec<_> = list.iter().map(String::as_str).collect();
         let started = Instant::now();
-        let output = cargo_with_env(root, &run_args(self.scope.as_ref()), &env)?;
+        let output = cargo_with_env(root, &run, &env)?;
         let elapsed = started.elapsed();
         let (mut results, mut timings) = if report.exists() {
             let xml =
@@ -125,7 +173,7 @@ impl Suite for Unit {
         }
         let run = SuiteRun {
             results,
-            ignored: ignored_tests(root, self.scope.as_ref())?,
+            ignored: ignored_tests(root, &list)?,
             refused_hosts: Vec::new(),
             timings,
         };
@@ -185,8 +233,8 @@ fn junit_path(config: &str) -> anyhow::Result<Utf8PathBuf> {
 }
 
 /// The `#[ignore]`d tests, from `cargo nextest list` over the run's selection.
-fn ignored_tests(root: &Utf8Path, scope: Option<&Scope>) -> anyhow::Result<Vec<String>> {
-    let output = cargo(root, &list_args(scope))?;
+fn ignored_tests(root: &Utf8Path, list: &[&str]) -> anyhow::Result<Vec<String>> {
+    let output = cargo(root, list)?;
     anyhow::ensure!(
         output.status.success(),
         "cargo nextest list failed: {}",
@@ -231,7 +279,26 @@ fn ignored_in_list(json: &[u8]) -> anyhow::Result<Vec<String>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{NEXTEST_CONFIG, SELECTION, ignored_in_list, junit_path, list_args, run_args};
+    use super::{
+        NEXTEST_CONFIG, SELECTION, Shard, Unit, ignored_in_list, junit_path, list_args, run_args,
+    };
+
+    #[test]
+    fn a_shard_limits_both_the_run_and_the_list() {
+        let shard = Some("2/3".parse::<Shard>().unwrap());
+        let unit = Unit { scope: None, shard };
+        for args in [run_args(None), list_args(None)] {
+            let last = unit.sharded(args).pop().unwrap();
+            assert_eq!(last, "--partition=slice:2/3");
+        }
+    }
+
+    #[test]
+    fn a_shard_outside_its_count_is_an_error() {
+        for wrong in ["0/3", "4/3", "1/0", "1", "a/b", ""] {
+            assert!(wrong.parse::<Shard>().is_err(), "{wrong}");
+        }
+    }
 
     #[test]
     fn nextest_runs_without_retries() {

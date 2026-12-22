@@ -25,7 +25,7 @@ jobs:
   # The stages of `cargo xtask ready`, each on a machine of its own: they run at
   # the same time, and together they do not fit on one runner's disk.
   ready:
-    name: ${{ matrix.stage }}
+    name: ${{ matrix.stage }}${{ matrix.shard && format(' {0}', matrix.shard) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -34,6 +34,13 @@ jobs:
         include:
           - stage: lint # tidy lists the cases of every suite
           - stage: unit
+            shard: 1/3
+            suites: groq-suite image-url
+          - stage: unit
+            shard: 2/3
+            suites: groq-suite image-url
+          - stage: unit
+            shard: 3/3
             suites: groq-suite image-url
           - stage: conformance
             also: --stage contract
@@ -47,9 +54,9 @@ jobs:
       - run: rustup toolchain install # the toolchain of rust-toolchain.toml
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
-          key: ${{ matrix.stage }}
+          shared-key: ${{ matrix.stage }}
           cache-on-failure: true # a failing test keeps the compiled dependencies
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && (!matrix.shard || startsWith(matrix.shard, '1/')) }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
@@ -81,7 +88,7 @@ jobs:
       # settings in deploy/dev/devenv.toml); the test Postgres starts itself (`xtask testdb`).
       - if: matrix.stage != 'lint'
         run: cargo xtask setup --services
-      - run: cargo xtask ready --stage ${{ matrix.stage }} ${{ matrix.also }}
+      - run: cargo xtask ready --stage ${{ matrix.stage }} ${{ matrix.also }} ${{ matrix.shard && format('--shard {0}', matrix.shard) }}
       - if: failure()
         name: Disk space and full failure messages
         run: |

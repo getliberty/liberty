@@ -6,20 +6,25 @@ use std::collections::BTreeSet;
 
 use super::affected::Scope;
 use super::lint::Lint;
-use super::unit::Unit;
+use super::unit::{Shard, Unit};
 use crate::report::{CaseId, CaseResult, Outcome};
 use crate::suites::{self, CliSmoke, Filter, RunContext, StudioRoles, Suite, SuiteRun};
 use crate::tidy::GitRev;
 
 /// The own-code suites: `lint` (whose tidy compares against `base`), `unit`,
 /// and the Liberty-owned CLI and Studio workflows.
-pub(crate) fn own_suites(base: Option<GitRev>, scope: Option<&Scope>) -> [Box<dyn Suite>; 4] {
+pub(crate) fn own_suites(
+    base: Option<GitRev>,
+    scope: Option<&Scope>,
+    shard: Option<Shard>,
+) -> [Box<dyn Suite>; 4] {
     let lint = Lint {
         base,
         scope: scope.cloned(),
     };
     let unit = Unit {
         scope: scope.cloned(),
+        shard,
     };
     [
         Box::new(lint),
@@ -124,7 +129,7 @@ mod tests {
         let groq = crate::suites::find("groq-suite").unwrap();
         let error = crate::suites::pinned(groq, Discovery::AtRun).unwrap_err();
         assert!(error.to_string().contains("only at run time"), "{error}");
-        let own = super::own_suites(None, None);
+        let own = super::own_suites(None, None, None);
         assert_eq!(
             crate::suites::pinned(own[1].as_ref(), Discovery::AtRun).unwrap(),
             None
@@ -133,7 +138,7 @@ mod tests {
 
     #[test]
     fn own_suites_come_first_and_lint_ignores_the_filter() {
-        let own = super::own_suites(None, None);
+        let own = super::own_suites(None, None, None);
         let suites = super::ladder(&own);
         let ids: Vec<_> = suites.iter().map(|s| s.id()).collect();
         assert_eq!(&ids[..4], ["lint", "unit", "cli-smoke", "studio-roles"]);

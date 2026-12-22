@@ -11,6 +11,7 @@
 //!   and the referee's check of an upstream suite's results against its discovered cases.
 //! - `selection`: which stages and cases a `verify` run covers.
 //! - `slots`: the per-repository verify budget.
+//! - `summary`: what a run prints about each stage.
 //! - `unit`: the `unit` suite: the workspace's own tests via `cargo nextest run --profile ci`, one
 //!   case per test from its `JUnit` report.
 
@@ -24,9 +25,11 @@ mod lint;
 mod runner;
 mod selection;
 pub(crate) mod slots;
+mod summary;
 mod unit;
 
 pub use command::{Args, run};
 pub(crate) use runner::own_suites;
 pub use runner::{checked_run, ladder};
 pub(crate) use slots::holders as slot_holders;
+pub use unit::Shard;

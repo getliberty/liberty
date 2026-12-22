@@ -6,11 +6,12 @@ use super::affected;
 use super::ladder::{Selection, climb, run_info};
 use super::selection::{CaseSet, select_stages};
 use super::slots;
+use super::summary::print_summary;
+use super::unit::Shard;
 use super::{ladder, own_suites};
 use crate::expectations::Expectations;
 use crate::report::{
-    RunInfo, Stage, StageReport, SuiteId, bless, reports_dir, slowest, write_coverage,
-    write_reports,
+    RunInfo, Stage, StageReport, SuiteId, bless, reports_dir, write_coverage, write_reports,
 };
 use crate::schema_snapshot::Build;
 use crate::suites::{self, Filter, Jobs, RunContext, Suite};
@@ -42,6 +43,9 @@ pub struct Args {
     /// else `origin/main` or `main`; the run prints which).
     #[arg(long)]
     base: Option<GitRev>,
+    /// Run only part `N/M` of the unit tests (CI's parallel jobs).
+    #[arg(long, value_name = "N/M", conflicts_with_all = ["failed", "bless"])]
+    shard: Option<Shard>,
     /// Keep climbing after a failing stage.
     #[arg(long)]
     keep_going: bool,
@@ -71,10 +75,6 @@ struct Focus {
     affected: bool,
 }
 
-/// How many of a stage's slowest cases the printed summary names
-/// (`timings.json` lists [`crate::report::SLOWEST`]).
-const PRINTED_SLOWEST: usize = 5;
-
 pub fn run(args: Args) -> anyhow::Result<()> {
     let root = workspace::root()?;
     crate::preflight::ensure_no_merge_in_progress(&root)?;
@@ -101,7 +101,7 @@ pub fn run(args: Args) -> anyhow::Result<()> {
         )?;
         return Ok(());
     }
-    let own = own_suites(args.base.clone(), scope);
+    let own = own_suites(args.base.clone(), scope, args.shard.clone());
     let runners = ladder(&own);
     let selection = if args.focus.failed {
         let dir = reports_dir(&workspace::metadata(&root)?.target_directory);
@@ -117,7 +117,8 @@ pub fn run(args: Args) -> anyhow::Result<()> {
     let slot = slots::take(&root)?;
     let mut reports = climb(&ctx, &runners, &selection, &expectations);
     drop(slot);
-    let run = run_info(selection, args.base, reports.len());
+    let mut run = run_info(selection, args.base, reports.len());
+    run.complete &= args.shard.is_none();
 
     if args.bless {
         for suite in bless(&mut reports, &mut expectations) {
@@ -213,89 +214,6 @@ fn only_suite(
         anyhow::bail!("unknown suite `{id}`; known: [{}]", known.join(", "))
     };
     Ok(Some((SuiteId::new(runner.id()), runner.stage())))
-}
-
-fn print_summary(reports: &[StageReport], dir: &camino::Utf8Path) -> anyhow::Result<()> {
-    let mut out = std::io::stdout().lock();
-    for r in reports {
-        writeln!(
-            out,
-            "{}: {} passed, {} failed ({} expected), {} skipped; {} unexpected, {} unexpected passes, {} flaky",
-            r.stage,
-            r.passed,
-            r.failed,
-            r.expected,
-            r.skipped,
-            r.unexpected.len(),
-            r.unexpected_passes.len(),
-            r.flaky.len()
-        )?;
-        let slow: Vec<String> = slowest(&r.timings, PRINTED_SLOWEST)
-            .iter()
-            .map(|t| format!("{} ({} ms)", t.id, t.micros / 1000))
-            .collect();
-        if !slow.is_empty() {
-            writeln!(out, "  slowest: {} (all: timings.json)", slow.join(", "))?;
-        }
-        print_cases(&mut out, r, dir)?;
-        if r.no_results {
-            writeln!(out, "  no results: the selected suites produced no cases")?;
-        }
-        if !r.ignored.is_empty() {
-            writeln!(out, "  {} ignored test(s), not run here", r.ignored.len())?;
-        }
-        if !r.refused_hosts.is_empty() {
-            writeln!(
-                out,
-                "  refused hosts (fails the stage: the suite tried to reach the real service): {}",
-                r.refused_hosts.join(", ")
-            )?;
-        }
-        for id in &r.stale_expectations {
-            writeln!(out, "  warning: stale expectation (no such case): {id}")?;
-        }
-    }
-    writeln!(out, "reports: {dir}/")?;
-    Ok(())
-}
-
-/// The cases of `r` that need a look, one line each.
-fn print_cases(
-    out: &mut impl std::io::Write,
-    r: &StageReport,
-    dir: &camino::Utf8Path,
-) -> std::io::Result<()> {
-    for result in &r.unexpected {
-        let summary = result.outcome.summary();
-        writeln!(out, "  unexpected: {}: {summary}", result.id)?;
-        if let Some(trace) = &result.trace {
-            writeln!(out, "    {}", trace.line(dir))?;
-        }
-    }
-    for id in &r.unexpected_passes {
-        writeln!(
-            out,
-            "  unexpected pass: {id} (remove its expectation: --bless)"
-        )?;
-    }
-    for result in &r.upstream_skips {
-        let summary = result.outcome.summary();
-        writeln!(
-            out,
-            "  skipped upstream: {}: {summary} (turn its entry into a skip: --bless)",
-            result.id
-        )?;
-    }
-    for id in &r.duplicates {
-        writeln!(out, "  duplicate id: {id}")?;
-    }
-    for id in &r.flaky {
-        writeln!(out, "  flaky: {id}")?;
-    }
-    for id in &r.blessed {
-        writeln!(out, "  blessed (entry removed or now a skip): {id}")?;
-    }
-    Ok(())
 }
 
 #[cfg(test)]

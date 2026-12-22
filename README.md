@@ -26,11 +26,12 @@ upgrades and rollback, see the [upgrade guide](deploy/UPGRADING.md).
 Install Docker with Compose v2 or newer. From the repository root, run
 
 ```sh
-docker compose up -d --wait
+export LIBERTY_IMAGE=ghcr.io/getliberty/liberty:0.1.0
+docker compose up --no-build -d --wait
 ```
 
-The first run builds Liberty inside Docker, starts PostgreSQL 18 and loads three
-posts and two authors. [Open the posts query](http://demo.localhost:7350/v2025-02-19/data/query/production?query=*%5B_type%20%3D%3D%20%22post%22%5D%7Btitle%7D)
+This starts Liberty and PostgreSQL 18 and loads three posts and two authors. To
+build your checkout instead, leave out `LIBERTY_IMAGE` and `--no-build`. [Open the posts query](http://demo.localhost:7350/v2025-02-19/data/query/production?query=*%5B_type%20%3D%3D%20%22post%22%5D%7Btitle%7D)
 in your browser. The public sample dataset is served on loopback only.
 
 Run `docker compose down` to stop the demo and retain local data.

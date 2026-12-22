@@ -22,8 +22,22 @@ env:
   CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
+  # The stages of `cargo xtask ready`, each on a machine of its own: they run at
+  # the same time, and together they do not fit on one runner's disk.
   ready:
+    name: ${{ matrix.stage }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false # one run shows every failure
+      matrix:
+        include:
+          - stage: lint # tidy lists the cases of every suite
+          - stage: unit
+            suites: groq-suite image-url
+          - stage: conformance
+            also: --stage contract
+            suites: groq-suite image-url client-unit
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -33,6 +47,7 @@ jobs:
       - run: rustup toolchain install # the toolchain of rust-toolchain.toml
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
+          key: ${{ matrix.stage }}
           cache-on-failure: true # a failing test keeps the compiled dependencies
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -45,26 +60,33 @@ jobs:
         with:
           tool: cargo-nextest@0.9.152,cargo-deny@0.22.2,cargo-shear@1.14.1,typos@1.53.0
       # Only the compiled tools: the suites are 5 GB and download in a minute.
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - if: matrix.stage == 'lint'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: tools
         with:
           path: vendor/.tools
           key: tools-${{ hashFiles('.config/tools.toml', 'Cargo.lock') }}
           restore-keys: tools-
-      - run: cargo xtask fetch
+      - run: cargo xtask fetch ${{ matrix.suites }}
       # The pins of .config/tools.toml into vendor/.tools: tidy's jscpd.
-      - run: cargo xtask setup --tools
+      - if: matrix.stage == 'lint'
+        run: cargo xtask setup --tools
       # Saved here, not at the end of the job, so a failing test does not discard it.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        if: github.ref == 'refs/heads/main' && steps.tools.outputs.cache-hit != 'true'
+        if: matrix.stage == 'lint' && github.ref == 'refs/heads/main' && steps.tools.outputs.cache-hit != 'true'
         with:
           path: vendor/.tools
           key: ${{ steps.tools.outputs.cache-primary-key }}
-      # The unit stage's blob store tests run against RustFS (deploy/dev/compose.yaml,
+      # The blob store tests run against RustFS (deploy/dev/compose.yaml,
       # settings in deploy/dev/devenv.toml); the test Postgres starts itself (`xtask testdb`).
-      - run: cargo xtask setup --services
-      - run: cargo xtask ready
-      - run: cargo xtask console-schema --output apps/console/codegen/openapi.json --check
+      - if: matrix.stage != 'lint'
+        run: cargo xtask setup --services
+      - run: cargo xtask ready --stage ${{ matrix.stage }} ${{ matrix.also }}
+      - if: failure()
+        name: Disk space and full failure messages
+        run: df -h /; cat target/verify/reports/*.json | grep -v '"passed"' | head -c 30000
+      - if: matrix.stage == 'lint'
+        run: cargo xtask console-schema --output apps/console/codegen/openapi.json --check
 
   console:
     runs-on: ubuntu-latest

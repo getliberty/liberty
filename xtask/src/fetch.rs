@@ -11,21 +11,38 @@ use std::io::Write as _;
 use anyhow::Context as _;
 
 use crate::setup;
-use crate::suites::{self, RunContext};
+use crate::suites::{self, RunContext, Suite};
 use crate::upstream::SuiteLock;
 use crate::workspace;
 
 /// Arguments of `cargo xtask fetch`.
 #[derive(Debug, clap::Args)]
-pub struct Args {}
+pub struct Args {
+    /// Only these suites, e.g. `groq-suite` (default: all of them).
+    suites: Vec<String>,
+}
 
-pub fn run(Args {}: Args) -> anyhow::Result<()> {
+/// The registered suites `ids` names, in ladder order; all when it names none.
+fn selected(ids: &[String]) -> anyhow::Result<Vec<&'static dyn Suite>> {
+    if let Some(unknown) = ids.iter().find(|id| suites::find(id).is_none()) {
+        anyhow::bail!(
+            "no upstream suite is called `{unknown}`; there are {}",
+            suites::ids().join(", ")
+        );
+    }
+    Ok(suites::suites()
+        .filter(|suite| ids.is_empty() || ids.iter().any(|id| id == suite.id()))
+        .collect())
+}
+
+pub fn run(Args { suites: ids }: Args) -> anyhow::Result<()> {
+    let selected = selected(&ids)?;
     let root = workspace::root()?;
     let lock = SuiteLock::load(&root)?;
     lock.check_registered(&suites::ids())?;
     let ctx = RunContext::new(&root)?;
     let mut fetched = Vec::new();
-    for suite in suites::suites() {
+    for suite in selected {
         let id = suite.id();
         let pin = lock.pin(id)?;
         let dir = ctx.checkout(id)?;
@@ -49,9 +66,8 @@ pub fn run(Args {}: Args) -> anyhow::Result<()> {
     if fetched.is_empty() {
         return Ok(());
     }
-    // Only once every checkout is there: the client suites are installed with
-    // the pnpm the Studio checkout names.
-    setup::suite_dependencies(&ctx, &workspace::vendor_dir(&root)?)?;
+    let ids: Vec<_> = fetched.iter().map(|(suite, _)| suite.id()).collect();
+    setup::suite_dependencies(&ctx, &workspace::vendor_dir(&root)?, &ids)?;
     for (suite, dir) in fetched {
         let id = suite.id();
         suite.discover(&ctx).with_context(|| {
@@ -59,4 +75,32 @@ pub fn run(Args {}: Args) -> anyhow::Result<()> {
         })?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Suite, selected};
+
+    fn ids(names: &[&str]) -> anyhow::Result<Vec<&'static str>> {
+        let names: Vec<String> = names.iter().map(ToString::to_string).collect();
+        Ok(selected(&names)?.into_iter().map(Suite::id).collect())
+    }
+
+    #[test]
+    fn no_name_selects_every_suite_and_names_select_only_themselves() {
+        assert_eq!(ids(&[]).unwrap(), crate::suites::ids());
+        assert_eq!(
+            ids(&["image-url", "groq-suite"]).unwrap(),
+            ["groq-suite", "image-url"]
+        );
+    }
+
+    #[test]
+    fn an_unknown_suite_is_an_error_that_lists_the_known_ones() {
+        let error = ids(&["groq"]).unwrap_err().to_string();
+        assert!(
+            error.contains("`groq`") && error.contains("groq-suite"),
+            "{error}"
+        );
+    }
 }

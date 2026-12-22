@@ -9,7 +9,7 @@ use super::{dev_password, node, pg_config, pinned, services, sources, sqlx_cli};
 use crate::devenv::DevEnv;
 use crate::devenv::secrets::{self, DevPassword};
 use crate::intercept::{self, CA_CERT_FILE, intercept_dir};
-use crate::suites::{ClientIntegration, ClientUnit, RunContext, StudioE2e, Suite as _};
+use crate::suites::{self, ClientIntegration, ClientUnit, RunContext, StudioE2e, Suite};
 use crate::workspace;
 
 /// Arguments of `cargo xtask setup`.
@@ -134,18 +134,31 @@ fn tools(root: &Utf8Path, vendor: &Utf8Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// The dependencies of the upstream suites whose cases only their own test
-/// runner can list, all with the pnpm the Studio checkout names (the client's
-/// lockfile installs with it). Shared with `cargo xtask fetch`.
-pub(crate) fn suite_dependencies(ctx: &RunContext, vendor: &Utf8Path) -> anyhow::Result<()> {
-    report(
-        "pnpm (vendor/.tools)",
-        node::ensure_pnpm(vendor, &ctx.checkout(StudioE2e.id())?)?,
-    )?;
-    for id in [StudioE2e.id(), ClientUnit.id(), ClientIntegration.id()] {
+/// The suites whose cases only their own test runner can list. The first one
+/// installed names the pnpm for all (the client's lockfile installs with the
+/// Studio's).
+const NODE_SUITES: [&dyn Suite; 3] = [&StudioE2e, &ClientUnit, &ClientIntegration];
+
+/// Installs the dependencies of those of `ids` that are Node suites. Shared
+/// with `cargo xtask fetch`.
+pub(crate) fn suite_dependencies(
+    ctx: &RunContext,
+    vendor: &Utf8Path,
+    ids: &[&str],
+) -> anyhow::Result<()> {
+    let checkouts = NODE_SUITES
+        .iter()
+        .map(|suite| suite.id())
+        .filter(|id| ids.contains(id))
+        .map(|id| Ok((id, ctx.checkout(id)?)))
+        .collect::<anyhow::Result<Vec<_>>>()?;
+    if let Some((_, first)) = checkouts.first() {
+        report("pnpm (vendor/.tools)", node::ensure_pnpm(vendor, first)?)?;
+    }
+    for (id, checkout) in &checkouts {
         report(
             &format!("{id} dependencies (pnpm install)"),
-            node::ensure_dependencies(vendor, &ctx.checkout(id)?)?,
+            node::ensure_dependencies(vendor, checkout)?,
         )?;
     }
     Ok(())
@@ -175,7 +188,7 @@ pub fn run(args: Args) -> anyhow::Result<()> {
     let ctx = RunContext::new(root)?;
     let checkout = ctx.checkout(StudioE2e.id())?;
     let e2e = checkout.join("e2e");
-    suite_dependencies(&ctx, &vendor)?;
+    suite_dependencies(&ctx, &vendor, &suites::ids())?;
     let rev = ctx.pin(StudioE2e.id())?.rev.to_string();
     report(
         "Studio e2e package build (pnpm run build)",

@@ -13,6 +13,7 @@ use std::io::Write as _;
 use anyhow::Context as _;
 use camino::Utf8PathBuf;
 
+use crate::report::Stage;
 use crate::tidy::GitRev;
 use crate::{preflight, process, tidy, workspace};
 
@@ -23,6 +24,10 @@ pub struct Args {
     /// checked. For local iteration, never in CI.
     #[arg(long)]
     allow_dirty: bool,
+    /// Run only this stage; repeatable (default: every stage up to
+    /// `contract`). CI runs the stages in parallel jobs.
+    #[arg(long = "stage", value_enum)]
+    stages: Vec<Stage>,
     /// The integration branch: tidy compares the expectation lists against
     /// it (default: the merge-base with the branch's upstream, else `main`),
     /// and the run fails unless `HEAD` contains its tip.
@@ -37,6 +42,7 @@ pub struct Args {
 pub fn run(
     Args {
         allow_dirty,
+        stages,
         base,
         owned,
     }: Args,
@@ -65,7 +71,13 @@ pub fn run(
 
     let exe = std::env::current_exe().context("locating the xtask binary")?;
     let mut verify = process::tool(exe);
-    verify.args(["verify", "--up-to", "contract"]);
+    verify.arg("verify");
+    if stages.is_empty() {
+        verify.args(["--up-to", "contract"]);
+    }
+    for stage in &stages {
+        verify.args(["--stage", &stage.name()]);
+    }
     if let Some(base) = &base {
         verify.args(["--base", base.as_str()]);
     }

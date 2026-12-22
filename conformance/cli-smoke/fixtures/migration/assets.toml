@@ -1,8 +1,8 @@
-# The migration corpus's assets (oracle probes `migration-*`, task M6-O1): each
+# The migration corpus's assets: each
 # file once, with the fields its asset document gets. The upload sets `label`,
 # `title`, `description`, `credit-line` and `source`; `alt-text` is patched in
 # after (the upload has no parameter for it); `meta` is the upload's metadata
-# list when not the default. The files are generated: `cargo xtask oracle corpus`.
+# list when not the default.
 
 [[asset]]
 file = "images/exif-rotated.jpg"

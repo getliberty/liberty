@@ -1,6 +1,4 @@
-//! URL parameters of GraphQL execution, `GET|POST /v{v}/graphql/{dataset}/{tag}`
-//! (oracle fixture
-//! `conformance/fixtures/oracle/graphql-url-params.json`):
+//! URL parameters of GraphQL execution, `GET|POST /v{v}/graphql/{dataset}/{tag}`:
 //!
 //! Both GET and POST accept `query`, `operationName`, `variables`,
 //! `perspective` and `tag` in the URL query string (on POST, URL parameters
@@ -51,8 +49,7 @@ fn parse(pairs: &[(String, String)]) -> Result<GraphqlParams, ParamError> {
             "variables" => once(&mut parsed.variables, "variables", value)?,
             "perspective" => once(&mut parsed.perspective, "perspective", value)?,
             "tag" => once(&mut parsed.tag, "tag", value)?,
-            // Hosted Sanity ignores unknown GraphQL URL query parameters (200),
-            // see `conformance/fixtures/oracle/graphql-url-params.json`.
+            // Hosted Sanity ignores unknown GraphQL URL query parameters (200).
             _ => {}
         }
     }

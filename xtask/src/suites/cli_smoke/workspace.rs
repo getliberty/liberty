@@ -129,11 +129,6 @@ fn pinned_cli(ctx: &RunContext) -> anyhow::Result<(Utf8PathBuf, Utf8PathBuf)> {
     Ok((modules, sanity_bin))
 }
 
-/// The pinned `sanity` binary (`@sanity/cli` of the Studio checkout).
-pub(crate) fn pinned_sanity_bin(ctx: &RunContext) -> anyhow::Result<Utf8PathBuf> {
-    pinned_cli(ctx).map(|(_, bin)| bin)
-}
-
 fn find_sanity_bin(checkout: &Utf8Path, modules: &Utf8Path) -> anyhow::Result<Utf8PathBuf> {
     for candidate in [
         modules.join(".bin").join("sanity"),

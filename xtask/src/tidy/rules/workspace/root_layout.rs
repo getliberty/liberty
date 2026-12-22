@@ -53,7 +53,7 @@ const ALLOWED: &[(&str, Kind)] = &[
     (".claude", Kind::Dir),
     (".superpowers", Kind::Dir),
     (".impeccable", Kind::Dir),
-    // Oracle credentials for `cargo xtask oracle record` (gitignored).
+    // Local secrets (gitignored).
     (".secrets", Kind::Dir),
     // Written by macOS Finder.
     (".DS_Store", Kind::File),

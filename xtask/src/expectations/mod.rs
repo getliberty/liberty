@@ -5,7 +5,7 @@
 //!   suite, each a list of `[[case]] id, status, reason`.
 //! - `milestone`: the milestone vocabulary of `docs/roadmap.md`, typed.
 //! - `unpassable`: the generated reason of a case the hosted API itself answers otherwise
-//!   (`unpassable: <oracle fixture>`).
+//!   (`unpassable: <observation>`).
 //! - `upstream_skip`: the generated reason of a case its upstream suite skipped.
 
 mod command;

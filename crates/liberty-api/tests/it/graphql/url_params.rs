@@ -1,5 +1,5 @@
 //! GraphQL URL query parameter handling and version-gated default perspective,
-//! pinned against `conformance/fixtures/oracle/graphql-url-params.json`.
+//! as the hosted API answered them.
 
 use http::StatusCode;
 use serde_json::json;
@@ -9,7 +9,7 @@ use super::fixture::{BLOG_DOCS, deploy_blog, graphql_post, send_json};
 use crate::data::lake;
 
 /// Pins GraphQL URL parameter handling and version-dependent default
-/// perspective against `conformance/fixtures/oracle/graphql-url-params.json`.
+/// perspective as the hosted API answered them.
 #[sqlx::test]
 async fn graphql_url_params_and_default_perspective_match_oracle(
     pool: PgPoolOptions,

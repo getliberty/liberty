@@ -1,5 +1,5 @@
-//! `/data/mutate` against the hosted answers recorded in
-//! `conformance/fixtures/oracle/` (`patch-missing-document`,
+//! `/data/mutate` against the hosted answers recorded
+//! earlier (not distributed: `patch-missing-document`,
 //! `mutate-revision-checks`, `mutate-results-and-options`).
 
 use http::StatusCode;

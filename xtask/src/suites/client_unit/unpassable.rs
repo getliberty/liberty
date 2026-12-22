@@ -1,42 +1,32 @@
 //! The recorded requests no correct server can answer as the test's canned
-//! answer does, because the hosted API answers them otherwise, as an oracle
-//! fixture recorded (`conformance/fixtures/oracle/<fixture>.json`). Placed
-//! by the request's shape (method, host, path, query and API version), never
-//! by test name.
+//! answer does, because the hosted API answers them otherwise. Each names the
+//! observation it rests on; the recordings themselves are not distributed.
+//! Placed by the request's shape (method, host, path, query and API version),
+//! never by test name.
 
 use anyhow::Context as _;
 use liberty_core::{ApiVersion, Perspective, Policy};
 
 use super::record::fixture::{Body, Fixture, Target};
 
-/// Oracle fixture recording the hosted 404 for `POST /v1/data/actions`.
+/// Observation: the hosted 404 for `POST /v1/data/actions`.
 const DOCUMENT_ACTIONS: &str = "document-actions";
-/// Oracle fixture recording the hosted 404 for a patch of a missing document.
+/// Observation: the hosted 404 for a patch of a missing document.
 const PATCH_MISSING_DOCUMENT: &str = "patch-missing-document";
-/// Oracle fixture recording the hosted 400 for global-host live events.
+/// Observation: the hosted 400 for global-host live events.
 const LIVE_EVENTS_GLOBAL: &str = "live-events-global";
-/// Oracle fixture recording the hosted 404 for `POST /v1/projects/{id}`.
+/// Observation: the hosted 404 for `POST /v1/projects/{id}`.
 const PROJECT_POST: &str = "project-post";
-/// Oracle fixture recording the hosted 400 for pre-2025-02-19 perspective stacks.
+/// Observation: the hosted 400 for pre-2025-02-19 perspective stacks.
 const QUERY_PERSPECTIVE_LIST: &str = "query-perspective-list";
 
-/// Every oracle fixture this table cites (checked on disk by unit test).
-#[cfg(test)]
-const FIXTURES: &[&str] = &[
-    DOCUMENT_ACTIONS,
-    LIVE_EVENTS_GLOBAL,
-    PATCH_MISSING_DOCUMENT,
-    PROJECT_POST,
-    QUERY_PERSPECTIVE_LIST,
-];
-
 /// A hosted verdict: a `/data/<operation>` request at an API version
-/// outside `policy` is refused by the hosted API, as oracle `fixture` shows.
+/// outside `policy` is refused by the hosted API, as `fixture` observed.
 /// `policy` is Liberty's own version range for the endpoint
-/// (`liberty_core::Policy`), the one home of where it starts; the oracle
-/// recorded the refusal only at the versions its probes sent (`v1`, and
+/// (`liberty_core::Policy`), the one home of where it starts; the observation
+/// covers the refusal only at the versions its probes sent (`v1`, and
 /// `v2021-03-25` in `release-lifecycle`), so the range's start is Liberty's
-/// fact, not the oracle's.
+/// fact, not the observation's.
 struct HostedRefusal {
     operation: &'static str,
     policy: Policy,
@@ -51,7 +41,7 @@ const REFUSALS: &[HostedRefusal] = &[HostedRefusal {
     fixture: DOCUMENT_ACTIONS,
 }];
 
-/// The oracle fixture showing the hosted API refuses `fixture`'s request,
+/// The observation that the hosted API refuses `fixture`'s request,
 /// if one does. A path whose version does not parse is an error: the
 /// recording is broken, not the request passable.
 pub(super) fn hosted_refusal(fixture: &Fixture) -> anyhow::Result<Option<&'static str>> {
@@ -292,7 +282,7 @@ mod tests {
         assert_eq!(mutate(second, 0), Some("patch-missing-document"));
     }
 
-    /// The same oracle recorded the resource path
+    /// The same observation covers the resource path
     /// (`/projects/<p>/datasets/<d>/mutate`) at every version, a lone
     /// patch and a patch before a `createIfNotExists` alike.
     #[test]
@@ -317,17 +307,6 @@ mod tests {
         }
         let created = serde_json::json!([{"create": {"_id": "a", "_type": "t"}}]);
         assert_eq!(mutate("/v1/projects/p/datasets/d/mutate", created), None);
-    }
-
-    #[test]
-    fn every_refusal_cites_a_recorded_fixture() {
-        let oracle = crate::workspace::root()
-            .unwrap()
-            .join(crate::oracle::fixture::DIR);
-        for name in super::FIXTURES {
-            let path = oracle.join(format!("{name}.json"));
-            assert!(path.is_file(), "{path} is missing");
-        }
     }
 
     #[test]

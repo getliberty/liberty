@@ -27,7 +27,6 @@
 //! - `runs`, `worktrees`, `lock`: this machine's runs, worktree reaper and locks.
 //! - `console_schema`: the embedded console's `OpenAPI` contract.
 //! - `schema_snapshot`: regenerates the store's generated `schema/current.sql`.
-//! - `oracle`: the recorder of hosted-API answers (`conformance/fixtures/oracle/`).
 //!
 //! Plumbing:
 //! - `cleanup`: combining a primary outcome with its cleanup error so neither is dropped.
@@ -54,7 +53,6 @@ pub mod harness;
 pub mod intercept;
 pub mod lock;
 pub mod mutants;
-pub mod oracle;
 pub mod preflight;
 pub mod process;
 pub mod ready;

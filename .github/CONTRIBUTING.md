@@ -86,8 +86,10 @@ deletes the development database** before reseeding it.
    start with `cargo nextest run -p liberty-groq`. For Console changes,
    run `pnpm check` in `apps/console`.
 
-Keep compatibility tests independent of the hosted service. If an upstream
-case fails, fix the behavior in Liberty. Preserve the comparison, test inputs
+Keep compatibility tests independent of the hosted service. Work from the
+published GROQ specification, open-source clients and test suites, and public
+documentation. Don't benchmark, probe or record Sanity's hosted API for
+Liberty: its terms restrict that. If an upstream case fails, fix the behavior in Liberty. Preserve the comparison, test inputs
 and expected failure criteria.
 
 ## Check the result

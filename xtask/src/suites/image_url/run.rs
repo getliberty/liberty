@@ -14,7 +14,7 @@ use liberty_image::params::{ParamError, TransformParams};
 /// The crate a failing case most likely points at.
 const HINT_CRATE: &str = "liberty-image";
 
-/// Oracle fixture recording the hosted CDN's 400 refusal of out-of-range
+/// Observation: the hosted CDN's 400 refusal of out-of-range
 /// focal-point parameters (`fp-x=10&fp-y=20`).
 const FOCAL_POINT_FIXTURE: &str = "cdn-focal-point";
 
@@ -79,7 +79,7 @@ impl Suite for ImageUrl {
 
 /// The expectation reason for a failing expected URL: `unpassable: cdn-focal-point`
 /// when the served CDN refuses the URL (a parameter out of range, as the hosted
-/// CDN refuses `fp-x=10`; oracle fixture `cdn-focal-point`), otherwise its
+/// CDN refuses `fp-x=10`; observation `cdn-focal-point`), otherwise its
 /// feature's milestone.
 fn seed_reason(expected: &str) -> String {
     let query = split(expected).1;
@@ -121,7 +121,7 @@ fn result(case: &UrlCase) -> (CaseResult, CaseTiming) {
 
 #[cfg(test)]
 mod tests {
-    use super::{FOCAL_POINT_FIXTURE, feature, result, seed_reason};
+    use super::{feature, result, seed_reason};
     use crate::report::{CaseId, Outcome, SuiteId};
     use crate::suites::client_unit::milestone::Feature;
     use crate::suites::image_url::discover::{SUITE_ID, UrlCase};
@@ -157,11 +157,6 @@ mod tests {
         assert_eq!(seed_reason(&served), "milestone: M4");
         // Only the policy's refusals count: `q=101` is clamped, so served.
         assert_eq!(seed_reason(&format!("{path}?q=101")), "milestone: M4");
-        let oracle = crate::workspace::root()
-            .unwrap()
-            .join(crate::oracle::fixture::DIR)
-            .join(format!("{FOCAL_POINT_FIXTURE}.json"));
-        assert!(oracle.is_file(), "{oracle} is missing");
     }
 
     #[test]

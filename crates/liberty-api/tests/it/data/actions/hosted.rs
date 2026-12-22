@@ -1,5 +1,5 @@
-//! `/data/actions` against the hosted answers recorded in
-//! `conformance/fixtures/oracle/` (`document-actions`, `version-create-*`,
+//! `/data/actions` against the hosted answers recorded
+//! earlier (not distributed: `document-actions`, `version-create-*`,
 //! `version-replace`, `version-unpublish`, `release-lifecycle`).
 
 use http::StatusCode;

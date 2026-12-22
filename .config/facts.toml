@@ -10,8 +10,6 @@
 exempt = [
   "docs/research/", "docs/spikes/", "docs/decisions/",
   "xtask/tests/snapshots/", "crates/liberty-api/tests/it/control/snapshots/",
-  # Recorded hosted-API answers.
-  "conformance/fixtures/oracle/",
 ]
 
 # Single TOML keys that are checked mirrors of a fact, because the tool that

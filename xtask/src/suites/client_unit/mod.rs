@@ -17,7 +17,7 @@
 //! - `replay`: replaying the recorded requests against Liberty.
 //! - `route`: which part of the API a recorded request addresses.
 //! - `source`: the `Suite` implementation of `client-unit`.
-//! - `unpassable`: the requests the hosted API itself refuses, by the oracle fixture that shows it.
+//! - `unpassable`: the requests the hosted API itself refuses, by the observation that shows it.
 //! - `vitest`: running vitest in a `sanity-io/client` checkout inside the interception harness,
 //!   shared by `client-unit` (recording) and `client-integration` (the live run).
 

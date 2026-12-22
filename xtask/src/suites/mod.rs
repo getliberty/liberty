@@ -42,6 +42,5 @@ pub use studio_e2e::StudioE2e;
 pub(crate) use studio_e2e::StudioRoles;
 // The environment and lock `cargo xtask dev` shares with the Studio e2e run.
 pub(crate) use crate::intercept::apply_env;
-pub(crate) use cli_smoke::{RunDirs, cli_env, pinned_sanity_bin, prepare_run_dirs, sanity_command};
 pub(crate) use studio_e2e::studio_e2e_lock;
 pub use suite::{Discovery, RunContext, Suite, SuiteRun};

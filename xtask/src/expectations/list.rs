@@ -38,8 +38,8 @@ impl Expected {
 
 /// Validates the reason for an expectation. A `fail` or `flaky` entry
 /// names the milestone that makes it pass, exactly `milestone: M<n>`, or a
-/// `fail` entry cites the oracle fixture that shows no server can pass it
-/// (`unpassable: <fixture>`); a `skip` entry carries the upstream suite's own
+/// `fail` entry cites the observation that no server can pass it
+/// (`unpassable: <observation>`); a `skip` entry carries the upstream suite's own
 /// skip reason. No reason may call a case out of scope.
 pub fn check_reason(status: Expected, reason: &str) -> Result<(), String> {
     if reason.to_lowercase().contains("out of scope") {
@@ -52,7 +52,7 @@ pub fn check_reason(status: Expected, reason: &str) -> Result<(), String> {
         Expected::Fail | Expected::Flaky => {
             if Milestone::from_reason(reason).is_none() {
                 return Err(format!(
-                    "reason `{reason}` of a `fail` or `flaky` entry must be `milestone: M<n>` or `milestone: Later` (a `fail` entry may be `unpassable: <oracle fixture>`)"
+                    "reason `{reason}` of a `fail` or `flaky` entry must be `milestone: M<n>` or `milestone: Later` (a `fail` entry may be `unpassable: <observation>`)"
                 ));
             }
         }
@@ -81,7 +81,7 @@ impl Expectation {
         }
     }
 
-    /// Whether no server can pass this case (`unpassable: <fixture>`).
+    /// Whether no server can pass this case (`unpassable: <observation>`).
     pub fn is_unpassable(&self) -> bool {
         self.status == Expected::Fail && unpassable_fixture(&self.reason).is_some()
     }

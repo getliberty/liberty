@@ -1,7 +1,7 @@
 vendor/
 target/
 
-# Local secrets (oracle credentials); never committed.
+# Local secrets; never committed.
 .secrets/
 
 # Local configuration and private keys

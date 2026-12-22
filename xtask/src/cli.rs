@@ -5,9 +5,8 @@
 use clap::{Parser, Subcommand};
 
 use crate::{
-    bench, console_schema, dev, devenv, expectations, fetch, fuzz, intercept, mutants, oracle,
-    ready, runs, scaffold, schema_snapshot, serve, setup, testdb, tidy, upstream, verify,
-    worktrees,
+    bench, console_schema, dev, devenv, expectations, fetch, fuzz, intercept, mutants, ready, runs,
+    scaffold, schema_snapshot, serve, setup, testdb, tidy, upstream, verify, worktrees,
 };
 
 /// Liberty development tasks.
@@ -62,8 +61,6 @@ enum Command {
     ConsoleSchema(console_schema::Args),
     /// Regenerate the store's `schema/current.sql` from a freshly migrated database.
     SchemaSnapshot(schema_snapshot::Args),
-    /// Record the hosted API's answers to the probe table as normalized fixtures (owner-run).
-    Oracle(oracle::Args),
 }
 
 impl Cli {
@@ -92,7 +89,6 @@ impl Cli {
             Command::Fuzz(args) => fuzz::run(args),
             Command::ConsoleSchema(args) => console_schema::run(args),
             Command::SchemaSnapshot(args) => schema_snapshot::run(args),
-            Command::Oracle(args) => oracle::run(args),
         }
     }
 }

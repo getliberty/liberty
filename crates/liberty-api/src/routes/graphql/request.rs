@@ -93,7 +93,7 @@ pub(super) fn graphql_bad_request(body: GraphqlResponse) -> Response {
 }
 
 /// Decodes a POST GraphQL request; URL query parameters take precedence over
-/// JSON body fields (`conformance/fixtures/oracle/graphql-url-params.json`).
+/// JSON body fields.
 fn decode_post_body(
     bytes: &[u8],
     url_query: Option<String>,

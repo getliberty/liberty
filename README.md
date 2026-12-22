@@ -74,7 +74,7 @@ still run as expected failures.
 | --- | --- | --- | --- | --- |
 | `sanity-io/groq-test-suite` | **10,578 / 10,578 (100%)** | [10,578 / 10,578](conformance/coverage/groq-suite.snap) | No exclusions | CI & local |
 | `sanity-io/sanity` (Studio E2E) | **139 / 139 (100%)** | [139 / 165](conformance/coverage/studio-e2e.snap) | 26 skipped per upstream annotations | Local |
-| `sanity-io/image-url` | **48 / 48 (100%)** | [48 / 55](conformance/coverage/image-url.snap) | [4 Media Library, 1 Canvas](conformance/expectations/image-url.toml), 2 URLs [rejected by Sanity’s CDN](conformance/fixtures/oracle/cdn-focal-point.json) | CI & local |
+| `sanity-io/image-url` | **48 / 48 (100%)** | [48 / 55](conformance/coverage/image-url.snap) | [4 Media Library, 1 Canvas](conformance/expectations/image-url.toml), 2 URLs with [focal points out of range](docs/compatibility.md#reading-the-scores) | CI & local |
 | `sanity-io/client` (integration) | **17 / 17 (100%)** | [17 / 20](conformance/coverage/client-integration.snap) | [2 Media Library, 1 Agent Actions prompt](conformance/expectations/client-integration.toml) | Local |
 | `sanity-io/client` (unit) | — | [434 / 744](conformance/coverage/client-unit.snap) | [256 deferred, 54 mock/API differences](docs/compatibility.md#client-unit-tests) | CI & local |
 

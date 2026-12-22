@@ -1,25 +1,24 @@
 //! The reason of a case no correct server can pass: the hosted API itself
-//! answers it otherwise than the upstream test's canned answer, as an
-//! oracle fixture (`conformance/fixtures/oracle/<fixture>.json`) recorded.
-//! `unpassable: <fixture>`, one generated text, so a seeding suite writes
+//! answers it otherwise than the upstream test's canned answer.
+//! `unpassable: <observation>`, one generated text, so a seeding suite writes
 //! it and `check_reason` accepts it on a `fail` entry.
 
 /// How every unpassable reason starts.
 const PREFIX: &str = "unpassable: ";
 
-/// The reason of a case the hosted API answers as oracle `fixture` shows.
+/// The reason of a case the hosted API answers as observation `fixture` names.
 pub fn unpassable_reason(fixture: &str) -> String {
     format!("{PREFIX}{fixture}")
 }
 
-/// The oracle fixture an unpassable `reason` cites, if it is one.
+/// The observation an unpassable `reason` cites, if it is one.
 pub fn unpassable_fixture(reason: &str) -> Option<&str> {
     reason
         .strip_prefix(PREFIX)
         .filter(|fixture| is_fixture_name(fixture))
 }
 
-/// An oracle fixture's file stem: lowercase words joined by `-`.
+/// An observation's name: lowercase words joined by `-`.
 fn is_fixture_name(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('-')

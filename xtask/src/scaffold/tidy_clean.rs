@@ -1,6 +1,8 @@
 //! Every scaffold kind, applied to a throwaway workspace, leaves tidy with
 //! zero errors and rustfmt with nothing to change.
 
+use camino::Utf8Path;
+
 use super::command::scaffold_for_test;
 use crate::tidy::git_fixture::Repo;
 use crate::tidy::{self, Scope};
@@ -26,21 +28,24 @@ thiserror = "2"
 unsafe_code = "forbid"
 "#;
 
+/// The pinned upstream suites, which tidy requires.
+const PINS: &str = "conformance/upstream.toml";
+
 #[test]
 fn every_scaffold_kind_is_tidy_clean() {
     let repo = Repo::new("main");
     let root = repo.root();
     let real = workspace::root().unwrap();
     repo.write("Cargo.toml", ROOT_MANIFEST);
-    let pins = std::fs::read_to_string(real.join("conformance/upstream.toml")).unwrap();
-    repo.write("conformance/upstream.toml", &pins);
+    let pins = std::fs::read_to_string(real.join(PINS)).unwrap();
+    repo.write(PINS, &pins);
     repo.write(
         "docs/research/x-audit-2026-12-04.md",
         "# X audit\n\n| Id | Sev | Status | Finding | Evidence | Fix | Owner | Effort | Added by |\n|---|---|---|---|---|---|---|---|---|\n",
     );
     let clippy = std::fs::read_to_string(real.join(".clippy.toml")).unwrap();
     repo.write(".clippy.toml", &clippy);
-    // Full tidy reads the case ids of the fetched suites (`cargo xtask fetch`).
+    // Tidy runs the `jscpd` in there (`cargo xtask setup --tools`).
     repo.write(".gitignore", "/vendor\n");
     std::os::unix::fs::symlink(workspace::vendor_dir(&real).unwrap(), root.join("vendor")).unwrap();
     scaffold_for_test(root, "crate", &["core"]);
@@ -82,7 +87,16 @@ fn every_scaffold_kind_is_tidy_clean() {
         String::from_utf8_lossy(&rustfmt.stdout)
     );
 
+    assert_tidy(root);
+}
+
+/// Tidy has no error for `root`. No scaffold writes the pins: what tidy says
+/// there is which suites this machine has not fetched.
+fn assert_tidy(root: &Utf8Path) {
     let findings = tidy::check_scoped(root, Some(&"HEAD".parse().unwrap()), Scope::Full).unwrap();
-    let errors: Vec<_> = findings.iter().filter(|f| f.is_error()).collect();
+    let errors: Vec<_> = findings
+        .iter()
+        .filter(|f| f.is_error() && f.path != PINS)
+        .collect();
     assert!(errors.is_empty(), "{errors:#?}");
 }

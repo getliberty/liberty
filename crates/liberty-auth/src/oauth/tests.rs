@@ -72,6 +72,7 @@ fn requires_access_token_claims_for_this_resource_and_scope() {
         ("iat", json!(later)),
         ("nbf", json!(later)),
         ("exp", json!(1)),
+        ("exp", json!(later.to_string())),
         ("cnf", json!({})),
         ("client_id", json!("")),
         ("sub", json!("")),

@@ -154,6 +154,8 @@ apollo-compiler = "1.33.1"
 # Webhooks
 ipnet = "2.12.3" # allowed webhook networks; trusted reverse proxies (liberty-api); already in the graph through hyper-util
 # 9.x verifies JWTs with the workspace ring provider without another TLS/crypto stack.
+# CVE-2026-25537 (a claim of the wrong JSON type counts as absent) does not reach us:
+# `oauth::keys` requires iss, aud, exp and sub, and `oauth::lifetime` checks a typed nbf.
 jsonwebtoken = { version = "9.3.1", default-features = false }
 oauth2 = { version = "5.0.0", default-features = false }
 ring = { version = "0.17.14", default-features = false } # HMAC-SHA256 webhook signatures: the TLS provider's crypto, no second one

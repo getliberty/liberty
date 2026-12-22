@@ -5,7 +5,7 @@
 
 # Keep Sanity Studio. Own your backend.
 
-Liberty is a self-hosted Content Lake built in Rust on PostgreSQL 18.
+Liberty is a self-hosted backend for Sanity Studio, built in Rust on PostgreSQL 18.
 Keep using Sanity Studio and `@sanity/client` while running the API, database
 and object storage on your own infrastructure.
 
@@ -82,8 +82,7 @@ still run as expected failures.
 
 Measured on an Apple M1 Pro (PostgreSQL 18 local, Rust `1.100.1`, Node `v26.15.1`)
 with canonical JSON SHA-256 output parity verified on every cross-engine query.
-See [docs/benchmarks.md](docs/benchmarks.md) for all 4 tables, trade-offs (including
-where Sanity’s inverted indexes win on arbitrary JSON fields) and reproduction
+See [docs/benchmarks.md](docs/benchmarks.md) for all tables, trade-offs and reproduction
 commands.
 
 <picture>
@@ -95,8 +94,6 @@ commands.
 | --- | --- | --- | --- |
 | GROQ `filter` (10k docs) | **1.32 ms** | 29.41 ms (`groq-js@2.0.4`) | **22.3×** · SHA-256 match |
 | GROQ `join` (5k posts → author) | **3.14 ms** | 2,195 ms (`groq-js@2.0.4`) | **699×** · hash join vs. O(N²) |
-| Live `point_lookup` (2k docs, PG18) | **5.6 ms** HTTP (3.0 ms srv) | 40.1 ms HTTP (3.0 ms srv) | Server tied; colocated RTT |
-| Live `patch` (`visibility=sync`) | **6.3 ms** p50 | 1,029 ms p50 (hosted Sanity) | PG18 ACID commit vs. global index |
 | `keyed10k` 51-op patch (keep orig.) | **6.79 µs** (`liberty-value`) | 2.74 ms (`serde_json`) | **404×** · structural sharing |
 
 ## Operate it

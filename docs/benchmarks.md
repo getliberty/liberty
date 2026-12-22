@@ -1,6 +1,6 @@
 # Benchmarks
 
-All measurements below were collected on a single workstation with zero concurrent builds or background load. Every cross-implementation workload asserts **canonical JSON SHA-256 output parity** before timing.
+All measurements below were collected on a single workstation with zero concurrent builds or background load. Every comparison between two implementations asserts **canonical JSON SHA-256 output parity** before timing.
 
 ## Test environment
 
@@ -12,45 +12,25 @@ All measurements below were collected on a single workstation with zero concurre
 
 ---
 
-## 1. Liberty (PostgreSQL 18) vs. Sanity Hosted Content Lake
+## 1. Liberty over HTTP (PostgreSQL 18)
 
-An identical 2,000-document CMS dataset (500 authors, 500 categories, 1,000 posts with Portable Text, slugs, dates, scores, and cross-document references) was seeded into both a private dataset on Sanity's hosted Content Lake and a local release `liberty` server backed by PostgreSQL 18.
-
-We report **server-side query time (`ms` returned in each API JSON payload)** separately from **client-observed HTTP RTT**, because a colocated self-hosted server avoids WAN round-trip latency (~30–40 ms from EU to hosted Sanity).
+A 2,000-document CMS dataset (500 authors, 500 categories, 1,000 posts with Portable Text, slugs, dates, scores, and cross-document references) in a local release `liberty` server. **Server** is the `ms` field of each response, **HTTP** the round trip a client on the same machine observed.
 
 ### GROQ reads (warmup = 5, measured = 25 runs per query)
 
-| Workload | Result parity | Liberty server p50 / p95 | Sanity server p50 / p95 | Liberty HTTP p50 / p95 | Sanity HTTP p50 / p95 |
-| --- | --- | --- | --- | --- | --- |
-| `point_lookup` (`*[_id == "post-502"][0]`) | SHA-256 match | **3.0 ms** / 12.0 ms | 3.0 ms / 3.0 ms | **5.6 ms** / 14.5 ms | 40.1 ms / 57.8 ms |
-| `type_count` (`count(*[_type == "post" && n > 5000])`) | SHA-256 match | 16.0 ms / 19.0 ms | **2.0 ms** / 34.0 ms | **17.2 ms** / 20.0 ms | 34.1 ms / 68.3 ms |
-| `filtered_list` (`_type`, `defined(slug)`, `publishedAt < $now`, top 20) | SHA-256 match | 18.0 ms / 19.0 ms | **10.0 ms** / 11.0 ms | **19.2 ms** / 20.9 ms | 42.0 ms / 47.2 ms |
-| `ordered_top20` (`*[_type == "post"] \| order(n desc)[0...20]`) | SHA-256 match | 13.0 ms / 17.0 ms | **4.0 ms** / 5.0 ms | **14.9 ms** / 19.6 ms | 39.0 ms / 46.2 ms |
-| `author_join_20` (top 20 posts + `author->name`) | SHA-256 match | 11.0 ms / 19.0 ms | **8.0 ms** / 10.0 ms | **13.2 ms** / 20.8 ms | 42.0 ms / 45.1 ms |
-| `subquery_in` (`author._ref in *[_type == "author" && n < 5000]._id`) | SHA-256 match | 16.0 ms / 37.0 ms | **12.0 ms** / 23.0 ms | **17.3 ms** / 38.4 ms | 46.3 ms / 63.7 ms |
-| `multi_join_100` (100 posts + `author->{}` + `categories[]->title`) | SHA-256 match | 24.0 ms / 30.0 ms | **15.0 ms** / 20.0 ms | **25.6 ms** / 30.9 ms | 49.5 ms / 57.6 ms |
-
-### Synchronous writes (20 sequential single-document `patch` mutations, `visibility=sync`)
-
-| Target | HTTP RTT p50 | HTTP RTT p95 |
+| Workload | Server p50 / p95 | HTTP p50 / p95 |
 | --- | --- | --- |
-| **Liberty** (PostgreSQL 18 ACID commit + sequencing) | **6.3 ms** | **18.6 ms** |
-| **Sanity Content Lake** (hosted, `visibility=sync`) | 1,028.9 ms | 1,066.2 ms |
+| `point_lookup` (`*[_id == "post-502"][0]`) | 3.0 ms / 12.0 ms | 5.6 ms / 14.5 ms |
+| `type_count` (`count(*[_type == "post" && n > 5000])`) | 16.0 ms / 19.0 ms | 17.2 ms / 20.0 ms |
+| `filtered_list` (`_type`, `defined(slug)`, `publishedAt < $now`, top 20) | 18.0 ms / 19.0 ms | 19.2 ms / 20.9 ms |
+| `ordered_top20` (`*[_type == "post"] \| order(n desc)[0...20]`) | 13.0 ms / 17.0 ms | 14.9 ms / 19.6 ms |
+| `author_join_20` (top 20 posts + `author->name`) | 11.0 ms / 19.0 ms | 13.2 ms / 20.8 ms |
+| `subquery_in` (`author._ref in *[_type == "author" && n < 5000]._id`) | 16.0 ms / 37.0 ms | 17.3 ms / 38.4 ms |
+| `multi_join_100` (100 posts + `author->{}` + `categories[]->title`) | 24.0 ms / 30.0 ms | 25.6 ms / 30.9 ms |
 
-### Architectural trade-offs behind these numbers
+Twenty sequential single-document `patch` mutations with `visibility=sync` took 6.3 ms at p50 and 18.6 ms at p95 over HTTP.
 
-- **Why Sanity's server `ms` is lower on arbitrary-attribute filters/sorts (`n`, `publishedAt`):** Sanity's hosted Content Lake maintains automatic inverted indexes across every JSON attribute. Liberty on PostgreSQL 18 indexes system columns (`_id`, `_type`, `_createdAt`, `_updatedAt`) out of the box, pushes down predicates/sorts where indexes exist, and evaluates arbitrary JSON predicates in Rust over type-narrowed rows. Point lookups match (`3.0 ms` vs `3.0 ms`); joins and subqueries stay within ~3–9 ms server-side and are 2×–7× faster end-to-end when colocated with your application.
-- **Why `visibility=sync` writes are ~160× faster on Liberty:** Sanity's `visibility=sync` waits for distributed multi-region index propagation (~1 s). Liberty commits mutations atomically inside PostgreSQL 18 and advances the durable read watermark immediately, making the new revision visible to readers in ~6 ms.
-
-Run this comparison against your own Sanity dataset with [compare.mjs](../benches/reference/sanity-content-lake/compare.mjs):
-
-```sh
-node benches/reference/sanity-content-lake/compare.mjs \
-  --sanity-url https://<project>.<sanity-api-host> \
-  --sanity-dataset <dataset> \
-  --liberty-url http://<project>.localhost:7350 \
-  --liberty-dataset <dataset>
-```
+Liberty indexes system fields (`_id`, `_type`, `_updatedAt`). A filter or sort on another field, such as `n` here, reads every candidate document until you [add an index for it](performance.md#index-the-attributes-you-query).
 
 ---
 

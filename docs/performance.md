@@ -1,7 +1,7 @@
 # Performance guide
 
-For measured results (Liberty vs. Sanity Content Lake, `liberty-groq` vs.
-`groq-js`, `liberty-value` vs. `serde_json`, and Mendoza/image timings), see
+For measured results (Liberty over HTTP, `liberty-groq` vs. `groq-js`,
+`liberty-value` vs. `serde_json`, and Mendoza/image timings), see
 [benchmarks](benchmarks.md).
 
 ## Algorithm standard

@@ -2,11 +2,16 @@
 
 ## Unreleased
 
-Liberty is in pre-release. This entry describes the current development tree.
+Nothing yet.
+
+## 0.1.0 (2026-12-22)
+
+The first public release. Liberty is still early: any 0.x release may contain
+breaking changes, which this changelog lists first.
 
 ### License
 
-- Liberty is now available under the [MIT license](../LICENSE). Bundled
+- Liberty is available under the [MIT license](../LICENSE). Bundled
   third-party code and fonts retain their own terms.
 
 ### Configuration and security

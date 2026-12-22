@@ -20,7 +20,7 @@ them. Stop testing if you encounter someone else's data.
 
 ## Scope
 
-Liberty is in pre-release. Include the exact affected build even if you
+Liberty is an early 0.x release. Include the exact affected build even if you
 cannot reproduce on the latest development commit. There is no maintained
 stable release line yet. Please coordinate disclosure with the maintainers
 so operators can receive mitigation or upgrade instructions.

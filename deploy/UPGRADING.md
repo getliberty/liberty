@@ -1,6 +1,6 @@
 # Upgrading Liberty
 
-Read the [changelog](../docs/CHANGELOG.md) for the target build. During pre-release,
+Read the [changelog](../docs/CHANGELOG.md) for the target build. During 0.x,
 record the exact source commit or image digest for both builds. Build the
 [Console](README.md#admin-console) from the same commit as the server. Keep the
 bundle, configuration and key material for each build.

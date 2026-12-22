@@ -334,7 +334,7 @@ dependencies = [
 
 [[package]]
 name = "assets-http"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "hdrhistogram",
@@ -517,7 +517,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "bench-support"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "sysinfo",
@@ -2499,7 +2499,7 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "liberty-api"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "axum",
  "criterion",
@@ -2552,7 +2552,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-assets"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -2595,7 +2595,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-auth"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "argon2",
  "base64 0.23.1",
@@ -2628,7 +2628,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "nutype",
  "proptest",
@@ -2646,7 +2646,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-fuzz"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arbitrary",
  "liberty-assets",
@@ -2668,7 +2668,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-graphql"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "apollo-compiler",
  "foldhash",
@@ -2684,7 +2684,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-groq"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocation-counter",
  "criterion",
@@ -2709,7 +2709,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-image"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "blurhash",
@@ -2741,7 +2741,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-import"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "criterion",
@@ -2767,7 +2767,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-listen"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -2790,7 +2790,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-manage"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "base64 0.23.1",
@@ -2828,7 +2828,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-mcp"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "foldhash",
@@ -2851,7 +2851,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-mendoza"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "criterion",
  "liberty-mendoza",
@@ -2868,7 +2868,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-mutate"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "criterion",
  "hex",
@@ -2886,7 +2886,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-otel"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "http",
  "liberty-api",
@@ -2900,7 +2900,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-server"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2971,7 +2971,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-store"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocation-counter",
  "bytes",
@@ -3002,7 +3002,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-testkit"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "http",
@@ -3026,7 +3026,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-value"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "criterion",
  "itoa",
@@ -3043,7 +3043,7 @@ dependencies = [
 
 [[package]]
 name = "liberty-wire"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "http",
@@ -4323,7 +4323,7 @@ dependencies = [
 
 [[package]]
 name = "read-path"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "bench-support",
@@ -5179,7 +5179,7 @@ checksum = "5c0e04424e733e69714ca1bbb9204c1a57f09f5493439520f9f68c132ad25eec"
 
 [[package]]
 name = "storage-spike"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -6498,7 +6498,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "write-path"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "bench-support",
@@ -6549,7 +6549,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",

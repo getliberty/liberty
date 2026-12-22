@@ -15,7 +15,7 @@ Your provider’s compute, storage and network rates still apply.
 
 [Docker quickstart](#try-it-locally) · [Console](apps/console/README.md) · [Benchmarks](docs/benchmarks.md) · [Deployment](deploy/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](docs/CHANGELOG.md) · [Contributing](.github/CONTRIBUTING.md)
 
-**Pre-release.** Tested against Sanity’s unmodified upstream suites. Check the
+**Early release (0.x).** Tested against Sanity’s unmodified upstream suites. Check the
 operations your application relies on before moving production data. For
 upgrades and rollback, see the [upgrade guide](deploy/UPGRADING.md).
 

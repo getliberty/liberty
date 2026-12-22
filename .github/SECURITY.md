@@ -4,9 +4,8 @@ Please keep suspected vulnerabilities private. This includes access across proje
 unexpected public asset access, exposed credentials and permission bypasses.
 
 On GitHub, open **Security → Report a vulnerability** if available. If the button
-is missing, ask for a private reporting channel in a blank issue. A title such as
-“Private maintainer contact requested” is enough. Leave out the affected feature,
-technical details and attachments until you have a verified private channel.
+is missing, email [security@getliberty.io](mailto:security@getliberty.io). Never
+put the affected feature, technical details or attachments in a public issue.
 
 ## What to send privately
 

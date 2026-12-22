@@ -4,6 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
+        Search existing issues and pull requests for the symptom first.
         This issue is public. For a suspected vulnerability, follow .github/SECURITY.md.
         Use synthetic data. Remove credentials, cookies, invitation codes and private hostnames.
   - type: input
@@ -17,7 +18,7 @@ body:
     id: steps
     attributes:
       label: How can we reproduce it?
-      description: Start with a fresh project if possible. Include a minimal document, query or sequence of clicks.
+      description: Include a minimal document, query or sequence of clicks. For a verification failure, paste the exact case ID and command.
     validations:
       required: true
   - type: textarea

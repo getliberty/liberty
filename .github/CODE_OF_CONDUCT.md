@@ -12,9 +12,10 @@ retaliation against people who raise concerns are unacceptable.
 
 ## Reporting and response
 
-Contact an uninvolved maintainer privately. If you have no verified contact,
-open a blank issue asking for private maintainer contact. Keep names, evidence
-and details out of the public issue. On GitHub you can also use **Report abuse**.
+Email [conduct@getliberty.io](mailto:conduct@getliberty.io). If your report is
+about a maintainer who may read that address, contact another maintainer
+privately. Keep names, evidence and details out of public issues. On GitHub you
+can also use **Report abuse**.
 
 Include what happened, where it happened and how to reach you safely.
 Maintainers should limit access to the report to people handling it and step

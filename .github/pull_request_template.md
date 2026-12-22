@@ -4,8 +4,10 @@
 
 ## How did you verify it?
 
-<!-- List commands and outcomes. Explain anything still untested. Include before/after
-screenshots for UI work or measurements for performance claims where helpful. -->
+<!-- Give a reviewer the shortest way to check the change. Include the command or
+steps, case ID if relevant, and results before and after. For shared API changes,
+name the affected clients and any you couldn't test. Include screenshots for UI
+work or measurements for performance claims where helpful. -->
 
 ## Review checklist
 

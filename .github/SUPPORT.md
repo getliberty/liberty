@@ -2,7 +2,7 @@
 
 | I need help with | Start here |
 | --- | --- |
-| Running Studio locally | [Local setup](../README.md#try-it-locally) |
+| Running Studio locally | [Studio access](../deploy/quickstart/README.md) |
 | Signing in to the Console | [Development login](../apps/console/README.md#run-locally) or [deployed accounts](../deploy/README.md#console-access) |
 | Deploying or upgrading | [Compose setup](../deploy/compose/README.md) or [upgrade and rollback](../deploy/UPGRADING.md) |
 | Missing usage history | [Metrics setup and troubleshooting](../deploy/compose/metrics.md) |
@@ -17,6 +17,9 @@ For a missing capability, explain the workflow in a feature request.
 
 Public examples should use synthetic data. Remove credentials, tokens, private
 URLs, customer content and invitation links from logs and screenshots.
+
+For anything that does not belong in a public issue, email
+[hello@getliberty.io](mailto:hello@getliberty.io).
 
 **Suspect a security issue?** Follow the [private reporting guidance](SECURITY.md).
 For conduct concerns, see the [code of conduct](CODE_OF_CONDUCT.md#reporting-and-response).

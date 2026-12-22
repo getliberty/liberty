@@ -1,21 +1,42 @@
-# Liberty
-
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logos/mark-reverse.svg">
-  <img align="right" width="100" alt="" src="docs/brand/logos/mark-color.svg">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
+  <img width="100%" alt="Liberty" src=".github/readme/banner-light.svg">
 </picture>
+
+# Keep Sanity Studio. Own your backend.
 
 Liberty is a self-hosted Content Lake built in Rust on PostgreSQL 18.
 Keep using Sanity Studio and `@sanity/client` while running the API, database
 and object storage on your own infrastructure.
 
-[Console](apps/console/README.md) · [Benchmarks](docs/benchmarks.md) · [Deployment](deploy/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](docs/CHANGELOG.md) · [Contributing](.github/CONTRIBUTING.md)
+Choose where you store documents, assets and backups. Separate staging and
+production without per-dataset fees. Liberty charges no bandwidth fees.
+Your provider’s compute, storage and network rates still apply.
+
+[Docker quickstart](#try-it-locally) · [Console](apps/console/README.md) · [Benchmarks](docs/benchmarks.md) · [Deployment](deploy/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](docs/CHANGELOG.md) · [Contributing](.github/CONTRIBUTING.md)
 
 **Pre-release.** Tested against Sanity’s unmodified upstream suites. Check the
 operations your application relies on before moving production data. For
 upgrades and rollback, see the [upgrade guide](deploy/UPGRADING.md).
 
 ![GROQ playground showing query results and the SQL executed by PostgreSQL](.github/readme/playground.png)
+
+## Try it locally
+
+Install Docker with Compose v2 or newer. From the repository root, run
+
+```sh
+docker compose up -d --wait
+```
+
+The first run builds Liberty inside Docker, starts PostgreSQL 18 and loads three
+posts and two authors. [Open the posts query](http://demo.localhost:7350/v2025-02-19/data/query/production?query=*%5B_type%20%3D%3D%20%22post%22%5D%7Btitle%7D)
+in your browser. The public sample dataset is served on loopback only.
+
+Run `docker compose down` to stop the demo and retain local data.
+See [Docker quickstart](deploy/quickstart/README.md) for storage, Studio access and
+release images. To develop the server or run the Console demo, follow the
+[contributor setup](.github/CONTRIBUTING.md#contributor-setup).
 
 ## What you can do
 
@@ -35,17 +56,18 @@ upgrades and rollback, see the [upgrade guide](deploy/UPGRADING.md).
 
 ## Upstream compatibility
 
-Liberty runs Sanity’s unmodified upstream suites via `cargo xtask verify`
-with committed coverage snapshots under
-[`conformance/coverage/`](conformance/coverage/):
+`cargo xtask verify` checks Liberty against Sanity’s upstream suites.
+[Supported scope](docs/compatibility.md) covers the workflows listed in the
+guide. Full upstream includes every case. Image URL and integration exclusions
+still run as expected failures.
 
-| Upstream suite | Passing | Where it runs | Snapshot |
-| --- | --- | --- | --- |
-| `sanity-io/groq-test-suite` | **10,578 / 10,578** (100%) | CI & local | [groq-suite.snap](conformance/coverage/groq-suite.snap) |
-| `sanity-io/sanity` (`studio-e2e`) | **139 / 139** runnable (26 skipped upstream) | Local | [studio-e2e.snap](conformance/coverage/studio-e2e.snap) |
-| `sanity-io/image-url` | **48 / 55** (87.3%) | CI & local | [image-url.snap](conformance/coverage/image-url.snap) |
-| `sanity-io/client` (integration) | **17 / 20** (85.0%) | Local | [client-integration.snap](conformance/coverage/client-integration.snap) |
-| `sanity-io/client` (unit) | **434 / 744** (remaining gaps categorized) | CI & local | [client-unit.snap](conformance/coverage/client-unit.snap) |
+| Suite | Supported scope | Full upstream | Coverage notes | Runs in |
+| --- | --- | --- | --- | --- |
+| `sanity-io/groq-test-suite` | **10,578 / 10,578 (100%)** | [10,578 / 10,578](conformance/coverage/groq-suite.snap) | No exclusions | CI & local |
+| `sanity-io/sanity` (Studio E2E) | **139 / 139 (100%)** | [139 / 165](conformance/coverage/studio-e2e.snap) | 26 skipped per upstream annotations | Local |
+| `sanity-io/image-url` | **48 / 48 (100%)** | [48 / 55](conformance/coverage/image-url.snap) | [4 Media Library, 1 Canvas](conformance/expectations/image-url.toml), 2 URLs [rejected by Sanity’s CDN](conformance/fixtures/oracle/cdn-focal-point.json) | CI & local |
+| `sanity-io/client` (integration) | **17 / 17 (100%)** | [17 / 20](conformance/coverage/client-integration.snap) | [2 Media Library, 1 Agent Actions prompt](conformance/expectations/client-integration.toml) | Local |
+| `sanity-io/client` (unit) | — | [434 / 744](conformance/coverage/client-unit.snap) | [256 deferred, 54 mock/API differences](docs/compatibility.md#client-unit-tests) | CI & local |
 
 ## Benchmarks
 
@@ -57,7 +79,7 @@ commands.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/benchmarks-dark.svg">
-  <img alt="Liberty benchmark highlights comparing GROQ engine vs groq-js, live PostgreSQL 18 API vs hosted Sanity Content Lake, and document patching vs serde_json" src=".github/readme/benchmarks-light.svg">
+  <img width="100%" alt="In-memory GROQ queries over 10,000 documents. Liberty and groq-js times are shown on a logarithmic scale. See the benchmark tables for the full results." src=".github/readme/benchmarks-light.svg">
 </picture>
 
 | Workload | Liberty | Reference | Notes |
@@ -68,62 +90,17 @@ commands.
 | Live `patch` (`visibility=sync`) | **6.3 ms** p50 | 1,029 ms p50 (hosted Sanity) | PG18 ACID commit vs. global index |
 | `keyed10k` 51-op patch (keep orig.) | **6.79 µs** (`liberty-value`) | 2.74 ms (`serde_json`) | **404×** · structural sharing |
 
-## Try it locally
-
-Install the [pinned Rust toolchain](rust-toolchain.toml), Docker with Compose,
-[`mkcert`](https://github.com/FiloSottile/mkcert) (run `mkcert -install` once
-for local HTTPS), Node.js and pnpm. On Linux `x86_64`, also install `nasm`,
-`pkg-config` and `build-essential`.
-
-**Fastest way to explore the API + Console** (skips cloning upstream Studio and
-Playwright):
-
-```sh
-cargo xtask setup --services
-cargo xtask dev --console
-```
-
-**Full Studio + upstream test-suite setup** (clones pinned Studio, `@sanity/client`
-and Playwright):
-
-```sh
-cargo xtask setup
-cargo xtask dev
-```
-
-Open the Studio URL printed by `cargo xtask dev` and choose **Liberty dev login**.
-Ctrl+C stops Studio and the API server.
-
-| Goal | Command |
-| --- | --- |
-| Open the [Console](apps/console/README.md#run-locally) with live reload | `cargo xtask dev --console` |
-| Try an optimized server and a built Studio | `cargo xtask dev --release` |
-| Run verification (needs `cargo-nextest`, `cargo-deny`, `cargo-shear`, `typos`) | `cargo xtask verify` |
-| Print local environment variables, including credentials | `cargo xtask env` |
-
-The Console development command uses a separate temporary database. It prints
-an HTTPS URL and the path to a private login file. Sign in, open a project and
-run this read-only query in the [GROQ playground](apps/console/README.md#run-and-inspect-groq).
-
-```groq
-{
-  "posts": count(*[_type == "post"]),
-  "recent": *[_type == "post"] | order(_createdAt desc)[0...3]{title}
-}
-```
-
-An empty dataset returns `{"posts": 0, "recent": []}`. Expand **SQL pushdown**
-to see which operations ran in PostgreSQL.
-
-The [development configuration](deploy/dev/devenv.toml) defines ports and seed data.
-Set `LIBERTY_STUDIO_PORT` to change the Studio port. **`cargo xtask dev --fresh`
-deletes the development database** before reseeding it.
-
 ## Run a persistent instance
 
-Start with the [Compose guide](deploy/compose/README.md). For individual services,
+The [release workflow](.github/workflows/release.yml) builds one versioned
+server image for Linux amd64 and arm64. The [Compose guide](deploy/compose/README.md)
+uses the same image for migrations and the API. For individual services,
 use `liberty migrate`, `liberty seed --project <id> --dataset <name> --documents <file.ndjson>`
 and `liberty serve`. See `liberty serve --help` for options.
+
+Queries that filter or sort on your own fields can each get an index, for
+example `liberty index create slug.current`. The
+[performance guide](docs/performance.md#index-the-attributes-you-query) explains how to choose them.
 
 - [Connect a local Studio](deploy/README.md#sign-in-to-studio-locally)
 - [Deploy the Console](apps/console/README.md#serve-a-deployment)
@@ -144,4 +121,8 @@ out of public issues.
 
 ## License
 
-[MIT](LICENSE) · [Third-party notices](docs/third-party-notices.md) · [Brand assets](docs/brand/README.md)
+Liberty is an independent project. It is not affiliated with, endorsed by or
+sponsored by Sanity. Sanity and other names belong to their owners and are used
+only to describe compatibility.
+
+[MIT](LICENSE) · [Third-party notices](docs/third-party-notices.md)

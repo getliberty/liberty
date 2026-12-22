@@ -64,6 +64,21 @@ An authorized maintainer tags the reviewed commit with the exact workspace
 version prefixed by `v`. The [workflow](workflows/release.yml) owns the accepted
 version format and publication checks. Treat published tags as immutable.
 
+The workflow publishes to `ghcr.io/<owner>/<repository>` in lowercase.
+Both stable and prerelease builds get a `sha-<short-commit>` tag. The
+[pinned Docker metadata action](https://github.com/docker/metadata-action/blob/c299e40c65443455700f0fdfc63efafe5b349051/README.md#typesemver)
+also creates the following version tags.
+
+| Example Git tag | Version tags updated on GHCR |
+| --- | --- |
+| `v0.1.0-alpha.1` | `0.1.0-alpha.1` only |
+| `v0.1.0` | `0.1.0`, `0.1`, `latest` |
+
+After publication and attestation, copy the digest-pinned `LIBERTY_IMAGE`
+assignment and commands from the run summary into the release notes. Check
+that a signed-out user can [pull the image and check its version](../deploy/compose/README.md#use-a-published-image)
+before announcing public availability.
+
 Verify both architectures, checksums, attestations and the image digest.
 Smoke-test the published image against a disposable deployment. Create the
 release entry with the matching source, release notes, upgrade instructions,

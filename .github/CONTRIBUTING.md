@@ -19,7 +19,9 @@ Preserve upstream attribution and call out any third-party code or assets.
 
 ## Show the problem
 
-Search existing issues first. For a compatibility bug, include the smallest
+Search issues, open and merged pull requests, and the current source for the
+symptom before starting. If someone already has a fix in progress, try their
+reproduction and share what you found. For a compatibility bug, include the smallest
 synthetic dataset and request that show the difference. Specify the API date,
 perspective and caller role when they matter. A Studio screen recording helps
 with interaction bugs. Check every frame for credentials and private data.
@@ -27,9 +29,52 @@ with interaction bugs. Check every frame for credentials and private data.
 For a new feature, describe the task someone is trying to complete and where
 the current workflow breaks down. Include the smallest example of the proposed behavior.
 
+## Contributor setup
+
+Install the [pinned Rust toolchain](../rust-toolchain.toml), Docker with Compose,
+[`mkcert`](https://github.com/FiloSottile/mkcert) (run `mkcert -install` once
+for local HTTPS), Node.js 26 and [pnpm](../apps/console/package.json). On Linux `x86_64`, also install `nasm`,
+`pkg-config` and `build-essential`.
+
+**Try the Console with sample data** from the repository root.
+
+```sh
+cargo xtask dev --demo
+```
+
+Open the printed HTTPS URL and sign in using the private login file. In
+**Projects**, open the project, select **GROQ** and run `count(*[_type == "post"])`.
+Expect **3**. The [demo walkthrough](../deploy/dev/demo.md) shows how to follow
+an author reference and inspect the SQL. Ctrl+C removes the temporary database.
+
+Run `cargo xtask doctor` to check local prerequisites or add `--json` for scripts.
+For an empty Console, run `cargo xtask setup --services` then `cargo xtask dev --console`.
+
+**Full Studio + upstream test-suite setup** (clones pinned Studio, `@sanity/client`
+and Playwright):
+
+```sh
+cargo xtask setup
+cargo xtask dev
+```
+
+Open the Studio URL printed by `cargo xtask dev` and choose **Liberty dev login**.
+Ctrl+C stops Studio and the API server.
+
+| Goal | Command |
+| --- | --- |
+| Open the [Console](../apps/console/README.md#run-locally) with live reload | `cargo xtask dev --console` |
+| Try an optimized server and a built Studio | `cargo xtask dev --release` |
+| Run verification (needs `cargo-nextest`, `cargo-deny`, `cargo-shear`, `typos`) | `cargo xtask verify` |
+| Print local environment variables, including credentials | `cargo xtask env` |
+
+The [development configuration](../deploy/dev/devenv.toml) defines ports and seed data.
+Set `LIBERTY_STUDIO_PORT` to change the Studio port. **`cargo xtask dev --fresh`
+deletes the development database** before reseeding it.
+
 ## Make a change
 
-1. Follow the [local setup](../README.md#try-it-locally) and create a branch.
+1. Follow the [local setup](#contributor-setup) and create a branch.
    Use the [Console walkthrough](../apps/console/README.md#run-locally) for UI work.
 2. Start with a failing test or a reproducible example. For a client issue,
    check the response status, headers and body. For a listener, check event
@@ -51,16 +96,21 @@ Run these commands from the repository root as the change takes shape.
 
 | When | Command |
 | --- | --- |
+| Checking local Console prerequisites | `cargo xtask doctor` |
 | Checking project structure and documentation | `cargo xtask tidy` |
-| Finding checks affected by your diff | `cargo xtask verify --affected` |
+| Running checks affected by your diff | `cargo xtask verify --affected` |
+| Replaying unexpected cases from the last run | `cargo xtask verify --failed` |
 | Running lint, unit, conformance and contract checks | `cargo xtask verify` |
 | Checking the committed change on a clean working tree | `cargo xtask ready` |
 
-For focused checks by subsystem, see the [verification guide](../docs/verification.md).
+Use the [verification guide](../docs/verification.md) to choose checks by
+subsystem or [replay a single case](../docs/verification.md#replay-a-compatibility-case).
+If a shared API changes, identify which clients use it. For example, a publish
+fix may affect both Studio and `@sanity/client`. Report what you checked in
+each affected client and any gaps.
 
-For unexpected results, open `target/verify/reports/summary.json` and the
-corresponding stage report. Include the failing case ID and a short, redacted
-excerpt in your pull request. Never paste the output of `cargo xtask env`,
+Include the failing case ID and a short, redacted excerpt in your pull
+request when available. Never paste the output of `cargo xtask env`,
 login files, database URLs or raw production logs.
 
 ## Using AI tools

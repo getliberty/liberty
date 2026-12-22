@@ -1,109 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 370" width="840" height="370" role="img" aria-label="Liberty benchmark comparison: GROQ engine vs groq-js, live PostgreSQL 18 vs hosted Sanity Content Lake, and document patching vs serde_json">
-  <defs>
-    <style>
-      .bg { fill: #FFFFFF; stroke: #DCE1ED; stroke-width: 1; }
-      .panel { fill: #F5F7FF; stroke: #DCE1ED; stroke-width: 1; }
-      .title { font: 600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #10152C; }
-      .subtitle { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #505972; }
-      .label { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #10152C; }
-      .val-liberty { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #263EF5; }
-      .val-base { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #505972; }
-      .badge { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #10674D; }
-      .legend { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #505972; }
-      .bar-liberty { fill: #263EF5; rx: 3; }
-      .bar-base { fill: #B8C2D9; rx: 3; }
-      .divider { stroke: #DCE1ED; stroke-width: 1; }
-    </style>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="358" viewBox="0 0 840 358" role="img" aria-labelledby="title description">
+  <title id="title">In-memory GROQ queries on 10,000 documents</title>
+  <desc id="description">Milliseconds on a logarithmic scale. Liberty compared to groq-js 2.0.4. The subquery exceeded 60 seconds with groq-js.</desc>
+  <style>
+    text { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #07194C }
+    .header { font-size: 19px; font-weight: 650 }
+    .axis { font-size: 13px; fill: #405675 }
+    .number { font-family: ui-monospace, Menlo, Consolas, monospace; text-anchor: end; font-variant-numeric: tabular-nums }
+    .liberty { fill: #104CCA; font-weight: 650 }
+    .reference { fill: #405675 }
+    .grid { stroke: #CCDEEF }
+  </style>
+  <rect width="840" height="358" rx="14" fill="#F5FAFF"/>
+  <text class="header" x="26" y="38">In-memory GROQ queries</text>
+  <text class="axis" x="26" y="60">10,000 documents · Lower is better</text>
+  <circle class="liberty" cx="608" cy="43" r="6"/>
+  <text class="liberty" x="622" y="48">Liberty</text>
+  <rect class="reference" x="705" y="38" width="10" height="10"/>
+  <text x="724" y="48">groq-js 2.0.4</text>
+  <path class="grid" d="M26 84H814"/>
+  <path class="grid" d="M154 102V300"/>
+  <text class="axis" x="154" y="327" text-anchor="middle">1 ms</text>
+  <path class="grid" d="M232 102V300"/>
+  <text class="axis" x="232" y="327" text-anchor="middle">10 ms</text>
+  <path class="grid" d="M310 102V300"/>
+  <text class="axis" x="310" y="327" text-anchor="middle">100 ms</text>
+  <path class="grid" d="M388 102V300"/>
+  <text class="axis" x="388" y="327" text-anchor="middle">1 s</text>
+  <path class="grid" d="M466 102V300"/>
+  <text class="axis" x="466" y="327" text-anchor="middle">10 s</text>
+  <path class="grid" d="M544 102V300"/>
+  <text class="axis" x="544" y="327" text-anchor="middle">100 s</text>
 
-  <rect class="bg" x="0.5" y="0.5" width="839" height="369" rx="10"/>
+  <text x="26" y="125">Filter</text>
+  <path class="grid" d="M163.4 120H268.54" stroke-width="4"/>
+  <circle class="liberty" cx="163.4" cy="120" r="6"/>
+  <rect class="reference" x="263.54" y="115" width="10" height="10"/>
+  <text class="number liberty" x="668" y="125">1.32 ms</text>
+  <text class="number reference" x="814" y="125">29.41 ms</text>
 
-  <!-- Header -->
-  <text class="title" x="24" y="30">Liberty Performance Highlights (lower is better)</text>
-  <text class="subtitle" x="24" y="48">Apple M1 Pro (32 GB) · Rust 1.100.1 · PostgreSQL 18 · Node v26.15.1 · SHA-256 output parity verified on every query</text>
+  <text x="26" y="166">Order top 20</text>
+  <path class="grid" d="M170.13 161H246.05" stroke-width="4"/>
+  <circle class="liberty" cx="170.13" cy="161" r="6"/>
+  <rect class="reference" x="241.05" y="156" width="10" height="10"/>
+  <text class="number liberty" x="668" y="166">1.61 ms</text>
+  <text class="number reference" x="814" y="166">15.14 ms</text>
 
-  <!-- Legend -->
-  <rect class="bar-liberty" x="620" y="18" width="12" height="10"/>
-  <text class="legend" x="638" y="27">Liberty</text>
-  <rect class="bar-base" x="712" y="18" width="12" height="10"/>
-  <text class="legend" x="730" y="27">Reference</text>
+  <text x="26" y="207">Count</text>
+  <path class="grid" d="M154.67 202H253.85" stroke-width="4"/>
+  <circle class="liberty" cx="154.67" cy="202" r="6"/>
+  <rect class="reference" x="248.85" y="197" width="10" height="10"/>
+  <text class="number liberty" x="668" y="207">1.02 ms</text>
+  <text class="number reference" x="814" y="207">19.06 ms</text>
 
-  <!-- Panel 1: GROQ Engine -->
-  <rect class="panel" x="20" y="64" width="390" height="266" rx="8"/>
-  <text class="title" x="36" y="88">GROQ Engine (10,000 docs, in-memory)</text>
-  <text class="subtitle" x="36" y="104">liberty-groq (Rust) vs. groq-js@2.0.4 (Node 26)</text>
+  <text x="26" y="248">Join</text>
+  <path class="grid" d="M192.76 243H414.63" stroke-width="4"/>
+  <circle class="liberty" cx="192.76" cy="243" r="6"/>
+  <rect class="reference" x="409.63" y="238" width="10" height="10"/>
+  <text class="number liberty" x="668" y="248">3.14 ms</text>
+  <text class="number reference" x="814" y="248">2,194.84 ms</text>
 
-  <!-- Row 1: filter -->
-  <text class="label" x="36" y="132">filter</text>
-  <text class="badge" x="352" y="132" text-anchor="end">22.3x faster</text>
-  <rect class="bar-liberty" x="36" y="139" width="12" height="9"/>
-  <text class="val-liberty" x="54" y="147">1.32 ms</text>
-  <rect class="bar-base" x="36" y="152" width="260" height="9"/>
-  <text class="val-base" x="302" y="160">29.41 ms</text>
-
-  <!-- Row 2: count -->
-  <text class="label" x="36" y="184">count</text>
-  <text class="badge" x="352" y="184" text-anchor="end">18.6x faster</text>
-  <rect class="bar-liberty" x="36" y="191" width="10" height="9"/>
-  <text class="val-liberty" x="52" y="199">1.02 ms</text>
-  <rect class="bar-base" x="36" y="204" width="169" height="9"/>
-  <text class="val-base" x="211" y="212">19.06 ms</text>
-
-  <!-- Row 3: order_top -->
-  <text class="label" x="36" y="236">order_top</text>
-  <text class="badge" x="352" y="236" text-anchor="end">9.4x faster</text>
-  <rect class="bar-liberty" x="36" y="243" width="15" height="9"/>
-  <text class="val-liberty" x="57" y="251">1.61 ms</text>
-  <rect class="bar-base" x="36" y="256" width="134" height="9"/>
-  <text class="val-base" x="176" y="264">15.14 ms</text>
-
-  <!-- Row 4: join -->
-  <text class="label" x="36" y="288">join (5k posts -&gt; author)</text>
-  <text class="badge" x="394" y="288" text-anchor="end">699x faster</text>
-  <rect class="bar-liberty" x="36" y="295" width="4" height="9"/>
-  <text class="val-liberty" x="46" y="303">3.14 ms (hash join)</text>
-  <rect class="bar-base" x="36" y="308" width="278" height="9"/>
-  <text class="val-base" x="320" y="316">2,195 ms</text>
-
-  <!-- Panel 2: Live API & Document Engine -->
-  <rect class="panel" x="430" y="64" width="390" height="266" rx="8"/>
-  <text class="title" x="446" y="88">Live API (PG18) &amp; Document Engine</text>
-  <text class="subtitle" x="446" y="104">vs. hosted Sanity Content Lake (2k docs) &amp; serde_json</text>
-
-  <!-- Row 1: point_lookup HTTP -->
-  <text class="label" x="446" y="132">point_lookup HTTP p50 (srv 3.0 ms tie)</text>
-  <text class="badge" x="804" y="132" text-anchor="end">7.2x</text>
-  <rect class="bar-liberty" x="446" y="139" width="36" height="9"/>
-  <text class="val-liberty" x="488" y="147">5.6 ms</text>
-  <rect class="bar-base" x="446" y="152" width="260" height="9"/>
-  <text class="val-base" x="712" y="160">40.1 ms</text>
-
-  <!-- Row 2: sync patch -->
-  <text class="label" x="446" y="184">patch (visibility=sync) HTTP p50</text>
-  <text class="badge" x="804" y="184" text-anchor="end">163x</text>
-  <rect class="bar-liberty" x="446" y="191" width="4" height="9"/>
-  <text class="val-liberty" x="456" y="199">6.3 ms (PG18 ACID)</text>
-  <rect class="bar-base" x="446" y="204" width="276" height="9"/>
-  <text class="val-base" x="728" y="212">1,029 ms</text>
-
-  <line class="divider" x1="446" y1="226" x2="804" y2="226"/>
-
-  <!-- Row 3: value patch51 -->
-  <text class="label" x="446" y="246">keyed10k patch51 (vs. serde_json)</text>
-  <text class="badge" x="804" y="246" text-anchor="end">404x</text>
-  <rect class="bar-liberty" x="446" y="253" width="4" height="9"/>
-  <text class="val-liberty" x="456" y="261">6.79 us (structural sharing)</text>
-  <rect class="bar-base" x="446" y="266" width="274" height="9"/>
-  <text class="val-base" x="726" y="274">2,743 us</text>
-
-  <!-- Row 4: mendoza apply -->
-  <text class="label" x="446" y="296">mendoza create_patch (1k PT blocks)</text>
-  <text class="badge" x="804" y="296" text-anchor="end">23x</text>
-  <rect class="bar-liberty" x="446" y="303" width="12" height="9"/>
-  <text class="val-liberty" x="464" y="311">0.26 ms (shared) · apply: 645 ns</text>
-  <rect class="bar-base" x="446" y="316" width="274" height="9"/>
-  <text class="val-base" x="726" y="324">5.94 ms</text>
-
-  <!-- Footer -->
-  <text class="subtitle" x="24" y="352">Note: bars are scaled per group; full server-ms vs. RTT breakdown and trade-offs (incl. Sanity inverted indexes) in docs/benchmarks.md</text>
+  <text x="26" y="289">Subquery</text>
+  <path class="grid" d="M174.1 284H526.7" stroke-width="4"/>
+  <circle class="liberty" cx="174.1" cy="284" r="6"/>
+  <path class="reference" d="M526.7 278l12 6-12 6Z"/>
+  <text class="number liberty" x="668" y="289">1.81 ms</text>
+  <text class="number reference" x="814" y="289">&gt;60,000 ms</text>
+  <text class="axis" x="814" y="327" text-anchor="end">Logarithmic scale</text>
 </svg>

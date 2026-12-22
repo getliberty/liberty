@@ -19,6 +19,47 @@ result count and bytes read separately.
   such as rows visited or calls to the document source. Timing assertions on
   shared CI machines are sensitive to unrelated load.
 
+## Index the attributes you query
+
+Every database has indexes on `_id`, `_type` and, within a type, `_updatedAt`. A filter or
+`order()` on another attribute reads every candidate document until an operator
+adds an index for it:
+
+```sh
+liberty index create slug.current          # ==, in and order(slug.current)
+liberty index create "publishedAt desc"    # order(publishedAt desc), and ==
+liberty index create "references()"        # references("id"), references($ids)
+liberty index list
+liberty index drop slug.current
+```
+
+- **What an attribute index serves:** `==` and `in` against constants or
+  parameters, in either direction, and `order()` in the index's direction. It
+  helps most together with `_type == "..."`. A path is letters, digits and `_`
+  joined by dots; array elements such as `tags[0]` have no index.
+- **What it does not serve:** `null`, and strings longer than an index row
+  holds. Those queries return the same results without the index.
+- **`references()`** needs ids known before the scan. An id computed per
+  document, as in `references(^._id)`, does not use this index.
+- **Restart servers after a change.** `liberty serve` reads which indexes exist
+  at startup. Dropping an index a running server still uses is safe: results
+  stay the same, only slower.
+- **Cost:** each index takes disk space and adds work to every write.
+
+Liberty never creates these on its own and knows no attribute names: which
+ones a dataset needs depends on its queries. To decide:
+
+1. Find a slow query you run often, and run it in the Console playground,
+   which shows its timing and the SQL it became.
+2. Look at the attributes it compares with `==` or `in`, or passes first to
+   `order()`. Prefer one with many different values (a slug, a date, an email)
+   over one with a few (a status, a boolean), which narrows the scan little.
+3. Create the index, restart the server and run the query again. Drop the
+   index if the timing did not improve.
+
+Building and dropping block neither reads nor writes. A build that is
+interrupted is ignored; run the command again to replace it.
+
 ## Benchmarking
 
 Run a focused benchmark before and after the change on the same machine.

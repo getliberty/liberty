@@ -18,3 +18,10 @@ Vollbeding. It is provided "AS IS" without warranty of any kind, express or
 implied; the authors accept no liability for damages of any kind. The IJG
 authors' names may not be used in advertising or publicity relating to
 Liberty.
+
+## Geist and Geist Mono (Console)
+
+The Console serves the Geist and Geist Mono fonts
+(`apps/console/brand/fonts/`) under the SIL Open Font License, Version 1.1.
+The copyright notice and full license are in
+[`OFL.txt`](../apps/console/brand/fonts/OFL.txt), next to the fonts.

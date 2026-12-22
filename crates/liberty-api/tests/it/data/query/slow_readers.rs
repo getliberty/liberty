@@ -32,10 +32,11 @@ const RESULT: usize = 16 << 20;
 /// `min_response_rate` (240 B/s), and an 8 KiB chunk every 50 ms, well
 /// within `response_write_stall`. Before the completion deadline it held
 /// the result's memory for over a minute (a query waiting for that memory
-/// still timed out, 504). Its deadline is 3 s + 16 MiB at 4 MiB/s = 7 s
-/// from the request: wide enough for the blocked query (`request_timeout =
-/// 3 s`) to time out first even under load, and well before
-/// `response_write_stall` (10 s, checked every 2.5 s). Waiting for the
+/// still timed out, 504). Its deadline is 8 s + 16 MiB at 4 MiB/s = 12 s
+/// from the request: after the blocked query times out (`request_timeout =
+/// 8 s`, which the large result itself must also meet on a loaded machine:
+/// 3 s was not enough at load 24), and well before `response_write_stall`
+/// (20 s). Waiting for the
 /// trickling reader to observe EOF/reset (with fewer than `RESULT` bytes
 /// received) proves the server dropped the connection and freed the result
 /// memory before the next query runs, with no fixed wall-clock sleep.
@@ -54,8 +55,8 @@ async fn a_slow_reader_is_dropped_at_its_result_deadline(
     let server = server_with(store, |state| {
         state
             .limits(HttpLimits {
-                request_timeout: Duration::from_secs(3),
-                response_write_stall: Duration::from_secs(10),
+                request_timeout: Duration::from_secs(8),
+                response_write_stall: Duration::from_secs(20),
                 min_result_rate: NonZeroU64::new(4 << 20).unwrap(),
                 ..TEST_LIMITS
             })

@@ -13,7 +13,7 @@ Choose where you store documents, assets and backups. Separate staging and
 production without per-dataset fees. Liberty charges no bandwidth fees.
 Your provider’s compute, storage and network rates still apply.
 
-[Docker quickstart](#try-it-locally) · [Console](apps/console/README.md) · [Benchmarks](docs/benchmarks.md) · [Deployment](deploy/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](docs/CHANGELOG.md) · [Contributing](.github/CONTRIBUTING.md)
+[Try it](#try-it-locally) · [Console](apps/console/README.md) · [Benchmarks](docs/benchmarks.md) · [Deploy](deploy/compose/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](docs/CHANGELOG.md) · [Contributing](.github/CONTRIBUTING.md)
 
 **Early release (0.x).** Tested against Sanity’s unmodified upstream suites. Check the
 operations your application relies on before moving production data. For
@@ -23,21 +23,29 @@ upgrades and rollback, see the [upgrade guide](deploy/UPGRADING.md).
 
 ## Try it locally
 
-Install Docker with Compose v2 or newer. From the repository root, run
+You need Docker with Compose v2. There is nothing to clone:
 
 ```sh
-export LIBERTY_IMAGE=ghcr.io/getliberty/liberty:0.1.0
-docker compose up --no-build -d --wait
+curl -fsSL https://raw.githubusercontent.com/getliberty/liberty/main/compose.yaml | docker compose -f - up -d --wait
 ```
 
-This starts Liberty and PostgreSQL 18 and loads three posts and two authors. To
-build your checkout instead, leave out `LIBERTY_IMAGE` and `--no-build`. [Open the posts query](http://demo.localhost:7350/v2025-02-19/data/query/production?query=*%5B_type%20%3D%3D%20%22post%22%5D%7Btitle%7D)
-in your browser. The public sample dataset is served on loopback only.
+This starts Liberty and PostgreSQL 18 with three sample posts. [Open the posts query](http://demo.localhost:7350/v2025-02-19/data/query/production?query=*%5B_type%20%3D%3D%20%22post%22%5D%7Btitle%7D)
+in your browser. Only your own computer can reach it. The [demo guide](deploy/quickstart/README.md)
+shows how to connect Studio, and `docker compose -p liberty-demo down` stops it.
 
-Run `docker compose down` to stop the demo and retain local data.
-See [Docker quickstart](deploy/quickstart/README.md) for storage, Studio access and
-release images. To develop the server or run the Console demo, follow the
-[contributor setup](.github/CONTRIBUTING.md#contributor-setup).
+## Run it on a server
+
+One Compose file runs Liberty in production, and all it needs is a hostname and a password.
+The [Docker guide](deploy/compose/README.md) has the steps for
+
+- [your own server](deploy/compose/README.md#your-own-server), with automatic HTTPS;
+- [a proxy you already run](deploy/compose/README.md#your-own-proxy);
+- [Coolify](deploy/compose/README.md#coolify);
+- [a managed PostgreSQL](deploy/compose/managed-postgres.md).
+
+It also covers [S3 storage](deploy/compose/README.md#store-uploads-in-s3),
+[metrics](deploy/compose/README.md#metrics), [backups](deploy/compose/README.md#back-up-and-restore)
+and [upgrades](deploy/compose/README.md#upgrade).
 
 ## What you can do
 
@@ -91,13 +99,7 @@ commands.
 | Live `patch` (`visibility=sync`) | **6.3 ms** p50 | 1,029 ms p50 (hosted Sanity) | PG18 ACID commit vs. global index |
 | `keyed10k` 51-op patch (keep orig.) | **6.79 µs** (`liberty-value`) | 2.74 ms (`serde_json`) | **404×** · structural sharing |
 
-## Run a persistent instance
-
-The [release workflow](.github/workflows/release.yml) builds one versioned
-server image for Linux amd64 and arm64. The [Compose guide](deploy/compose/README.md)
-uses the same image for migrations and the API. For individual services,
-use `liberty migrate`, `liberty seed --project <id> --dataset <name> --documents <file.ndjson>`
-and `liberty serve`. See `liberty serve --help` for options.
+## Operate it
 
 Queries that filter or sort on your own fields can each get an index, for
 example `liberty index create slug.current`. The
@@ -105,7 +107,8 @@ example `liberty index create slug.current`. The
 
 - [Connect a local Studio](deploy/README.md#sign-in-to-studio-locally)
 - [Deploy the Console](apps/console/README.md#serve-a-deployment)
-- [Configure telemetry history](deploy/compose/metrics.md)
+- [Deployment reference](deploy/README.md)
+- [Contributor setup](.github/CONTRIBUTING.md#contributor-setup)
 
 ## Get involved
 

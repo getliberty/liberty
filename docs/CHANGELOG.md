@@ -5,6 +5,11 @@ minor version may contain breaking changes. Each entry lists those first.
 
 ## Unreleased
 
+- Run Liberty [without cloning the repository](../deploy/compose/README.md): one Compose file for a
+  server, with optional automatic HTTPS and metrics, and a template for Coolify. Uploads can stay in
+  a Docker volume, so an S3 bucket is now optional.
+- The local demo starts from the released image. Its Compose project is now called `liberty-demo`.
+
 ## 0.1.0 (2026-12-22)
 
 The first public release: one server binary and a Docker image for Linux amd64

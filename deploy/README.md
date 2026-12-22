@@ -1,5 +1,8 @@
 # Deploying Liberty
 
+**Start with [Run Liberty with Docker](compose/README.md).** It covers a server with HTTPS, your
+own proxy and Coolify. This page is the reference for everything else.
+
 `dev/` holds the local development services (`cargo xtask setup` starts them; their settings live in
 `dev/devenv.toml`).
 
@@ -985,7 +988,7 @@ where supported. Check the encryption metadata on a real upload.
 The startup probe checks only staging writes and deletes. The application also needs
 bucket listing, metadata and ranged reads, object copies, multipart uploads and aborts,
 and deletion of expired objects. Grant these operations for Liberty's storage and test
-[an upload and download](compose/README.md#verify-and-upgrade) before opening traffic.
+[an upload and download](compose/README.md#check-a-deployment) before opening traffic.
 
 Give the bucket one lifecycle rule: **abort incomplete multipart uploads one day after they start**
 (`AbortIncompleteMultipartUpload`, `DaysAfterInitiation: 1`, whole bucket). Liberty aborts every upload
@@ -1110,7 +1113,7 @@ an old copy of the file, as long as any database backup sealed with that key is 
 
 ## Backup and restore
 
-Use the [one-shot backup job](compose/README.md#back-up-and-restore-with-compose)
+Use the [one-shot backup job](compose/backup.md)
 for a local or managed PostgreSQL source and S3-compatible bucket. It
 automates the copy and integrity checks below. Keep scheduling, write
 fencing, key custody and recovery under operator control. If reporting is
@@ -1122,7 +1125,7 @@ the timestamp and rehearse restores independently.
 Back up PostgreSQL and the [blob store bucket](#blob-store-bucket) together. Dataset export is for moving
 content. It does not replace a database backup, object backup or a secure copy of deployment configuration.
 Use this offline procedure for a first deployment and rehearse it before moving the only copy of a site.
-For local PostgreSQL, use the [Compose database commands](compose/README.md#back-up-and-restore-with-compose)
+For local PostgreSQL, use the [Compose commands](compose/README.md#back-up-and-restore)
 in steps 3 and 4.
 
 1. Record the running image digest, database version, public hostnames and configuration. Store the

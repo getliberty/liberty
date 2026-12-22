@@ -1,12 +1,16 @@
-# Optional, separate project for a host process. No changes to the API or database stack.
-name: liberty-metrics
-
+# Prometheus for the Console's usage history, next to compose.yaml. In .env:
+#   COMPOSE_FILE=compose.yaml:metrics.yaml
+#   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://prometheus:9090/api/v1/otlp/v1/metrics
+# Also runs alone: https://github.com/getliberty/liberty/blob/main/deploy/compose/metrics.md
 services:
   prometheus:
     image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    # Liberty pushes its metrics, so there are no scrape targets to configure.
+    # 62 days compares two 30-day windows.
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=62d
       - --web.enable-otlp-receiver
     read_only: true
     cap_drop: [ALL]
@@ -15,7 +19,6 @@ services:
     ports:
       - "127.0.0.1:${LIBERTY_PROMETHEUS_PORT:-19090}:9090"
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - metrics-data:/prometheus
 
 volumes:

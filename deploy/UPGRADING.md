@@ -23,7 +23,7 @@ Workflow artifacts expire, so retain a copy of the previous build before upgradi
 1. **Rehearse on an isolated copy.** Restore the [database and bucket together](README.md#backup-and-restore).
    Verify the restore under the old build, then repeat the steps below with the target build.
    Block outbound deliveries during rehearsal. Measure downtime, database locks, disk space
-   and WAL growth. Check the [Compose upgrade notes](compose/README.md#verify-and-upgrade)
+   and WAL growth. Check the [changelog](../docs/CHANGELOG.md)
    for migrations that block writes.
 2. **Freeze writes.** Close ingress and drain all API and Console instances, importers,
    scheduled jobs and other writers. Background workers can still write when the proxy is
@@ -37,7 +37,7 @@ Workflow artifacts expire, so retain a copy of the previous build before upgradi
 4. **Verify before reopening.** Start the target API and matching Console behind closed
    ingress. The server checks the applied migrations and their checksums at startup.
    A successful `/health` probe establishes liveness only. Run the
-   [verification checks](compose/README.md#verify-and-upgrade) against an isolated test
+   [verification checks](compose/README.md#check-a-deployment) against an isolated test
    project and confirm private reads, asset hashes, live updates and Console access.
 5. Reopen traffic and resume jobs once the checks pass. Record when writes resumed.
    Monitor request errors, webhook deliveries and the first scheduled backup.

@@ -1,5 +1,5 @@
 # Native Linux release binaries (amd64 and arm64) and multi-arch OCI container
-# image for ghcr.io. Build flags and staging paths match deploy/compose/README.md
+# image for ghcr.io. Build flags and staging paths match deploy/image/README.md
 # and deploy/image/Dockerfile; Rust toolchain is pinned in rust-toolchain.toml.
 name: release
 
@@ -49,6 +49,12 @@ jobs:
           versions = [p["version"] for p in metadata["packages"] if p["name"] == "liberty-server"]
           if tag != f"v{workspace}" or versions != [workspace]:
               raise SystemExit("Tag, workspace.package.version and liberty-server version must agree")
+          minor = ".".join(workspace.split(".")[:2])
+          for path in ("deploy/compose/compose.yaml", "deploy/compose/coolify.yaml"):
+              with open(path) as compose:
+                  tags = set(re.findall(r"ghcr\.io/getliberty/liberty:([\w.-]+)", compose.read()))
+              if tags != {minor}:
+                  raise SystemExit(f"{path} must default to the image tag {minor}, found {sorted(tags)}")
           PY
 
   checks:

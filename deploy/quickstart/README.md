@@ -1,12 +1,14 @@
-# Run the local API with Docker
+# Run Liberty on your computer
 
-From the repository root, start Docker with Compose v2 or newer and run
+With Docker and Compose v2 installed, run
 
 ```sh
-docker compose up -d --wait
+curl -fsSL https://raw.githubusercontent.com/getliberty/liberty/main/compose.yaml | docker compose -f - up -d --wait
 ```
 
-The first run downloads the build dependencies and compiles Liberty inside Docker. It starts PostgreSQL 18, applies migrations and imports [three posts and two authors](../dev/seed/demo.ndjson) into the public `production` dataset of project `demo`. The API listens on `127.0.0.1:7350`. PostgreSQL has no published host port.
+This starts PostgreSQL 18 and Liberty, and puts three posts and two authors in the public
+`production` dataset of project `demo`. The API listens on `127.0.0.1:7350`. PostgreSQL has
+no published port.
 
 ## Query the posts
 
@@ -17,32 +19,49 @@ curl -fsSG 'http://demo.localhost:7350/v2025-02-19/data/query/production' \
   --data-urlencode 'query=*[_type == "post"] | order(publishedAt desc){title, "author": author->name}'
 ```
 
-The first result should be **The quiet hike home** by Mira Vos. If your resolver cannot find `demo.localhost`, add `--resolve demo.localhost:7350:127.0.0.1` to curl. Keep the hostname in the URL so Liberty can identify the project.
+The first result is **The quiet hike home** by Mira Vos. If `demo.localhost` cannot be found,
+add `--resolve demo.localhost:7350:127.0.0.1` to curl. Keep the hostname in the URL, because
+Liberty reads the project from it.
 
-## Use the CLI
+## Connect Studio
 
-The API requires authorization for writes. Run CLI commands through the same entrypoint so they use the generated database credentials.
-
-```sh
-docker compose run --rm server --version
-```
-
-For local Studio access, allow only its exact origin. Adjust the port to match the editor.
+Create an account and make it an administrator of the project. The first command asks for a
+password.
 
 ```sh
-LIBERTY_CORS_ORIGINS=demo=http://localhost:3333 docker compose up -d --wait
+docker compose -p liberty-demo exec server /liberty user create --id me --name "Me" --email me@example.com
+docker compose -p liberty-demo exec server /liberty member add --project demo --user me --role administrator
 ```
 
-This enables cross-origin requests for that origin. You still need a user account and a project role to edit. For a guided tour of the Console, see the [local Console demo](../dev/demo.md).
+Point a Studio that runs on `http://localhost:3333` at the demo and sign in with
+**Email and password**:
 
-## Keep or reset the data
+```ts
+projectId: "demo",
+dataset: "production",
+apiHost: "http://localhost:7350",
+```
 
-Run `docker compose down` to stop the stack. The database, its generated application password and uploaded files live in three project-scoped volumes. Keep them together. Restarting with `docker compose up -d --wait` skips the sample import when the dataset already contains documents. To rebuild after source changes, add `--build`.
+For another port, start the demo with `LIBERTY_CORS_ORIGINS=demo=http://localhost:<port>` set.
+The demo serves plain HTTP, which is fine for a quick look. For daily work Studio
+[needs HTTP/2](../README.md#http2-for-studio), so [run Liberty on a server](../compose/README.md).
 
-**Resetting deletes the local database and all uploads.** To start over, run `docker compose down -v` from the repository root.
+For a tour of the Console, see the [local Console demo](../dev/demo.md).
 
-## Use a release image
+## Stop, reset or update
 
-When a release is available, check out its matching source tag and set `LIBERTY_IMAGE` to the exact image reference including `@sha256:` and the digest from the release. Then run `docker compose up --no-build -d --wait`. Keep that variable set for subsequent Compose commands. The checkout supplies the startup scripts and sample data.
+```sh
+docker compose -p liberty-demo down      # stop and keep the data
+docker compose -p liberty-demo down -v   # stop and delete the data
+docker pull ghcr.io/getliberty/liberty   # fetch the newest release for the next start
+```
 
-The quickstart serves HTTP on loopback with local file storage. For an HTTPS endpoint, HTTP/2 streaming and an external S3-compatible bucket, follow the [deployment guide](../compose/README.md).
+Start it again with the first command on this page. It leaves existing documents alone.
+
+## Run your checkout
+
+To run the code in a clone instead of the released image, build it from the repository root:
+
+```sh
+docker compose -f compose.yaml -f deploy/quickstart/build.yaml up -d --build --wait
+```

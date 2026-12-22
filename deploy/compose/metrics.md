@@ -33,18 +33,16 @@ the series incomplete. Use the audit log for administrative changes.
 
 ## One host
 
-Run the following from the repository root on the same host as the Liberty processes.
-The [standalone Compose project](metrics.yaml) runs a single Prometheus server. It publishes
-its unauthenticated API on IPv4 loopback only. Anyone on the host with access to that port
-can read and submit measurements. Use this example on a trusted host.
+With the [Docker setup](README.md#metrics), add `metrics.yaml` and one line to `.env`. For
+Liberty processes that run directly on the host, start the same file on its own:
 
 ```sh
-docker compose -f deploy/compose/metrics.yaml up -d
-curl -fsS http://127.0.0.1:19090/-/ready
+docker compose -p liberty-metrics -f metrics.yaml up -d --wait
 ```
 
-Set these variables in the corresponding service environments and restart those processes
-with their usual flags.
+Its unauthenticated API is published on IPv4 loopback only. Anyone on the host with access
+to that port can read and submit measurements, so use it on a trusted host. Set these
+variables for the processes on the host and restart them:
 
 ```sh
 # On every liberty serve process
@@ -73,10 +71,8 @@ An empty `result` means no series matched. Check the exporter logs and the job l
 A new installation has no past data to backfill. Failure series may first appear after
 a failure. Look for actual request traffic when checking request latency.
 
-[Prometheus configuration](prometheus.yml) sets 62 days of retention in the
-`metrics-data` volume. Monitor free space as traffic and series counts change.
-Stop with `docker compose -f deploy/compose/metrics.yaml down` to keep that volume
-for the next start.
+Prometheus keeps 62 days in the `metrics-data` volume. Monitor free space as traffic and
+series counts change. `docker compose down` keeps that volume for the next start.
 
 ## Existing backend or containerized services
 

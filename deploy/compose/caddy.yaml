@@ -1,0 +1,30 @@
+# HTTPS with automatic certificates, next to compose.yaml. In .env:
+#   COMPOSE_FILE=compose.yaml:caddy.yaml
+#   LIBERTY_HOSTS=api.example.com, <project>.api.example.com
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      server:
+        condition: service_healthy
+    environment:
+      LIBERTY_HOSTS: ${LIBERTY_HOSTS:?set every hostname to serve, separated by commas}
+    command:
+      - /bin/sh
+      - -euc
+      - |
+        printf '%s {\n\treverse_proxy server:7350\n}\n' "$$LIBERTY_HOSTS" > /tmp/Caddyfile
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+
+volumes:
+  caddy-data:

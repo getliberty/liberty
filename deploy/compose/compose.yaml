@@ -1,10 +1,11 @@
-# One host with an HTTP/2 reverse proxy and an external S3-compatible bucket.
-# Keep the release image identical for the migration and the API.
-# A separate project keeps the database volume and network isolated from dev.
+# Liberty on one server. Needs only this file and an .env next to it. For HTTPS
+# or metrics, add caddy.yaml or metrics.yaml:
+# https://github.com/getliberty/liberty/blob/main/deploy/compose/README.md
 name: liberty-deploy
 
 x-runtime: &runtime
-  image: ${LIBERTY_IMAGE:?set the released Liberty image by digest}
+  # 0.1 follows fixes, not breaking changes. Pin a digest to decide on each update yourself.
+  image: ${LIBERTY_IMAGE:-ghcr.io/getliberty/liberty:0.1}
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
@@ -13,23 +14,38 @@ x-runtime: &runtime
 
 x-database: &database
   LIBERTY_DB_MAX_CONNECTIONS:
-  LIBERTY_DATABASE_URL: "postgres://liberty:${LIBERTY_PG_PASSWORD:?set a URL-safe database password}@postgres/liberty"
+  LIBERTY_DATABASE_URL: "postgres://liberty:${LIBERTY_PG_PASSWORD:?set it to the output of openssl rand -hex 32}@postgres/liberty"
 
 services:
   postgres:
     image: postgres:18
     restart: unless-stopped
+    stop_grace_period: 1m
+    # On an empty volume, creates a database owned by a role without other
+    # rights. Nobody needs the admin password: `docker compose exec postgres
+    # psql -U postgres` works without it.
+    entrypoint: ["/bin/sh", "-euc"]
+    command:
+      - |
+        chown 65532:65532 /var/lib/liberty
+        cat > /docker-entrypoint-initdb.d/liberty.sql <<'SQL'
+        \getenv app_password LIBERTY_PG_PASSWORD
+        CREATE ROLE liberty LOGIN PASSWORD :'app_password';
+        CREATE DATABASE liberty OWNER liberty;
+        SQL
+        export POSTGRES_PASSWORD="$$(od -An -N 32 -tx1 /dev/urandom | tr -d ' \n')"
+        exec docker-entrypoint.sh postgres
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a separate PostgreSQL admin password}
-      LIBERTY_PG_PASSWORD: ${LIBERTY_PG_PASSWORD:?set a URL-safe database password}
+      LIBERTY_PG_PASSWORD: ${LIBERTY_PG_PASSWORD:?set it to the output of openssl rand -hex 32}
     volumes:
       - postgres-data:/var/lib/postgresql
-      - ./init.sql:/docker-entrypoint-initdb.d/10-liberty.sql:ro
+      - assets:/var/lib/liberty
     healthcheck:
       # TCP skips the temporary socket-only server used during initialization.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "liberty", "-d", "liberty"]
       interval: 5s
       timeout: 4s
+      start_period: 60s
       retries: 20
 
   migrate:
@@ -51,22 +67,37 @@ services:
         condition: service_completed_successfully
     environment:
       <<: *database
-      LIBERTY_API_SUFFIXES: ${LIBERTY_API_SUFFIXES:?set the public API hostname suffix}
+      LIBERTY_API_SUFFIXES: ${LIBERTY_API_SUFFIXES:?set the API hostname, such as api.example.com}
+      LIBERTY_PUBLIC_CDN_URL: ${LIBERTY_PUBLIC_CDN_URL:-https://${LIBERTY_API_SUFFIXES}}
       LIBERTY_CORS_ORIGINS:
-      LIBERTY_TRUSTED_PROXIES:
-      LIBERTY_PUBLIC_CDN_URL: ${LIBERTY_PUBLIC_CDN_URL:?set the public HTTPS asset URL}
-      LIBERTY_BLOB_URL: ${LIBERTY_BLOB_URL:?set the S3 bucket URL}
-      LIBERTY_S3_ACCESS_KEY: ${LIBERTY_S3_ACCESS_KEY:?set the bucket access key}
-      LIBERTY_S3_SECRET_KEY: ${LIBERTY_S3_SECRET_KEY:?set the bucket secret key}
+      # Only the proxy connects from this network: Caddy, or yours through the published port.
+      LIBERTY_TRUSTED_PROXIES: ${LIBERTY_TRUSTED_PROXIES:-${LIBERTY_SUBNET:-172.30.73.0/24}}
+      # Uploads go to the assets volume unless you set an S3 bucket.
+      LIBERTY_BLOB_URL: ${LIBERTY_BLOB_URL:-file:///var/lib/liberty}
+      LIBERTY_S3_ACCESS_KEY:
+      LIBERTY_S3_SECRET_KEY:
+      # Telemetry goes nowhere unless you set an endpoint.
+      OTEL_EXPORTER_OTLP_ENDPOINT:
+      OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:
+      OTEL_EXPORTER_OTLP_HEADERS:
     ports:
-      - "127.0.0.1:7350:7350"
+      - "127.0.0.1:${LIBERTY_PORT:-7350}:7350"
+    volumes:
+      - assets:/var/lib/liberty
     healthcheck:
       # Liveness only. Startup checks the schema and probes object storage.
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:7350/health"]
       interval: 10s
       timeout: 4s
-      start_period: 10s
+      start_period: 60s
       retries: 3
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${LIBERTY_SUBNET:-172.30.73.0/24}
 
 volumes:
   postgres-data:
+  assets:

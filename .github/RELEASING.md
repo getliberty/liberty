@@ -47,13 +47,16 @@ These steps need repository access. Check them again after a repository transfer
 1. Choose a version and update the workspace package version in Cargo.toml.
    Regenerate the lockfile through Cargo and run `pnpm generate` in apps/console.
    Check the resulting dependency and schema diff for unrelated changes.
-2. Move the relevant [Unreleased notes](../docs/CHANGELOG.md) under a dated
+2. For a new minor version, update the default image tag in
+   [`compose.yaml`](../deploy/compose/compose.yaml) and [`coolify.yaml`](../deploy/compose/coolify.yaml).
+   The release workflow refuses a tag that does not match them.
+3. Move the relevant [Unreleased notes](../docs/CHANGELOG.md) under a dated
    version heading. Keep an Unreleased section for the next change. Lead with
    breaking changes, required operator action and security fixes safe to disclose.
-3. Rehearse the [upgrade and rollback](../deploy/UPGRADING.md) from the previous
+4. Rehearse the [upgrade and rollback](../deploy/UPGRADING.md) from the previous
    supported build. For a first release, exercise a fresh install and recovery.
    Record the exact build, migration time and verification results.
-4. Run the [contribution checks](CONTRIBUTING.md#check-the-result) on the candidate.
+5. Run the [contribution checks](CONTRIBUTING.md#check-the-result) on the candidate.
    Run the [release workflow](workflows/release.yml) manually on the reviewed
    revision. Inspect both Linux artifacts and notices. This rehearsal skips the
    tag validation and image publication jobs.
@@ -76,7 +79,7 @@ also creates the following version tags.
 
 After publication and attestation, copy the digest-pinned `LIBERTY_IMAGE`
 assignment and commands from the run summary into the release notes. Check
-that a signed-out user can [pull the image and check its version](../deploy/compose/README.md#use-a-published-image)
+that a signed-out user can [pull the image and check its version](../deploy/compose/README.md)
 before announcing public availability.
 
 Verify both architectures, checksums, attestations and the image digest.

@@ -1,0 +1,13 @@
+# Runs the demo from this checkout instead of the released image:
+#   docker compose -f compose.yaml -f deploy/quickstart/build.yaml up -d --build --wait
+services:
+  server:
+    image: liberty-quickstart:checkout
+    build:
+      context: .
+      dockerfile: deploy/image/Dockerfile
+      target: runtime
+      args:
+        ARTIFACTS: source
+        PROFILE: dev
+        JOBS: "4"

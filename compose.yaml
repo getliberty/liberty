@@ -1,39 +1,49 @@
-# Local public demo. For an HTTPS deployment with S3 see deploy/compose/.
-name: liberty-quickstart
+# Local demo with sample content. Needs only this file:
+#   curl -fsSL https://raw.githubusercontent.com/getliberty/liberty/main/compose.yaml | docker compose -f - up -d --wait
+# To run Liberty on a server, use deploy/compose/compose.yaml.
+name: liberty-demo
 
 services:
   postgres:
     image: postgres:18
-    entrypoint: ["/bin/sh", "/quickstart/postgres.sh"]
+    restart: unless-stopped
+    # The database has no published port, so a fixed password is fine here.
+    environment:
+      POSTGRES_USER: liberty
+      POSTGRES_PASSWORD: liberty
+    # Docker creates the uploads volume as root. The server runs as 65532.
+    entrypoint: ["/bin/sh", "-euc", "chown 65532:65532 /var/lib/liberty && exec docker-entrypoint.sh postgres"]
     volumes:
       - postgres-data:/var/lib/postgresql
-      - database-login:/run/liberty
-      - assets:/quickstart/assets
-      - ./deploy/quickstart/postgres.sh:/quickstart/postgres.sh:ro
-      - ./deploy/compose/init.sql:/docker-entrypoint-initdb.d/10-liberty.sql:ro
+      - assets:/var/lib/liberty
     healthcheck:
+      # TCP skips the temporary socket-only server used during initialization.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "liberty", "-d", "liberty"]
       interval: 3s
       timeout: 3s
+      start_period: 60s
       retries: 20
 
   server:
-    # Empty by default so Compose builds the checkout. For a release, set
-    # LIBERTY_IMAGE to the pinned digest and pass --no-build.
-    image: ${LIBERTY_IMAGE:-}
-    build:
-      context: .
-      dockerfile: deploy/image/Dockerfile
-      target: runtime
-      args:
-        ARTIFACTS: source
-        PROFILE: dev
-        JOBS: "4"
+    image: ${LIBERTY_IMAGE:-ghcr.io/getliberty/liberty:latest}
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
-    entrypoint: ["/bin/sh", "/quickstart/run.sh"]
-    command: ["serve"]
+    entrypoint: ["/bin/sh", "-euc"]
+    command:
+      - |
+        /liberty migrate
+        cat > /tmp/demo.ndjson <<'NDJSON'
+        {"_id":"author-mira","_type":"author","name":"Mira Vos"}
+        {"_id":"author-eli","_type":"author","name":"Eli Park"}
+        {"_id":"post-light","_type":"post","title":"First light on the ridge","publishedAt":"2026-03-15T07:00:00Z","author":{"_type":"reference","_ref":"author-mira"}}
+        {"_id":"post-trails","_type":"post","title":"A field guide to alpine trails","publishedAt":"2026-03-16T12:00:00Z","author":{"_type":"reference","_ref":"author-eli"}}
+        {"_id":"post-hike","_type":"post","title":"The quiet hike home","publishedAt":"2026-03-17T17:00:00Z","author":{"_type":"reference","_ref":"author-mira"}}
+        NDJSON
+        # Leaves a dataset that already has documents untouched.
+        /liberty seed --project demo --dataset production --acl-mode public --documents /tmp/demo.ndjson
+        exec /liberty serve
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -41,24 +51,21 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,mode=1777
     environment:
+      LIBERTY_DATABASE_URL: postgres://liberty:liberty@postgres/liberty
       LIBERTY_BLOB_URL: file:///var/lib/liberty
       LIBERTY_PUBLIC_CDN_URL: http://demo.localhost:7350
-      LIBERTY_CORS_ORIGINS:
+      LIBERTY_CORS_ORIGINS: ${LIBERTY_CORS_ORIGINS:-demo=http://localhost:3333}
     ports:
       - "127.0.0.1:7350:7350"
     volumes:
-      - database-login:/run/liberty:ro
       - assets:/var/lib/liberty
-      - ./deploy/quickstart/run.sh:/quickstart/run.sh:ro
-      - ./deploy/dev/seed/demo.ndjson:/quickstart/demo.ndjson:ro
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:7350/health"]
       interval: 3s
       timeout: 4s
-      start_period: 10s
+      start_period: 60s
       retries: 10
 
 volumes:
   postgres-data:
-  database-login:
   assets:

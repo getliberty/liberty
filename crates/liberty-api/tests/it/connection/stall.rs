@@ -227,9 +227,11 @@ async fn a_slow_client_above_the_rate_gets_the_whole_response(
     let server = big_server(pool, connect).await;
     let copies = 4;
     let mut stream = get_http1(&server, &big_path(copies)).await;
-    // 64 KiB every 50 ms: about 1.25 MiB/s, five times the rate, with a
-    // pause after every read.
+    // 64 KiB every 50 ms: about 1.25 MiB/s, five times the rate. The pause
+    // is per 64 KiB, not per read: on Linux a read returns no more than the
+    // small receive buffer holds, which was a client below the rate.
     let mut received = 0;
+    let mut unpaced = 0;
     let mut chunk = vec![0_u8; 64 << 10];
     loop {
         let read = tokio::time::timeout(WAIT, stream.read(&mut chunk))
@@ -240,7 +242,11 @@ async fn a_slow_client_above_the_rate_gets_the_whole_response(
             break;
         }
         received += read;
-        tokio::time::sleep(Duration::from_millis(50)).await;
+        unpaced += read;
+        if unpaced >= chunk.len() {
+            unpaced -= chunk.len();
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
     }
     assert!(received > BIG * copies, "cut off after {received} bytes");
 }

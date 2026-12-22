@@ -230,7 +230,12 @@ and enter the password at the prompt.
 liberty user grant-admin --user operator
 ```
 
-This works on a fresh instance. It grants access to instance activity,
+On a fresh instance, `liberty migrate` can do both: set `LIBERTY_ADMIN_EMAIL` and
+`LIBERTY_ADMIN_PASSWORD` in its environment. It creates the account only while the instance
+has no administrator and never changes an existing password. Clear the variable before you
+revoke the last administrator, or the next run grants it again.
+
+`grant-admin` grants access to instance activity,
 runtime telemetry, organization creation and admin discovery. Organization and project permissions still
 come from memberships. A user with no project grants can see an empty list.
 Granting again preserves the original grantor. Each successful command records
@@ -298,25 +303,25 @@ For removal or revocation, confirm the member or invitation ID before applying
 the change. [Invitation delivery](#project-invitation-email)
 can use an SMTP relay or a one-time code shared privately. Use a dedicated
 HTTPS origin and [provision access](#console-access).
-Keep the listener private while authentication and the proxy are under review.
 
-1. Build the [Console](../apps/console/README.md) from the same revision as the server.
-   Copy `apps/console/dist/` to the proxy's static root under `/console/`.
+The [Compose files](compose/README.md) start it for you. To set it up yourself:
+
+1. Use the container image, which contains the app. With the bare binary, build the
+   [Console](../apps/console/README.md) from the same revision as the server and name
+   `apps/console/dist` in `LIBERTY_CONSOLE_APP`.
 2. Run `liberty migrate` before starting the listener. Run
-   `liberty console --http 127.0.0.1:8123 --host console.example.org` alongside the
-   reverse proxy with the database URL in its environment. This process has separate
-   connection, password hashing and rate limit budgets. Include them in host sizing. Give it
-   the same `LIBERTY_KEY_FILE` as `liberty serve`: without it, the Console refuses webhooks
-   with a signing secret or custom headers, as the server does.
+   `liberty console --http 127.0.0.1:7351 --host console.example.org` alongside the
+   reverse proxy with the database URL in its environment. It listens on another address
+   only when `--trusted-proxies` names the proxy. This process has separate
+   connection, password hashing and rate limit budgets, so load on the public API cannot
+   keep you out. Include them in host sizing. Give it the same `LIBERTY_KEY_FILE` as
+   `liberty serve`: without it, the Console refuses webhooks with a signing secret or
+   custom headers, as the server does.
 3. Terminate TLS at the proxy and reject plaintext connections. Include any
-   nonstandard public port in `--host`. Serve the app with a strict Content Security
-   Policy. Forward `/console/api/` to the loopback listener with the original path,
-   Host, Origin and browser headers. Replace forwarded client addresses with the
-   actual client address and trust only the proxy via `--trusted-proxies`.
-   Keep credentials and request bodies out of logs.
-   Route the API before static content. Return `/console/index.html` for client-side
-   navigation such as `/console/projects/example`. Return 404 for missing assets.
-   Revalidate the HTML on each load and cache only content-hashed assets as immutable.
+   nonstandard public port in `--host`. Forward every path to the listener with the
+   original path, Host, Origin and browser headers. Replace forwarded client addresses
+   with the actual client address and trust only the proxy via `--trusted-proxies`.
+   Keep credentials and request bodies out of logs. Liberty sets the Content Security Policy and cache headers of the app.
 4. Sign in at `https://console.example.org/console/` and open a project with an existing
    membership. Check a direct page reload and sign-out in two tabs. A user who loses
    instance standing can still sign out to revoke the session.
@@ -419,7 +424,7 @@ the separate OAuth grant described below.
 ## Remote MCP
 
 Run one process per public hostname. Forward HTTPS requests for `/mcp` and
-`/.well-known/oauth-protected-resource/mcp` to its loopback listener. Preserve
+`/.well-known/oauth-protected-resource/mcp` to its listener. Preserve
 Host and Authorization, redact credentials from proxy logs and keep the listener
 private. Use the same database as the API. Configure your trusted authorization server
 to issue short-lived access tokens with a dedicated RS256 or ES256 signing key.
@@ -590,7 +595,7 @@ liberty mcp --admin --http 127.0.0.1:8092 --host admin.example.com \
 ```
 
 At your TLS reverse proxy, route **only** `/mcp` and `/.well-known/oauth-protected-resource/mcp`
-for each public hostname to its matching loopback port, preserve `Host` and `Authorization`, and
+for each public hostname to its matching port, preserve `Host` and `Authorization`, and
 redact `Authorization`, `Cookie`, `Set-Cookie` and callback query strings from proxy logs.
 
 #### 4. Owner production rehearsal checklist

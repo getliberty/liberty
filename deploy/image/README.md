@@ -5,11 +5,11 @@ The [release workflow](../../.github/workflows/release.yml) publishes images to
 
 To package a checkout, use a native Debian 13 Linux builder matching the
 deployment architecture, with rustup, build-essential, pkg-config, NASM,
-Git and Docker Buildx installed. Start at the repository root on a clean,
+Git, Docker Buildx, Node.js 26 and pnpm installed. Start at the repository root on a clean,
 fixed revision. The workspace pins Rust and resolves SQL queries offline.
 The Docker build receives the staged Linux executable and the license and
-third-party notices from the same checkout. The image keeps those files
-under `/usr/share/doc/liberty/`.
+third-party notices from the same checkout, which the image keeps under
+`/usr/share/doc/liberty/`, and the built Console.
 
 ```sh
 (
@@ -21,10 +21,12 @@ under `/usr/share/doc/liberty/`.
   esac
   rustup toolchain install
   cargo build --locked --profile dist --target-dir target -p liberty-server --bin liberty
+  (cd apps/console && pnpm install --frozen-lockfile && pnpm build)
   stage=$(mktemp -d)
   trap 'rm -rf "$stage"' EXIT
   deploy/image/stage-notices.sh "$stage"
   install -Dm0555 target/dist/liberty "$stage/dist/$arch/liberty"
+  cp -R apps/console/dist "$stage/console"
   image="liberty:$(git rev-parse HEAD)"
   docker buildx build --platform "linux/$arch" --load -t "$image" \
     -f deploy/image/Dockerfile "$stage"

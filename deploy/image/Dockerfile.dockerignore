@@ -2,12 +2,12 @@
 **
 !dist/*/liberty
 !notices/**
+!console/**
 !Cargo.toml
 !Cargo.lock
 !LICENSE
 !.sqlx/**
-!apps/console/brand/icons/favicon-32.png
-!apps/console/emails/generated/**
+!apps/console/**
 !benches/**
 !fuzz/**
 !xtask/**
@@ -16,4 +16,5 @@
 !deploy/image/stage-notices.sh
 **/target
 **/node_modules
+apps/console/dist
 **/.env*

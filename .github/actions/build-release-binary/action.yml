@@ -51,6 +51,10 @@ runs:
         digest="$(sha256sum "artifacts/liberty-linux-${ARCH}" | awk '{print $1}')"
         echo "liberty-linux-${ARCH}: ${digest}"
         printf 'sha256=%s\n' "${digest}" >> "${GITHUB_OUTPUT}"
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        name: console-app
+        path: stage/console
     - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
     - name: Build and smoke-test container image
       shell: bash
@@ -66,6 +70,7 @@ runs:
           --file deploy/image/Dockerfile \
           stage
         docker run --rm --network none "${image}" --version
+        docker run --rm --network none --entrypoint test "${image}" -s /usr/share/liberty/console/index.html
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: liberty-linux-${{ inputs.arch }}

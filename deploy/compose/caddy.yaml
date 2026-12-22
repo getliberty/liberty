@@ -13,11 +13,16 @@ services:
         condition: service_healthy
     environment:
       LIBERTY_HOSTS: ${LIBERTY_HOSTS:?set every hostname to serve, separated by commas}
+      LIBERTY_CONSOLE_HOST: ${LIBERTY_CONSOLE_HOST:-}
     command:
       - /bin/sh
       - -euc
       - |
-        printf '%s {\n\treverse_proxy server:7350\n}\n' "$$LIBERTY_HOSTS" > /tmp/Caddyfile
+        site() { printf '%s {\n\treverse_proxy %s\n}\n' "$$(echo "$$1" | sed 's/, */, /g')" "$$2"; }
+        {
+          site "$$LIBERTY_HOSTS" server:7350
+          [ -z "$$LIBERTY_CONSOLE_HOST" ] || site "$$LIBERTY_CONSOLE_HOST" console:7351
+        } > /tmp/Caddyfile
         exec caddy run --config /tmp/Caddyfile --adapter caddyfile
     ports:
       - "80:80"

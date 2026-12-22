@@ -55,7 +55,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    environment: *database
+    environment:
+      <<: *database
+      # Creates the first administrator. Later runs leave the account alone.
+      LIBERTY_ADMIN_EMAIL:
+      LIBERTY_ADMIN_PASSWORD:
 
   server:
     <<: *runtime
@@ -87,6 +91,30 @@ services:
     healthcheck:
       # Liveness only. Startup checks the schema and probes object storage.
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:7350/health"]
+      interval: 10s
+      timeout: 4s
+      start_period: 60s
+      retries: 3
+
+  # The admin app, from the same image. COMPOSE_PROFILES=console starts it.
+  console:
+    <<: *runtime
+    profiles: [console]
+    command: ["console"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *database
+      LIBERTY_DB_MAX_CONNECTIONS: 8
+      LIBERTY_CONSOLE_HOST: ${LIBERTY_CONSOLE_HOST:-}
+      LIBERTY_TRUSTED_PROXIES: ${LIBERTY_TRUSTED_PROXIES:-${LIBERTY_SUBNET:-172.30.73.0/24}}
+    ports:
+      - "127.0.0.1:${LIBERTY_CONSOLE_PORT:-7351}:7351"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "--output", "/dev/null", "http://127.0.0.1:7351/console/"]
       interval: 10s
       timeout: 4s
       start_period: 60s

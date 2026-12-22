@@ -53,7 +53,7 @@ Put an HTTPS proxy [in front of port 7350](README.md#your-own-proxy).
 ## Budget PostgreSQL connections
 
 Allow for [all three pools per server](../../crates/liberty-server/src/database.rs).
-The default ceiling is 44 connections. Check the startup log for
+The default ceiling is 44 connections, and 20 more for the Console. Check the startup log for
 `database connections this node opens at most`. Multiply by the maximum
 number of simultaneous servers and leave room for migrations, imports,
 administration and the provider's reserved connections. Compare with both

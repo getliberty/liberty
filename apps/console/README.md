@@ -201,14 +201,11 @@ data whenever the signed-in identity changes.
 
 ## Serve a deployment
 
-Build the app and server from the same revision. Follow the [administrator
-setup](../../deploy/README.md#provision-and-recover-human-instance-administrators) and
-[proxy requirements](../../deploy/README.md#admin-console).
-Keep the listener private while authentication and proxy configuration are under review.
-
-Serve `dist/` under `/console/` on a dedicated HTTPS origin. Forward `/console/api/` to
-the private `liberty console` listener **before** the SPA fallback. Preserve Host,
-Origin and the request path. The browser uses a secure session cookie. Bearer tokens
+The container image contains the app, and the [Compose files](../../deploy/compose/README.md)
+start it next to the server. For another setup, build the app and server from the same
+revision, point `LIBERTY_CONSOLE_APP` at `dist/` and follow the
+[proxy requirements](../../deploy/README.md#admin-console). `liberty console` then serves the
+app and its API on one address. The browser uses a secure session cookie. Bearer tokens
 cannot sign in. Vite alone supplies no authentication backend.
 
 Use the same `LIBERTY_KEY_FILE` on both services for webhooks with signing secrets or

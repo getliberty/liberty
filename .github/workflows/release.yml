@@ -61,8 +61,34 @@ jobs:
     needs: version
     uses: ./.github/workflows/ci.yml
 
-  build-amd64:
+  console:
     needs: version
+    name: build the Console
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/console
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          package_json_file: apps/console/package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: console-app
+          path: apps/console/dist
+          retention-days: 14
+          if-no-files-found: error
+
+  build-amd64:
+    needs: [version, console]
     name: build (amd64)
     runs-on: ubuntu-24.04
     outputs:
@@ -77,7 +103,7 @@ jobs:
           arch: amd64
 
   build-arm64:
-    needs: version
+    needs: [version, console]
     name: build (arm64)
     runs-on: ubuntu-24.04-arm
     outputs:
@@ -110,6 +136,10 @@ jobs:
           pattern: liberty-linux-*
           path: artifacts
           merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: console-app
+          path: stage/console
       - name: Verify binaries against trusted build outputs and stage multi-arch context
         env:
           SHA256_AMD64: ${{ needs.build-amd64.outputs.sha256 }}

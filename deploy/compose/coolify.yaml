@@ -38,6 +38,9 @@ services:
         condition: service_healthy
     environment:
       LIBERTY_DATABASE_URL: postgres://liberty:${SERVICE_HEX_64_LIBERTY}@postgres/liberty
+      # Your account, created on the first deploy. Later deploys leave it alone.
+      LIBERTY_ADMIN_EMAIL: ${LIBERTY_ADMIN_EMAIL:?}
+      LIBERTY_ADMIN_PASSWORD: ${SERVICE_PASSWORD_CONSOLE}
 
   server:
     image: ${LIBERTY_IMAGE:-ghcr.io/getliberty/liberty:0.1}
@@ -51,9 +54,7 @@ services:
       LIBERTY_DATABASE_URL: postgres://liberty:${SERVICE_HEX_64_LIBERTY}@postgres/liberty
       LIBERTY_API_SUFFIXES: ${LIBERTY_API_SUFFIXES:?}
       LIBERTY_PUBLIC_CDN_URL: ${LIBERTY_PUBLIC_CDN_URL:?}
-      # <project>=<origin>, separated by commas. It cannot be empty, so this example stands in.
-      LIBERTY_CORS_ORIGINS: ${LIBERTY_CORS_ORIGINS:-example=http://localhost:3333}
-      # Coolify's proxy reaches the server over a private Docker network.
+      # Coolify's proxy reaches Liberty over a private Docker network.
       LIBERTY_TRUSTED_PROXIES: ${LIBERTY_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
       LIBERTY_BLOB_URL: ${LIBERTY_BLOB_URL:-file:///var/lib/liberty}
       LIBERTY_S3_ACCESS_KEY: ${LIBERTY_S3_ACCESS_KEY:-}
@@ -63,6 +64,27 @@ services:
       - assets:/var/lib/liberty
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:7350/health"]
+      interval: 10s
+      timeout: 4s
+      start_period: 60s
+      retries: 3
+
+  console:
+    image: ${LIBERTY_IMAGE:-ghcr.io/getliberty/liberty:0.1}
+    command: ["console"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      LIBERTY_DATABASE_URL: postgres://liberty:${SERVICE_HEX_64_LIBERTY}@postgres/liberty
+      LIBERTY_DB_MAX_CONNECTIONS: 8
+      LIBERTY_CONSOLE_HOST: ${LIBERTY_CONSOLE_HOST:?}
+      LIBERTY_TRUSTED_PROXIES: ${LIBERTY_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+    expose: ["7351"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "3", "--output", "/dev/null", "http://127.0.0.1:7351/console/"]
       interval: 10s
       timeout: 4s
       start_period: 60s

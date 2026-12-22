@@ -1,4 +1,4 @@
-//! An isolated loopback socket behind a TLS proxy, with the API's
+//! An isolated socket behind a TLS proxy, with the API's
 //! connection limits, peer resolution and graceful shutdown.
 
 use std::net::SocketAddr;
@@ -30,8 +30,9 @@ impl Listener {
         pool: u32,
     ) -> anyhow::Result<Self> {
         anyhow::ensure!(
-            address.ip().is_loopback(),
-            "--http must bind a loopback address behind a TLS reverse proxy"
+            address.ip().is_loopback() || !proxies.trusted_proxies.is_empty(),
+            "--http must bind a loopback address, or --trusted-proxies must name the TLS \
+             reverse proxy in front of it"
         );
         anyhow::ensure!(
             !host.host().is_empty()

@@ -1,6 +1,8 @@
 //! Exercise the real isolated console listener with a local database:
-//! sessions and the browser guard (`session`), and writes (`writes`).
+//! sessions and the browser guard (`session`), writes (`writes`) and the app
+//! it serves (`app`).
 
+mod app;
 mod session;
 mod writes;
 use std::net::SocketAddr;

@@ -15,7 +15,7 @@ use anyhow::{Context as _, bail};
 use clap::{Args, Subcommand};
 use liberty_auth::{Password, hash_password};
 use liberty_core::{EmailAddress, Limits, UserId};
-use liberty_store::{ExternalIdentity, NewUser};
+use liberty_store::{ExternalIdentity, NewUser, Store, StoredUser};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
@@ -98,28 +98,57 @@ enum IdentityChange {
 }
 
 async fn create(config: CreateUserConfig) -> anyhow::Result<()> {
-    let email = config.email.trim();
-    EmailAddress::check(email).context("invalid e-mail address")?;
-    let name = config.name.trim();
-    if name.is_empty() {
-        bail!("--name must not be empty");
+    let account = Account {
+        id: config.id,
+        email: config.email.trim(),
+        name: config.name.trim(),
+    };
+    account.check()?;
+    let password = read_password_from_stdin()?;
+    let store = config.database.connect().await?;
+    let stored = create_account(&store, account, password).await?;
+    writeln!(std::io::stdout().lock(), "{}", stored.id).context("printing the user id")
+}
+
+/// A local account to create, trimmed.
+pub(crate) struct Account<'a> {
+    /// Generated when absent.
+    pub(crate) id: Option<UserId>,
+    pub(crate) email: &'a str,
+    pub(crate) name: &'a str,
+}
+
+impl Account<'_> {
+    fn check(&self) -> anyhow::Result<()> {
+        EmailAddress::check(self.email).context("invalid e-mail address")?;
+        if self.name.is_empty() {
+            bail!("the name must not be empty");
+        }
+        Ok(())
     }
-    let user_id = match config.id {
+}
+
+/// Hashes `password` and stores `account`.
+pub(crate) async fn create_account(
+    store: &Store,
+    account: Account<'_>,
+    password: Password,
+) -> anyhow::Result<StoredUser> {
+    account.check()?;
+    let Account { id, email, name } = account;
+    let id = match id {
         Some(id) => id,
         None => generate_user_id()?,
     };
-    let password = read_password_from_stdin()?;
     let hash = tokio::task::spawn_blocking(move || hash_password(&password, &Limits::DEFAULT.auth))
         .await
         .context("password hashing task failed")?
         .context("cannot hash password")?;
-
-    let store = config.database.connect().await?;
     let stored = store
         .access()
         .users()
         .create(NewUser {
-            id: &user_id,
+            id: &id,
             email,
             name,
             password_hash: Some(hash.as_str()),
@@ -127,7 +156,7 @@ async fn create(config: CreateUserConfig) -> anyhow::Result<()> {
         .await
         .with_context(|| format!("cannot create user {email:?}"))?;
     tracing::info!(user_id = %stored.id, email = %stored.email, "user created");
-    writeln!(std::io::stdout().lock(), "{}", stored.id).context("printing the user id")
+    Ok(stored)
 }
 
 fn generate_user_id() -> anyhow::Result<UserId> {

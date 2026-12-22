@@ -1,7 +1,7 @@
 //! Dedicated management transports.
-//! - `console`: isolated admin console API.
+//! - `console`: isolated admin console, app and API.
 //! - `dataset`: `liberty dataset fork`, instant and time-travel dataset forking (`dataset.fork`).
-//! - `listener`: bounded loopback serving behind a TLS proxy.
+//! - `listener`: bounded serving behind a TLS proxy.
 //! - `mcp`: MCP discovery over stdio or HTTP.
 //! - `hooks`: `liberty hook allow-network`, the webhook network allowlist.
 //! - `instance`: `liberty admin bootstrap` and `liberty audit prune`.

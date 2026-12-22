@@ -11,7 +11,7 @@ use std::process::Output;
 
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 
-use crate::cli::harness::{run, run_checked, run_with_input, url_of};
+use crate::cli::harness::{command, run, run_checked, run_with_input, url_of};
 
 fn stdout(output: &Output) -> &str {
     std::str::from_utf8(&output.stdout).expect("utf-8")
@@ -29,6 +29,54 @@ fn create_user(url: &str, id: &str) {
         id,
     ];
     run_checked(url, &args, Some("a-long-enough-passphrase\n"));
+}
+
+/// `liberty migrate` with the first administrator in its environment.
+fn migrate_with_admin(url: &str, email: &str, password: Option<&str>) -> Output {
+    let mut command = command(&["migrate", "--database-url", url]);
+    command.env("LIBERTY_ADMIN_EMAIL", email);
+    if let Some(password) = password {
+        command.env("LIBERTY_ADMIN_PASSWORD", password);
+    }
+    command.output().expect("liberty runs")
+}
+
+#[sqlx::test(migrations = false)]
+async fn migrate_creates_the_first_administrator_once(
+    pool: PgPoolOptions,
+    connect: PgConnectOptions,
+) {
+    let url = url_of(&connect);
+    let list = ["org", "list", "--organization", "default"];
+    let members = || run_checked(&url, &list, None);
+
+    // Unset in a dashboard often means empty.
+    assert!(migrate_with_admin(&url, "", Some("")).status.success());
+    assert_eq!(stdout(&members()), "");
+    let refused = migrate_with_admin(&url, "ann@example.test", Some(""));
+    assert!(!refused.status.success());
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert!(stderr.contains("LIBERTY_ADMIN_PASSWORD"), "{stderr}");
+
+    let first = migrate_with_admin(&url, "ann@example.test", Some("a-long-passphrase"));
+    assert!(first.status.success(), "{first:?}");
+    assert!(!stdout(&first).contains("a-long-passphrase"));
+    let created = stdout(&members()).to_owned();
+    assert!(created.ends_with("\tadministrator\n"), "{created}");
+
+    let pool = pool.connect_lazy_with(connect);
+    let accounts = "SELECT email, password_hash FROM public.users";
+    let before: Vec<(String, String)> = sqlx::query_as(accounts).fetch_all(&pool).await.unwrap();
+    assert_eq!(before.len(), 1);
+
+    // A later deploy changes neither the account nor who administers.
+    for email in ["ann@example.test", "eve@example.test"] {
+        let again = migrate_with_admin(&url, email, Some("another-passphrase"));
+        assert!(again.status.success(), "{again:?}");
+    }
+    let after: Vec<(String, String)> = sqlx::query_as(accounts).fetch_all(&pool).await.unwrap();
+    assert_eq!(after, before);
+    assert_eq!(stdout(&members()), created);
 }
 
 #[sqlx::test(migrations = false)]

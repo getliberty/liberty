@@ -1,5 +1,6 @@
-//! Isolated operator console API for a same-origin HTTPS reverse proxy.
+//! Isolated operator console, app and API, for a same-origin HTTPS reverse proxy.
 
+mod app;
 mod mail;
 mod template;
 
@@ -24,12 +25,15 @@ use crate::telemetry::{self, Logging, Pipeline};
 
 #[derive(Debug, Args)]
 pub(crate) struct Config {
-    /// Loopback socket behind a TLS reverse proxy.
+    /// Socket behind a TLS reverse proxy: loopback, or any address with
+    /// `--trusted-proxies` naming that proxy.
     #[arg(long, env = "LIBERTY_CONSOLE_HTTP")]
     http: SocketAddr,
     /// Exact public HTTPS authority, including any nonstandard port.
     #[arg(long, env = "LIBERTY_CONSOLE_HOST")]
     host: Authority,
+    #[command(flatten)]
+    app: app::AppFlags,
     #[command(flatten)]
     proxies: ProxyConfig,
     #[command(flatten)]
@@ -71,6 +75,7 @@ async fn serve(
         .map(HistoryReader::new)
         .transpose()?
         .map(Arc::new);
+    let app = config.app.router()?;
     let listener = Listener::new(
         config.http,
         config.host,
@@ -105,8 +110,8 @@ async fn serve(
         None => service,
     };
     let auth = ConsoleAuth::new(store, Arc::new(PasswordAuthenticator::new(limits.auth)?));
-    let app = console_router(listener.host.clone(), auth, service, &limits, &telemetry);
-    let serving = listener.serve("console", app);
+    let api = console_router(listener.host.clone(), auth, service, &limits, &telemetry);
+    let serving = listener.serve("console", app.merge(api));
     tokio::select! {
         result = serving => result,
         never = metrics.monitor_backups(config.backup_status_file.as_deref()) => never,

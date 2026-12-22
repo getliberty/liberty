@@ -19,6 +19,12 @@ implied; the authors accept no liability for damages of any kind. The IJG
 authors' names may not be used in advertising or publicity relating to
 Liberty.
 
+## JavaScript packages (Console)
+
+The Console build writes the licenses of the packages it bundles to
+`third-party-licenses.md`. The container image keeps it in
+`/usr/share/liberty/console/`.
+
 ## Geist and Geist Mono (Console)
 
 The Console serves the Geist and Geist Mono fonts

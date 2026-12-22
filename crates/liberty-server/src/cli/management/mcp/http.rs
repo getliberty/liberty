@@ -1,4 +1,4 @@
-//! Dedicated loopback listener. A TLS proxy publishes its single MCP path.
+//! Dedicated listener. A TLS proxy publishes its single MCP path.
 //! Neither Studio routes nor a second scope share this socket.
 
 use std::net::SocketAddr;
@@ -15,7 +15,8 @@ use crate::config::ProxyConfig;
 
 #[derive(Debug, Args)]
 pub(super) struct Options {
-    /// Serve /mcp over HTTP at a loopback socket behind a TLS proxy.
+    /// Serve /mcp over HTTP at this socket behind a TLS proxy: loopback, or
+    /// any address with `--trusted-proxies` naming that proxy.
     #[arg(long, env = "LIBERTY_MCP_HTTP", requires = "host")]
     pub(super) http: Option<SocketAddr>,
     /// Exact public Host accepted by this MCP listener, including any nonstandard port.

@@ -38,6 +38,7 @@ export default defineConfig(({ command }) => ({
     ),
   },
   resolve: { tsconfigPaths: true },
+  build: { license: { fileName: "third-party-licenses.md" } },
   plugins: [
     tanstackRouter({
       target: "react",

@@ -26,7 +26,6 @@ use crate::cli::{
     migrate, org, project, role, sanity, seed, serve, shadow, token, user,
 };
 use crate::config::{self, ServeConfig};
-use crate::database::DatabaseConfig;
 use crate::runtime::Threads;
 use crate::telemetry::{LogGuard, Logging};
 
@@ -36,10 +35,10 @@ pub(crate) enum Command {
     Serve(Box<ServeConfig>),
     /// Serve read-only MCP discovery over stdio or isolated HTTP.
     Mcp(Box<mcp::Config>),
-    /// Serve the Console API behind a same-origin HTTPS proxy.
+    /// Serve the Console, its app and API, behind an HTTPS proxy.
     Console(Box<console::Config>),
     /// Apply pending schema migrations, then exit.
-    Migrate(DatabaseConfig),
+    Migrate(migrate::Config),
     /// Manage optional indexes for the attributes queries filter and order by.
     #[command(subcommand)]
     Index(IndexCommand),

@@ -84,7 +84,10 @@ jobs:
       - run: cargo xtask ready --stage ${{ matrix.stage }} ${{ matrix.also }}
       - if: failure()
         name: Disk space and full failure messages
-        run: df -h /; cat target/verify/reports/*.json | grep -v '"passed"' | head -c 30000
+        run: |
+          df -h /
+          grep -hs -A 12 'panicked at' target/nextest/ci/junit.xml | head -c 20000 || true
+          grep -hv '"passed"' target/verify/reports/*.json | head -c 20000
       - if: matrix.stage == 'lint'
         run: cargo xtask console-schema --output apps/console/codegen/openapi.json --check
 
